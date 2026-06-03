@@ -153,7 +153,7 @@ final class PaymentController extends AbstractController
             ')
                 ->setParameter('classe', $classe)
                 ->setParameter('speciality', $speciality)
-                ->getSingleScalarResult();
+                ->getOneOrNullResult();
         }
 
         return $this->render('payment/view.html.twig', [

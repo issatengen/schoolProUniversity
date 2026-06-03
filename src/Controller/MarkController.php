@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\AccessLevel;
 use App\Entity\Mark;
 use App\Entity\Registration;
 use App\Entity\Student;
@@ -111,6 +112,19 @@ final class MarkController extends AbstractController
     #[Route('/newMarks/{specialityId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
     public function newMarks($specialityId, Request $request, EntityManagerInterface $entityManager): Response
     {
+        // ✅ Vérifier l'authentification
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // ✅ Vérifier le niveau d'accès minimum (FULL_EDITOR = 30)
+        if (!$user->hasAccessLevel(AccessLevel::LEVEL_FULL_EDITOR)) {
+            throw $this->createAccessDeniedException(
+                'Vous devez être Éditeur Complet minimum pour ajouter des notes'
+            );
+        }
+
         $form = $this->createForm(BulkMarksFormType::class, null, [
             'user' => $this->getUser(),
             'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
@@ -306,6 +320,15 @@ final class MarkController extends AbstractController
     #[Route('/check-existing-marks', name: 'app_mark_check_existing', methods: ['POST'])]
     public function checkExistingMarks(Request $request, EntityManagerInterface $entityManager): Response
     {
+        // ✅ Vérifier l'authentification et le niveau d'accès
+        $user = $this->getUser();
+        if (!$user || !$user->hasAccessLevel(AccessLevel::LEVEL_EDITOR)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Accès refusé. Niveau Éditeur minimum requis.'
+            ], 403);
+        }
+
         $data = json_decode($request->getContent(), true);
 
         if (!$data || !isset($data['sequenceId']) || !isset($data['subjectId']) || !isset($data['specialityId'])) {

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\LevelRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LevelRepository::class)]
@@ -21,6 +23,17 @@ class Level
 
     #[ORM\Column(length: 10, nullable: true)]
     private ?string $status = null;
+
+    /**
+     * @var Collection<int, SpecialityClasse>
+     */
+    #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'level')]
+    private Collection $specialityClasses;
+
+    public function __construct()
+    {
+        $this->specialityClasses = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -59,6 +72,36 @@ class Level
     public function setStatus(?string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SpecialityClasse>
+     */
+    public function getSpecialityClasses(): Collection
+    {
+        return $this->specialityClasses;
+    }
+
+    public function addSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if (!$this->specialityClasses->contains($specialityClass)) {
+            $this->specialityClasses->add($specialityClass);
+            $specialityClass->setLevel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if ($this->specialityClasses->removeElement($specialityClass)) {
+            // set the owning side to null (unless already changed)
+            if ($specialityClass->getLevel() === $this) {
+                $specialityClass->setLevel(null);
+            }
+        }
 
         return $this;
     }

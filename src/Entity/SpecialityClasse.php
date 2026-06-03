@@ -35,6 +35,9 @@ class SpecialityClasse
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $code = null;
 
+    #[ORM\ManyToOne(inversedBy: 'specialityClasses')]
+    private ?Level $level = null;
+
     public function __construct()
     {
         $this->installments = new ArrayCollection();
@@ -116,6 +119,18 @@ class SpecialityClasse
     public function setCode(?string $code): static
     {
         $this->code = $code;
+
+        return $this;
+    }
+
+    public function getLevel(): ?Level
+    {
+        return $this->level;
+    }
+
+    public function setLevel(?Level $level): static
+    {
+        $this->level = $level;
 
         return $this;
     }
