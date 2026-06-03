@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ installment.code }}{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ installment.code }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">
+                    <a href="{{ path('app_installment_index') }}">{{ trans['instalment'] }}s</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ installment.code }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Code</th>
+                <td>{{ installment.code }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['label'] }}</th>
+                <td>{{ installment.label }}</td>
+            </tr>
+            <tr>
+            <th>{{ trans['start'] }}</th>
+                <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['end'] }}</th>
+                <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_installment_index') }}">
+        <button class="btn btn-secondary btn-sm" title="{{ trans['return'] }}">
+            <i class="bi bi-arrow-return-left h4"></i>
+        </button>
+    </a>
+
+    <a href="{{ path('app_installment_edit', {'id': installment.id}) }}" class="btn btn-primary btn-sm" title="{{ trans['edit'] }}">
+        <i class="bi bi-pencil h4"></i>
+    </a>
+
+    {{ include('installment/_delete_form.html.twig') }}
+{% endblock %}

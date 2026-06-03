@@ -1,0 +1,34 @@
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+    <div class="row">
+        <div class="mb-3 col-md-4">
+            <label for="label" class="form-label fw-bold">{{ trans['code'] }}</label>
+            {{ form_widget(form.termCode, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3 col-md-6">
+            <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
+            {{ form_widget(form.TermLabel, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3 col-md-6">
+            <label for="status" class="form-label fw-bold">{{ trans['status'] }}</label>
+            {{ form_widget(form.status, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="mb-3 col-md-4">
+            <label for="schoolYear" class="form-label fw-bold">{{ trans['school_year'] }}</label>
+            {{ form_widget(form.schoolYear, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-mb-6 mb-2">
+            <button type="submit" class="btn btn-success btn-sm">
+                <i class="bi bi-database"></i>
+                {{ button_label|default('Save') }}
+            </button>
+        </div>
+        <div class="col-mb-6 mb-2">
+            <button type="reset" class="btn btn-secondary btn-sm">
+                <i class="bi bi-x-circle"></i>
+                {{ button_label|default('Reset') }}
+            </button>
+        </div>
+    </div>
+    {{ form_end(form) }}
+</div

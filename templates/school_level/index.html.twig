@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['level'] }}s{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['level'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['level'] }}s</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="PDF">
+                    <i class="bi bi-file-pdf"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_school_level_new') }}" class="btn btn-primary float-end">
+                <i class="bi bi-database-add"></i>
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <div style="overflow-x: auto;">
+           <table class="table table-bordered table-striped table-hover" id="table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">{{ trans['code'] }}</th>
+                        <th style="width: 50%;">{{ trans['label'] }}</th>
+                        {# <th>{{ trans['classes'] }}</th> #}
+                        <th style="width: 25%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for school_level in school_levels %}
+                    <tr>
+                        <td>{{ school_level.code }}</td>
+                        <td>{{ school_level.label }}</td>
+                        <td>
+                            <a href="{{ path('app_school_level_show', {'id': school_level.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                            <a href="{{ path('app_school_level_edit', {'id': school_level.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ path('app_school_level_new') }}">
+        <button class="btn btn-primary">
+            <i class="bi bi-database-add"></i>
+        </button>
+    </a>
+
+{% endblock %}

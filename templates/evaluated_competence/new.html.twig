@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['new_competence'] }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['new_competence'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_evaluated_competence_index') }}">{{ trans['competence'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['new_competence'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('evaluated_competence/_form.html.twig') }}
+
+    <a href="{{ path('app_evaluated_competence_index') }}">back to list</a>
+{% endblock %}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> LogixSP | Class Report - {{ classe.classLabel }}</title>
+    
+    <!-- Favicons -->
+    <link href="{{ asset('img/suzanna_logo.png') }}" rel="icon">
+    <link href="{{ asset('img/suzanna_logo.png') }}" rel="apple-touch-icon">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+    
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+    
+    <!-- Template Main CSS File -->
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    
+    <style>
+        @media print {
+            body { margin: 0; padding: 0; }
+            .no-print { display: none; }
+            .table { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid bg-white p-4">
+    <div id="target-content">
+        <!-- Header -->
+        <div class="row text-center mb-3" style="font-size: 0.85rem;">
+            <div class="col-12">
+                <h5 class="text-primary fw-bold">REPUBLIC OF CAMEROON</h5>
+                <p style="font-size: 0.75rem;"><i>Peace – Work – Fatherland</i></p>
+                <p class="small">MINISTRY OF SECONDARY EDUCATION</p>
+                <p class="small"><b>REGIONAL DELEGATION OF LITTORAL</b></p>
+                <p class="small">DIVISIONAL DELEGATION OF WOURI</p>
+                <p class="small fw-bold">SUZANNA BILINGUAL HIGH SCHOOL</p>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- Title and Class Info -->
+        <div class="row text-center mb-3">
+            <div class="col-12">
+                <h4 class="text-primary fw-bold">CLASS REPORT CARD</h4>
+                <h5>Term: <strong>{{ term.termLabel }}</strong></h5>
+                <h5>Class: <strong>{{ classe.classLabel }}</strong></h5>
+                <p>School Year: 2025/2026</p>
+            </div>
+        </div>
+        
+        <!-- Class Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Class Statistics</h6>
+                        <p class="mb-1"><strong>Total Students:</strong> {{ classStats.totalStudents }}</p>
+                        <p class="mb-1"><strong>Sequences in Term:</strong> {{ sequences|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Subject Averages</h6>
+                        {% for subjectStat in classStats.averagePerSubject %}
+                            <p class="mb-1">
+                                <strong>{{ subjectStat.subject.subjectLabel }}:</strong> 
+                                {{ subjectStat.average|number_format(2) }}/20
+                            </p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Student Results Table -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" style="font-size: 0.85rem;">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width: 5%;">Rank</th>
+                        <th style="width: 20%;">Student Name</th>
+                        <th style="width: 10%;">Matricule</th>
+                        {% for sequence in sequences %}
+                            <th colspan="3" class="text-center">{{ sequence.sequenceLabel }}</th>
+                        {% endfor %}
+                        <th style="width: 10%;">Overall Avg</th>
+                        <th style="width: 10%;">Success Rate</th>
+                        <th style="width: 8%;">Passed Subj.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for studentData in studentMarksData %}
+                        <tr>
+                            <td class="fw-bold text-center">{{ studentData.rank }}</td>
+                            <td>
+                                <strong>{{ studentData.student.studentName ~ ' ' ~ studentData.student.studentLastName }}</strong>
+                            </td>
+                            <td>{{ studentData.student.matricule }}</td>
+                            
+                            {% for sequence in sequences %}
+                                {% set subjectMarksForSeq = [] %}
+                                {% for subjData in studentData.subjectMarks %}
+                                    {% if subjData.marks[sequence.sequenceCode] %}
+                                        {% set subjectMarksForSeq = subjectMarksForSeq|merge([subjData.marks[sequence.sequenceCode].value]) %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                <td class="text-center">
+                                    {% if subjectMarksForSeq|length > 0 %}
+                                        {% set totalMark = 0 %}
+                                        {% for mk in subjectMarksForSeq %}
+                                            {% set totalMark = totalMark + mk %}
+                                        {% endfor %}
+                                        {{ (totalMark / subjectMarksForSeq|length)|number_format(2) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">{{ sequence.sequenceCode }}</td>
+                                <td></td>
+                            {% endfor %}
+                            
+                            <td class="fw-bold text-center">
+                                {{ studentData.totalAverage|number_format(2) }}
+                            </td>
+                            <td class="text-center">
+                                {{ studentData.successRate|number_format(1) }}%
+                            </td>
+                            <td class="text-center">
+                                {{ studentData.passedSubjects }}/{{ studentData.totalValidSubjects }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Detailed Subject Analysis -->
+        <div class="mt-5">
+            <h5 class="text-primary fw-bold mb-3">Detailed Subject Analysis by Student</h5>
+            
+            {% for studentData in studentMarksData %}
+                <div class="mb-4 p-3 border rounded">
+                    <h6 class="fw-bold mb-3">
+                        {{ studentData.rank }}. {{ studentData.student.studentName ~ ' ' ~ studentData.student.studentLastName }}
+                        (Avg: {{ studentData.totalAverage|number_format(2) }}/20)
+                    </h6>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered" style="font-size: 0.8rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Subject</th>
+                                    {% for sequence in sequences %}
+                                        <th class="text-center">{{ sequence.sequenceCode }}</th>
+                                    {% endfor %}
+                                    <th class="text-center">Avg</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subjData in studentData.subjectMarks %}
+                                    <tr>
+                                        <td>{{ subjData.subject.subjectLabel }}</td>
+                                        {% for sequence in sequences %}
+                                            <td class="text-center">
+                                                {% if subjData.marks[sequence.sequenceCode] %}
+                                                    {{ subjData.marks[sequence.sequenceCode].value }}
+                                                {% else %}
+                                                    —
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                        <td class="text-center fw-bold">
+                                            {% if subjData.hasMarks %}
+                                                {{ subjData.average|number_format(2) }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if subjData.hasMarks %}
+                                                {% if subjData.average >= 10 %}
+                                                    <span class="badge bg-success">Pass</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Fail</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="badge bg-secondary">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Print Button -->
+        <div class="row mt-4 no-print">
+            <div class="col-12 text-center">
+                <button class="btn btn-primary" onclick="window.print();">
+                    <i class="bi bi-printer"></i> Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vendor JS Files -->
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

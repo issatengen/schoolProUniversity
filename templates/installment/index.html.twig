@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['instalment'] }}s{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ trans['instalment'] }}s {{ trans['of'] }} {{ trans['school_fees'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ trans['instalment'] }}s {{ trans['of'] }} {{ trans['school_fees'] }}
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-4" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="{{ trans['add'] }} {{ trans['instalment'] }}">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] }}
+            </a>
+        </div>
+
+    </div>
+    <hr>
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-sm" id="table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>{{ trans['amount'] }}</th>
+                    <th>{{ trans['label'] }}</th>
+                    <th>{{ trans['start'] }}</th>
+                    <th>{{ trans['end'] }}</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for installment in installments %}
+                <tr>
+                    <td>{{ installment.code }}</td>
+                    <td>{{ installment.amount|number_format(0, ',', ' ') }} FCFA</td>
+                    <td>{{ installment.label }}</td>
+                    <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
+                    <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+                    <td>
+                        <a href="{{ path('app_installment_show', {'id': installment.id}) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_installment_edit', {'id': installment.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover mt-3" title="title="{{ trans['add'] }} {{ trans['instalment'] }}"">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
+{% endblock %}

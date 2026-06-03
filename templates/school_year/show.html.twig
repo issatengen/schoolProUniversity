@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | SchoolYear: {{ school_year.schoolYearLabel }} {% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>School Year {{ school_year.schoolYearLabel }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_school_year_index') }}">School Years</a></li>
+            <li class="breadcrumb-item active">{{ school_year.schoolYearLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9">
+            <a href="{{ path('app_school_year_index') }}" class="btn btn-primary btn-sm float-start mb-3" title="Back to class list">
+                <i class="bi bi-arrow-return-left h4"></i>
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ school_year.id }}</td>
+            </tr>
+            <tr>
+                <th>Label</th>
+                <td>{{ school_year.schoolYearLabel }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+    <a href="{{ path('app_school_year_edit', {'id': school_year.id}) }}" class="btn btn-primary">
+        <i class="bi bi-pencil-square"></i>
+        edit
+    </a>
+
+    {{ include('school_year/_delete_form.html.twig') }}
+{% endblock %}

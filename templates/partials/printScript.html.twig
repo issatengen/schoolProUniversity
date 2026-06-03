@@ -1,0 +1,142 @@
+
+{# Print area #}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let printButton = document.getElementById('printButton');
+        let printArea = document.getElementById('printArea');
+
+        if (printButton && printArea) {
+            
+            printButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Sauvegarder les classes originales
+                let originalDisplay = printArea.style.display;
+                let originalClasses = printArea.className;
+                
+                // Afficher temporairement la zone d'impression
+                printArea.style.display = 'block';
+                printArea.classList.remove('d-none');
+                
+                // Attendre un court instant pour que le DOM se mette à jour
+                setTimeout(function() {
+                    let printContent = printArea.innerHTML;
+                    
+                    // Dimensions A4
+                    let height = 2123; // A4 height in pixels at 96 DPI
+                    let width = 1794;   // A4 width in pixels at 96 DPI
+                    
+                    let printWindow = window.open('', '_blank', `height=${height},width=${width},toolbar=yes,scrollbars=yes,menubar=yes`);
+                    
+                    if (!printWindow) {
+                        alert("Veuillez autoriser les popups pour imprimer.");
+                        // Restaurer l'affichage
+                        printArea.style.display = originalDisplay;
+                        printArea.className = originalClasses;
+                        if (!originalClasses.includes('d-none')) {
+                            printArea.classList.add('d-none');
+                        }
+                        return;
+                    }
+                    let date = new Date();
+                    let year = date.getFullYear();
+                    printWindow.document.write('<!DOCTYPE html>');
+                    printWindow.document.write('<meta charset="UTF-8">');
+                    printWindow.document.write('<title> Report '+ year +'</title>')
+                    printWindow.document.write('<style>');
+                    printWindow.document.write(`
+                        @page {
+                            size: A4;
+                            margin: 2cm;
+                        }
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 0;
+                            padding: 10px;
+                            font-size: 12pt;
+                        }
+                        h3 {
+                            text-align: center;
+                            color: #333;
+                            margin-bottom: 20px;
+                            padding-bottom: 10px;
+                            border-bottom: 2px solid #333;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 20px;
+                        }
+                        th {
+                            border:1px solid #ddd;
+                            background-color: rgba(0,0,0,0.06);
+                            padding: 10px;
+                            text-align: left;
+                        }
+                        td {
+                            border: 1px solid #ddd;
+                            padding: 10px;
+                            text-align: left;
+                        }
+                        
+                        .footer {
+                            text-align: center;
+                            margin-top: 30px;
+                            padding-top: 10px;
+                            border-top: 1px solid #ccc;
+                            font-size: 9pt;
+                            color: #666;
+                        }
+                        .afterFooter{
+                            /* Display the copy right at the bottom of the page stick at the bottom of the page */
+                            position: fixed;
+                            bottom: 0;
+                            left: 0;
+                            right: 0;
+                            font-size: 9pt;
+                            margin-left:10px;
+                            margin-right:10px;
+                            margin-bottom:10px;
+                            text-align: center;
+
+                        }
+                        @media print {
+                            body {
+                                margin: 1cm;
+                                padding: 0;
+                            }
+                        }
+                    `);
+                    printWindow.document.write('</style>');
+                    printWindow.document.write('</head><body>');
+                    printWindow.document.write(printContent);
+                    printWindow.document.write('<div class="afterFooter">By @ LogixSP '+new Date().getFullYear()+'</div>');
+                    printWindow.document.write('</body></html>');
+                    
+                    printWindow.document.close();
+                    printWindow.focus();
+                    
+                    // Restaurer l'affichage original après l'impression
+                    printWindow.onafterprint = function() {
+                        try {
+                            // Remettre la zone d'impression en cachee
+                            printArea.style.display = originalDisplay;
+                            printArea.className = originalClasses;
+                            if (!originalClasses.includes('d-none')) {
+                                printArea.classList.add('d-none');
+                            }
+                            printWindow.close();
+                        } catch(e) {
+                            console.error('Error restoring print area:', e);
+                        }
+                    };
+                    printWindow.print();
+                }, 100);
+            });
+        } else {
+            console.error('Print button or print area not found');
+            console.log('PrintButton:', printButton);
+            console.log('PrintArea:', printArea);
+        }
+    });
+</script>

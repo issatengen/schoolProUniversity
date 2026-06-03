@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ school.name }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ school.name }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_school_index') }}">{{ trans['school'] }}s</a></li>
+            <li class="breadcrumb-item active">{{ school.name }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table table-striped shadow-sm rounded">
+                <tbody>
+                    <tr>
+                        <th>{{ trans['code'] }}</th>
+                        <td>{{ school.code }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['address'] }}</th>
+                        <td>{{ school.address }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['city'] }}</th>
+                        <td>{{ school.city }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['authorization_number'] }}</th>
+                        <td>{{ school.autorizationNumber }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['email'] }}</th>
+                        <td>
+                            <a href="mailto:{{ school.email }}">{{ school.email }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['phone'] }}</th>
+                        <td>
+                            <a href="tel:{{ school.phone }}">{{ school.phone }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['website'] }}</th>
+                        <td>
+                            <a href="http://{{ school.website }}">{{ school.website }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Logo</th>
+                        <td>
+                            <img src="{{ asset('img/schools/'~ school.logo) }}" alt="Logo" style="width: 70px">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['stamp'] }}</th>
+                        <td>
+                            <img src="{{ asset('img/schools/'~ school.stamp) }}" alt="Logo" style="width: 70px">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h3 class="text-primary-emphasis">Workers <span class="badge bg-primary-subtle text-primary-emphasis">({{ school.users|length }})</span></h3>
+            <ul class="list-group list-group-numbered">
+                {% for user in school.users %}
+                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="text-decoration-none text-dark">
+                        <li class="shadow-sm rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow">
+                          <b>{{ user.userName }} {{ user.userLastName }}</b> - {{ user.email }}
+                          <span class="badge bg-secondary">
+                             {% for subject in user.subjct %}
+                                 {{ subject.subjectLabel }}{% if not loop.last %}, {% endif %}
+                             {% endfor %}
+                          </span>
+                          <span>
+                            {% set status=['Active', 'Not Active', 'Suspended'] %}
+                            {% if user.status == 'A' %}
+                                <span class="badge bg-success">{{ status[0] }}</span>
+                            {% elseif user.status == 'NA' %}
+                                <span class="badge bg-secondary">{{ status[1] }}</span>
+                            {% else %}
+                                {{ status[2] }}
+                            {% endif %}
+                          </span>
+                        </li>
+                    </a>
+                {% else %}
+                    <li>{{ trans['no_data'] }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <a href="{{ path('app_school_index') }}">back to list</a>
+
+    <a href="{{ path('app_school_edit', {'id': school.id}) }}">edit</a>
+
+    {{ include('school/_delete_form.html.twig') }}
+{% endblock %}

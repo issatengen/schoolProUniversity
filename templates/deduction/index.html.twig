@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['reduction'] }}s{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="container py-4">
+        <div class="pagetitle">
+            <h1>{{ trans['reduction'] }}s</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">
+                        <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                    </li>
+                    <li class="breadcrumb-item active">
+                        <a href="{{ path('app_deduction_index') }}">{{ trans['reduction'] }}s</a>
+                    </li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+        <div class="row">
+            <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+                <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+            </div>
+            <div class="col-md-4" title="Exporter">
+                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                    <button class="btn btn-outline-danger btn-group-sm" title="{{ trans['print'] }}" id="printButton">
+                        <i class="bi bi-printer"></i>
+                    </button>
+                    <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                        <i class="bi bi-file-excel"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ path('app_deduction_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+                    <i class="bi bi-database-add"></i>
+                    {{ trans['add'] }}
+                </a>
+            </div>
+
+        </div>
+        <hr>
+        <div class="bg-white p-4 rounded shadow-sm">
+            <table class="table table-bordered" id="table">
+                <thead>
+                    <tr>
+                        <th width="10%">Date</th>
+                        <th width="10%">{{ trans['amount'] }}</th>
+                        <th width="35%">{{ trans['student'] }}(s)</th>
+                        <th width="10%">Total</th>
+                        <th>Description</th>
+                        <th width="10%">actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for deduction in deductions %}
+                    {% set totalStudents = deduction.registration|length %}
+                    {% set totalAmount = deduction.amount * totalStudents %}
+                    {% set rowcount = deduction.registration|length > 0 ? deduction.registration|length : 1 %}
+                    {% for registration in deduction.registration %}
+                        <tr>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowcount }}">{{ deduction.date ? deduction.date|date('d/m/Y') : '' }}</td>
+                                <td rowspan="{{ rowcount }}">{{ deduction.amount|number_format(0, ',', ' ') }} FCFA</td>
+                            {% endif %}
+                            <td class="text-center badge ">{{ registration.student.studentName }} {{ registration.student.studentLastName }} - {{ registration.student.classe.classCode }} {{ registration.student.speciality.specialityCode }}</td>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowcount }}">{{ totalAmount|number_format(0, ',', ' ') }} FCFA</td>
+                                <td rowspan="{{ rowcount }}">
+                                    {{ deduction.description }}
+                                    <span class="badge bg-dark">{{ totalStudents }} {{ totalStudents > 1 ? trans['students'] : trans['student'] }}</span>
+                                </td>
+                                <td rowspan="{{ rowcount }}">
+                                    <a href="{{ path('app_deduction_show', {'id': deduction.id}) }}" class="btn btn-info btn-sm">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_deduction_edit', {'id': deduction.id}) }}" class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% else %}                    
+                        <tr>
+                            <td>{{ deduction.date ? deduction.date|date('Y-m-d') : '' }}</td>
+                            <td>{{ deduction.amount|number_format(0, ',', ' ') }} FCFA</td>
+                            <td>{{ trans['no_data'] }}</td>
+                            <td>{{ deduction.description }}</td>
+                            <td>
+                                <a href="{{ path('app_deduction_show', {'id': deduction.id}) }}" class="btn btn-info btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ path('app_deduction_edit', {'id': deduction.id}) }}" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {# print area #}
+        <div id="printArea" class="d-none">
+            {% include 'partials/printHeader.html.twig' %}
+            {% set schoolYear = 'N/A' %}
+            {% for deduction in deductions %}
+                {% for registration in deduction.registration %}
+                    {% if registration.schoolYear and registration.schoolYear.schoolYearLabel %}
+                        {% set schoolYear = registration.schoolYear.schoolYearLabel %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+
+            <h3>{{ trans['reduction'] }}s {{ schoolYear }}</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th width="10%">Date</th>
+                        <th width="15%">{{ trans['amount'] }}</th>
+                        <th width="35%">{{ trans['student'] }}s</th>
+                        <th width="15%">Total</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deduction in deductions %}
+                        {% set totalStudents = deduction.registration|length %}
+                        {% set totalAmount = deduction.amount * totalStudents %}
+                        {% set rowcount = deduction.registration|length > 0 ? deduction.registration|length : 1 %}
+                        {% for registration in deduction.registration %}
+                            <tr>
+                                {% if loop.first %}
+                                    <td rowspan="{{ rowcount }}">{{ deduction.date ? deduction.date|date('d/m/Y') : '' }}</td>
+                                    <td rowspan="{{ rowcount }}">{{ deduction.amount|number_format(0, ',', ' ') }} FCFA</td>
+                                {% endif %}
+                                <td class="text-center badge ">{{ registration.student.studentName }} {{ registration.student.studentLastName }} - {{ registration.student.classe.classCode }} {{ registration.student.speciality.specialityCode }}</td>
+                                {% if loop.first %}
+                                    <td rowspan="{{ rowcount }}">{{ totalAmount|number_format(0, ',', ' ') }} FCFA</td>
+                                    <td rowspan="{{ rowcount }}">
+                                        {{ deduction.description }}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% else %}                    
+                            <tr>
+                                <td>{{ deduction.date ? deduction.date|date('Y-m-d') : '' }}</td>
+                                <td>{{ deduction.amount|number_format(0, ',', ' ') }} FCFA</td>
+                                <td>{{ trans['no_data'] }}</td>
+                                <td>{{ deduction.description }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">{{ trans['no_data'] }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                        <td colspan="2"><strong>{{ deductions|reduce((carry, deduction) => carry + (deduction.amount * (deduction.registration|length > 0 ? deduction.registration|length : 1)), 0)|number_format(0, ',', ' ') }} FCFA</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+ 
+    <a href="{{ path('app_deduction_new') }}" class="btn btn-primary shadow-sm btn-sm hover mt-2" title="{{ trans['add'] }}{{ trans['reduction'] }}">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
+    {% include 'partials/printScript.html.twig' %}
+{% endblock %}

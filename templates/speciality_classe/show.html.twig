@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}SpecialityClasse{% endblock %}
+
+{% block body %}
+    <h1>SpecialityClasse</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ speciality_classe.id }}</td>
+            </tr>
+            <tr>
+                <th>Fees</th>
+                <td>{{ speciality_classe.fees }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_speciality_classe_index') }}">back to list</a>
+
+    <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}">edit</a>
+
+    {{ include('speciality_classe/_delete_form.html.twig') }}
+{% endblock %}

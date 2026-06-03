@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['classes'] }}{% endblock %}
+
+{% block body %}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        {% if has_public_access %}
+            {% include 'partials/pedagogynav.html.twig' %}
+        {% endif %}
+        <h1>{{ trans['classes'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['classes'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        {% if has_public_access %}
+            <div class="col-md-3" title="Exporter">
+                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                        <i class="bi bi-printer"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                        <i class="bi bi-file-excel"></i>
+                    </a>
+                </div>
+                <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                    <i class="bi bi-person-plus-fill"></i>
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+    <hr>
+
+    {% for classe in classes %}
+            <div class="shadow rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow" title="{{ classe.classLabel }}">
+                <div class="row pt-2">
+                    <div class="col-sm-9">
+                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
+                            <b>{{ classe.classLabel }}</b>
+                            <span class="badge bg-secondary">
+                                {{ classe.classCode }}
+                            </span>
+                        </a>
+                    </div>
+                    {% if has_public_access %}
+                        <div class="col-sm-3 text-end">
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                            <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class informations">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+    {% else %}
+        <li>{{ trans['no_data'] }}</li>
+    {% endfor %}
+
+    {% if has_public_access %}
+        <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+            <i class="bi bi-database-add"></i>
+            {{ trans['add'] ~ ' ' ~ trans['class'] }}
+        </a>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['add_student'] }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/managementnav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['add_student'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_student_index') }}">
+                    {{ trans['students'] }}
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a class="bg-success fw-bold text-white" href="{{ path('app_classe_show', {'id' : classe ? classe.id : ' '}) }}">
+                    {{ classe ? classe.classCode : ' ' }}
+                </a>
+            </li>
+            <li class="breadcrumb-item active">{{ trans['add_student'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    {{ include('student/_form.html.twig') }}
+
+    <a href="{{ path('app_student_index') }}">back to list</a>
+{% endblock %}

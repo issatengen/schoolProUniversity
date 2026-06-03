@@ -1,0 +1,58 @@
+{
+    "name": "LogixSP - School Pro",
+    "short_name": " LogixSP",
+    "description": "A comprehensive school management system for managing student grades, reports, and academic performance and school finances",
+    "start_url": "/",
+    "display": "minimal-ui",
+    "background_color": "#7393B3",
+    "theme_color": "black",
+    "orientation": "any",
+    "categories": ["education", "productivity; éducation; grstion d'école"],
+    "lang": "fr-FR",
+    "icons": [
+        {
+        "src": "img/software/LogixLogo.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+        },
+        {
+        "src": "img/software/LogixLogo.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
+        },
+        {
+        "src": "img/software/LogixLogo.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "maskable"
+        },
+        {
+        "src": "img/software/LogixLogo.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+        }
+  ],
+  "screenshots": [
+    {
+      "src": "img/software/pedagogyDashboard.jpg",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "description": "Dashboard view showing statistics about pedagogy(Best student, glogal average and charts)"
+    },
+    {
+      "src": "img/software/managementDashboard.jpg",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "description": "Dashboard view showing statistics about registrations, school fees payment, instalments, deuction(Everything that have to do with finance)"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "web",
+      "url": "https://127.0.0.1:8000/"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <label for="code" class="form-label fw-bold">Code</label>
+                {{ form_widget(form.code, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
+                {{ form_widget(form.label, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="amount" class="form-label fw-bold">{{ trans['amount'] }}</label>
+                {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
+            </div> 
+            <div class="col-md-5">
+                <label for="startDate" class="form-label fw-bold">{{ trans['start'] }}</label>
+                {{ form_widget(form.startDate, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-5">
+                <label for="endDate" class="form-label fw-bold">{{ trans['end'] }}</label>
+                {{ form_widget(form.endDate, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="specialityClasse" class="form-label fw-bold">{{ trans['classes'] }}</label>
+                {{ form_widget(form.specialityClasse, {'attr': {'class': 'form-select', 'multiple': 'multiple'}}) }}
+            </div>
+
+        </div>
+        {# <div class="mb-3">
+            <label for="specialityClasse" class="form-label fw-bold">Assign to Classes</label>
+            {{ form_widget(form.specialityClasse, {'attr': {'class': 'form-select', 'multiple': 'multiple'}}) }}
+        </div> #}
+        <button type="submit" class="btn btn-success btn-sm">{{ button_label|default('Save') }}</button>
+        <button type="reset" class="btn btn-danger btn-sm">{{ button_label|default('Reset') }}</button>
+    {{ form_end(form) }}
+</div>

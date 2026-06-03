@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | new registration{% endblock %}
+
+{% block body %}
+{% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>New Registration</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_registration_index') }}">Registrations</a></li>
+            <li class="breadcrumb-item active">New Registration</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('registration/_form.html.twig') }}
+
+    <a href="{{ path('app_registration_index') }}">back to list</a>
+{% endblock %}

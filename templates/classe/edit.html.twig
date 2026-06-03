@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | Edit Class{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Classes</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
+            <li class="breadcrumb-item active">Edit Class: {{ classe.classLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    {{ include('classe/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_classe_index') }}">back to list</a>
+
+    {{ include('classe/_delete_form.html.twig') }}
+{% endblock %}

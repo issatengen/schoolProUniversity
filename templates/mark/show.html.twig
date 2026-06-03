@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['score'] }} {{ mark.registration.student.matricule }} {% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['score'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_mark_index') }}">{{ trans['scores'] }}</a></li>
+            <li class="breadcrumb-item active"> {{ mark.registration.student.studentName }} {{ mark.registration.student.studentLastName }} ({{ mark.registration.student.classe.classCode }} {{ mark.registration.student.speciality.specialityCode }})</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ mark.id }}</td>
+            </tr>
+            <tr>
+                <th>Value</th>
+                <td>{{ mark.value }}</td>
+            </tr>
+            <tr>
+                <th>Date</th>
+                <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_mark_index') }}">{{ trans['scores'] }}</a>
+
+    <a href="{{ path('app_mark_edit', {'id': mark.id}) }}">{{ trans['edit'] }}</a>
+
+    {{ include('mark/_delete_form.html.twig') }}
+{% endblock %}

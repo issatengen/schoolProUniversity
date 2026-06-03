@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+{% block title %}LogixXYX | {{ trans['help'] }} {% endblock %}
+
+{% block body %}
+
+    {% set has_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>{{ trans['help'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['help'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    <section class="section dashboard">
+        <div class="row">
+
+            <!-- Help Card -->
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_mark_title'] }} ({{ trans['teachers'] }})</h5>
+                        <hr>
+                        <p class="card-text">
+                            {{ trans['add_mark_content']|raw }}
+                        </p>
+                    </div>
+                </div>
+            </div><!-- End Help Card -->
+        </div>
+
+        {% if has_access %}
+            <div class="row mt-4">
+
+                <!-- Help Card for Admins -->
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_user_title'] }}</h5>
+                            <hr>
+                            <p class="card-text">
+                                {{ trans['add_user_content']|raw }}
+                            </p>
+                        </div>
+                    </div>
+                </div><!-- End Help Card for Admins -->
+            </div>
+
+            <div class="row mt-4">
+
+                <!-- Help Card for Admins -->
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_evaluated_competence_title'] }}</h5>
+                            <hr>
+                            <p class="card-text">
+                                {{ trans['add_evaluated_competence_content']|raw }}
+                            </p>
+                        </div>
+                    </div>
+                </div><!-- End Help Card for Admins -->
+            </div>
+
+            <div class="row mt-4">
+
+                <!-- Help Card for Admins -->
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_subject_title'] }}</h5>
+                            <hr>
+                            <p class="card-text">
+                                {{ trans['add_subject_content']|raw }}
+                            </p>
+                        </div>
+                    </div>
+                </div><!-- End Help Card for Admins -->
+            </div>
+
+            <div class="row mt-4">
+
+                <!-- Help Card for Admins -->
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_coefficient_title'] }}</h5>
+                            <hr>
+                            <p class="card-text">
+                                {{ trans['add_coefficient_content']|raw }}
+                            </p>
+                        </div>
+                    </div>
+                </div><!-- End Help Card for Admins -->
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

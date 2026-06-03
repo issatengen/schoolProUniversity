@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PaymentReason index{% endblock %}
+
+{% block body %}
+    <h1>PaymentReason index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Code</th>
+                <th>Label</th>
+                <th>Description</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for payment_reason in payment_reasons %}
+            <tr>
+                <td>{{ payment_reason.id }}</td>
+                <td>{{ payment_reason.code }}</td>
+                <td>{{ payment_reason.label }}</td>
+                <td>{{ payment_reason.description }}</td>
+                <td>
+                    <a href="{{ path('app_payment_reason_show', {'id': payment_reason.id}) }}">show</a>
+                    <a href="{{ path('app_payment_reason_edit', {'id': payment_reason.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_payment_reason_new') }}">Create new</a>
+{% endblock %}

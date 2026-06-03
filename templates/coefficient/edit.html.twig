@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Coefficient{% endblock %}
+
+{% block body %}
+{{ include('partials/pedagogynav.html.twig') }}
+    <h1>Edit Coefficient</h1>
+
+    {{ include('coefficient/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_coefficient_index') }}">back to list</a>
+
+    {{ include('coefficient/_delete_form.html.twig') }}
+{% endblock %}

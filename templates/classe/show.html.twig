@@ -1,0 +1,240 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['class'] }} {{ classe.classLabel }}{% endblock %}
+
+{% block body %}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>
+            {% if classe.classCode == 1 %}
+                Première année
+            {% elseif classe.classCode == 2 %}
+                Deuxième année
+            {% elseif classe.classCode == 3 %}
+                Trosième année
+            {% elseif classe.classCode == 4 %}
+                Quatrième année
+            {% else %}
+                {{ classe.classCode }}
+            {% endif %}
+        </h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li>
+            <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
+            <li class="breadcrumb-item">
+                <span class="bg-success text-white fw-bold">
+                    {{ classe.classCode }}
+                </span>
+            </li>
+            <li class="breadcrumb-item badge ">
+                <span class="bg-dark text-white fw-bold badge">
+                    {{ specialities|length }}
+                </span>
+            </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+            <datalist id="students">
+                {% if specialities is not empty %}
+                    {% for speciality in specialities %}
+                        <option>{{ speciality.specialityCode ~ ' ' ~ speciality.specialityLabel }}</option>
+                    {% endfor %}
+                {% endif %}
+            </datalist>
+        </div>
+        <div class="col-md-2"></div>
+        <div class="col-md-4" title="Exporter">
+            {# <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                {% if has_public_access %}
+                    <a href="{{ path('app_student_new', {'id' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
+                        <i class="bi bi-person-plus-fill h3"></i>
+                    </a>
+                    <a href="{{ path('app_school_id', {'id': classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="School ID card / Carte d'identité scolaire">
+                        <i class="bi bi-person-vcard h3"></i>
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_student_attendance_new', {'classeId': classe.id}) }}" class="btn shadow-sm border border-bottom-1 btn-group-lg" title="{{ trans['attendance'] }}">
+                    <i class="bi bi-calendar2-check h3"></i>
+                </a>
+                <a href="{{ path('app_mark_classe_new', {'classeId' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
+                    <i class="bi bi-bookmark-plus h3"></i>
+                </a>
+                
+                {% if has_public_access and terms is not empty %}
+
+                    <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classe.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
+                        <i class="bi bi-file-earmark-text h3"></i>
+                    </a>
+                    
+                    <div class="dropdown f-flex">
+                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Class Report">
+                            <i class="bi bi-printer-fill h3"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% for term in terms %}
+                                <li>
+                                    <a class="dropdown-item" href="#" 
+                                        title="{{ trans['print'] ~ ' ' ~ term.termLabel }}" 
+                                        onclick="printPage('{{ path('app_report_class', {'classeId': classe.id, 'termId': term.id}) }}'); return false;"
+                                        >
+                                        {{ term.termLabel }} 
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div> #}
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th style="width: 5%" scope="col">#</th>
+                    <th style="width: 10%" scope="col">{{ trans['code'] }} </th>
+                    <th style="width: 20%" scope="col">{{ trans['label'] }}</th>
+                    <th style="width: 20%" scope="col">{{ trans['level'] }}</th>
+                    <th style="width: 15%" scope="col">actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if specialities is not empty %}
+                    {% for speciality in specialities %}
+                        <tr title="{{ speciality.specialityCode ~ ' ' ~ speciality.specialitylabel }}">
+                            <td>
+                                {{ speciality.id }}
+                            </td>
+                            <td title="{{ speciality.specialityCode ~ ' ' ~ speciality.specialitylabel }}">
+                                {{ speciality.specialityCode }}
+                            </td>
+                            <td >
+                                {{ speciality.specialitylabel }}
+                            </td>
+                            <td>
+                                {{ speciality.level.label }}
+                            </td>
+                            <td>
+                                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                                    {% if has_public_access %}
+                                        <a href="{{ path('app_speciality_show', {'id': speciality.id, 'levelId': speciality.level.id}) }}" class="btn btn-info btn-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <span>{{ trans['no_data'] }}</span>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_classe_index') }}">back to list</a>
+
+    <a href="{{ path('app_classe_edit', {'id': classe.id}) }}">edit</a>
+
+    {{ include('classe/_delete_form.html.twig') }}
+
+   <script>
+        // Debug détaillé du formulaire
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('filterForm');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            console.log("=== INITIALISATION FORMULAIRE ===");
+            console.log("Formulaire trouvé:", !!form);
+            console.log("Bouton submit trouvé:", !!submitBtn);
+            console.log("Action du formulaire:", form.action);
+            
+            // Événement submit
+            form.addEventListener('submit', function(e) {
+                console.log("=== ÉVÉNEMENT SUBMIT DÉCLENCHÉ ===");
+                console.log("Méthode:", this.method);
+                console.log("Action:", this.action);
+                
+                // Afficher les données
+                const formData = new FormData(this);
+                for (let [key, value] of formData.entries()) {
+                    console.log(`${key}: ${value}`);
+                }
+                
+                // Option 1: Soumettre normalement (laisser faire)
+                console.log("Soumission en cours...");
+                
+                // Option 2: Pour debug, soumettre via fetch et voir la réponse
+                // e.preventDefault();
+                // debugSubmit(form);
+            });
+            
+            // Événement click sur le bouton
+            submitBtn.addEventListener('click', function(e) {
+                console.log("=== BOUTON CLIQUE ===");
+                console.log("Type:", this.type);
+                console.log("HTML:", this.outerHTML);
+            });
+            
+            // Vérifier s'il y a d'autres gestionnaires d'événements
+            const oldSubmit = form.submit;
+            form.submit = function() {
+                console.log("=== FORM.SUBMIT() APPELÉ ===");
+                oldSubmit.call(form);
+            };
+        });
+        
+        // Fonction de debug avec fetch
+        function debugSubmit(form) {
+            const formData = new FormData(form);
+            
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => {
+                console.log("=== RÉPONSE DU SERVEUR ===");
+                console.log("Status:", response.status);
+                console.log("Status Text:", response.statusText);
+                
+                return response.text().then(text => {
+                    console.log("Response body:", text);
+                    try {
+                        const json = JSON.parse(text);
+                        console.log("JSON parsé:", json);
+                    } catch(e) {
+                        console.log("Pas du JSON");
+                    }
+                });
+            })
+            .catch(error => {
+                console.error("Erreur fetch:", error);
+            });
+        }
+        
+        // Fonction de test manuelle
+        window.testSubmit = function() {
+            console.log("=== TEST MANUEL ===");
+            const form = document.getElementById('filterForm');
+            form.submit();
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{# Document header #}
+<div class="row" id="printHeader" style="display: flex">
+    {% for school in app.user.school %}
+        <div class="col-sm-8">
+            <h4 class="">{{ school.name }}</h3>
+            <p class="">{{ school.address }}</p>
+            <p class="">{{ school.email }} - {{ school.phone }}</p>
+            <p class="" id="today"></p>
+        </div>
+        {% if school.logo %}
+            <div class="col-sm-4 mt-5" style="margin-left:20px; margin-top: 20">
+                <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Logo" class="img-fluid rounded-circle" style="max-height: 100px;">
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+<script>
+    var today = new Date().toLocaleDateString('fr-FR');
+    document.getElementById('today').innerHTML = today;
+</script>

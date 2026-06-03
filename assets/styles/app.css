@@ -1,0 +1,33 @@
+body {
+    background-color: auto;
+}
+table{
+    table-layout: fixed;
+    word-wrap: break-word;
+}
+th, td {
+    padding: 5px;
+}
+tr{
+    width: 75%;
+}
+#target-content {
+    max-width: 900px;
+    min-height: 1100px;
+    margin: 0 auto;
+    font-size: 1.1em;
+    background: #fff;
+    color: #000;
+    padding: 10px 10px 30px 10px;
+    box-sizing: border-box;
+    display: block;
+    position: relative;
+    vertical-align: top;
+}
+#target-content table {
+    width: 100% !important;
+    font-size: 1em;
+}
+#target-content th, #target-content td {
+    font-size: 1em;
+}

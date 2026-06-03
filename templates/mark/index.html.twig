@@ -1,0 +1,226 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['scores'] }}{% endblock %}
+
+{% block body %}
+    {# First, determine if user has public access #}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>{{ trans['scores'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['scores'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+    {% if has_public_access %}
+        {# Public user: Group marks by teacher and sequence #}
+        {% if marks|length > 0 %}
+            {% set grouped_marks = {} %}
+            {% for mark in marks %}
+                {% set key = mark.user.userName ~ ' ' ~ mark.user.userLastName ~ '|' ~ mark.sequence.sequenceLabel %}
+                {% if grouped_marks[key] is not defined %}
+                    {% set grouped_marks = grouped_marks|merge({(key): []}) %}
+                {% endif %}
+                {% set grouped_marks = grouped_marks|merge({(key): grouped_marks[key]|merge([mark])}) %}
+            {% endfor %}
+            
+            <div class="accordion" id="marksAccordion">
+                {% for key, group_marks in grouped_marks %}
+                    {% set parts = key|split('|') %}
+                    {% set teacher_name = parts[0] %}
+                    {% set sequence_label = parts[1] %}
+                    {% set accordion_id = loop.index %}
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading{{ accordion_id }}">
+                            <button class="accordion-button {% if accordion_id != 1 %}collapsed{% endif %}" 
+                                    type="button" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#collapse{{ accordion_id }}" 
+                                    aria-expanded="{% if accordion_id == 1 %}true{% else %}false{% endif %}" 
+                                    aria-controls="collapse{{ accordion_id }}">
+                                <strong>{{ teacher_name }}</strong> &nbsp;|&nbsp; 
+                                <span class="text-muted">{{ sequence_label }}</span>
+                                <span class="badge bg-primary ms-2">{{ group_marks|length }} marks</span>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ accordion_id }}" 
+                             class="accordion-collapse collapse {% if accordion_id == 1 %}show{% endif %}" 
+                             aria-labelledby="heading{{ accordion_id }}" 
+                             data-bs-parent="#marksAccordion">
+                            <div class="accordion-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ trans['class'] }}</th>
+                                                <th>{{ trans['score'] }}</th>
+                                                <th>{{ trans['subject'] }}</th>
+                                                <th>Date</th>
+                                                <th>actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for mark in group_marks %}
+                                                <tr>
+                                                    <td title="{{ mark.registration.student.matricule }}">
+                                                        <span class="bg-light p-1 rounded">
+                                                            {{ mark.registration.student.studentName ~ ' ' ~ mark.registration.student.studentLastName }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ path('app_classe_show', {'id': mark.registration.student.classe.id}) }}" 
+                                                           class="btn btn-sm shadow border">
+                                                            {{ mark.registration.student.classe.classLabel }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge {% if mark.value >= 10 %}bg-success{% else %}bg-danger{% endif %}">
+                                                            {{ mark.value }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ mark.subject.subjectLabel }}</td>
+                                                    <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+                                                    <td>
+                                                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" 
+                                                           class="btn btn-outline-dark bi bi-eye btn-sm" 
+                                                           title="{{ trans['show'] }}"></a>
+                                                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" 
+                                                           class="btn btn-outline-dark bi bi-pencil btn-sm" 
+                                                           title="{{ trans['edit'] }}"></a>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                {{ trans['no_data'] }}
+            </div>
+        {% endif %}
+        
+    {% else %}
+        {# Teacher: Group their marks by sequence #}
+        {% if app.user.marks|length > 0 %}
+            {% set grouped_marks = {} %}
+            {% for mark in app.user.marks %}
+                {% set key = mark.sequence.sequenceLabel %}
+                {% if grouped_marks[key] is not defined %}
+                    {% set grouped_marks = grouped_marks|merge({(key): []}) %}
+                {% endif %}
+                {% set grouped_marks = grouped_marks|merge({(key): grouped_marks[key]|merge([mark])}) %}
+            {% endfor %}
+            
+            <div class="accordion" id="marksAccordion">
+                {% for sequence_label, group_marks in grouped_marks %}
+                    {% set accordion_id = loop.index %}
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading{{ accordion_id }}">
+                            <button class="accordion-button {% if accordion_id != 1 %}collapsed{% endif %}" 
+                                    type="button" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#collapse{{ accordion_id }}" 
+                                    aria-expanded="{% if accordion_id == 1 %}true{% else %}false{% endif %}" 
+                                    aria-controls="collapse{{ accordion_id }}">
+                                <strong>{{ sequence_label }}</strong>
+                                <span class="badge bg-primary ms-2">{{ group_marks|length }} marks</span>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ accordion_id }}" 
+                             class="accordion-collapse collapse {% if accordion_id == 1 %}show{% endif %}" 
+                             aria-labelledby="heading{{ accordion_id }}" 
+                             data-bs-parent="#marksAccordion">
+                            <div class="accordion-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ trans['class'] }}</th>
+                                                <th>{{ trans['score'] }}</th>
+                                                <th>{{ trans['subject'] }}</th>
+                                                <th>Date</th>
+                                                <th>actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for mark in group_marks %}
+                                                <tr>
+                                                    <td title="{{ mark.registration.student.matricule }}">
+                                                        <span class="bg-light p-1 rounded">
+                                                            {{ mark.registration.student.studentName ~ ' ' ~ mark.registration.student.studentLastName }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ path('app_classe_show', {'id': mark.registration.student.classe.id}) }}" 
+                                                           class="btn btn-sm shadow border">
+                                                            {{ mark.registration.student.classe.classLabel }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge {% if mark.value >= 10 %}bg-success{% else %}bg-danger{% endif %}">
+                                                            {{ mark.value }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ mark.subject.subjectLabel }}</td>
+                                                    <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+                                                    <td>
+                                                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" 
+                                                           class="btn btn-outline-dark bi bi-eye btn-sm" 
+                                                           title="{{ trans['show'] }}"></a>
+                                                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" 
+                                                           class="btn btn-outline-dark bi bi-pencil btn-sm" 
+                                                           title="{{ trans['edit'] }}"></a>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                No marks found for your account.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

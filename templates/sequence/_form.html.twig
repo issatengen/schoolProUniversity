@@ -1,0 +1,39 @@
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-5">
+                <label for="code" class="form-label fw-bold">{{ trans['code'] }}</label>
+                {{ form_widget(form.sequenceCode, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7 ">
+                <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
+                {{ form_widget(form.sequenceLabel, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-5">
+                <label for="term" class="form-label fw-bold">term</label>
+                {{ form_widget(form.term, {'attr': {'class': 'form-control'}}) }} 
+            </div>
+            <div class=" col-md-5">
+                <label for="term" class="form-label fw-bold">{{ trans['school_year'] }}</label>
+                {{ form_widget(form.schoolYear, {'attr': {'class': 'form-control'}}) }} 
+            </div>
+            <div class="col-md-7 ">
+                <label for="status" class="form-label fw-bold">{{ trans['status'] }}</label>
+                {{ form_widget(form.status) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ button_label|default('Save') }}
+                </button>
+                <a href="{{ path('app_sequence_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
+</div>

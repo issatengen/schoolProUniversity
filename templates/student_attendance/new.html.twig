@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['add'] ~ ' ' ~ trans['student_attendance'] }}{% endblock %}
+
+{% block body %}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>{{ trans['add'] ~ ' ' ~ trans['attendance'] ~ ' ' ~ speciality.specialityLabel }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                {# <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li> #}
+                <li class="breadcrumb-item active">{{ trans['add'] ~ ' ' ~ trans['student_attendance'] }}</li>
+                <li class="breadcrumb-item active">
+                    {% if speciality is defined and speciality %}
+                        {{ speciality.specialityLabel }}
+                    {% endif %}
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3">
+           {% if has_public_access %}
+                <a href="{{ path('app_student_attendance_index') }}" class="btn border border-bottom-1" title="{{ trans['show'] ~ ' ' ~ trans['student_attendance'] }}">
+                    <i class="bi bi-calendar3 h3"></i>
+                </a>
+            {% endif %} 
+            <span style="display: block; font-size: 1.2em; color: #aaa;" id="time" ></span>
+        </div>
+    </div>
+    <hr>
+
+    {{ include('student_attendance/_form.html.twig') }}
+
+    {# <a href="{{ path('app_student_attendance_index') }}">back to list</a> #}
+    <script>
+        // Fonction pour mettre à jour l'heure
+        function updateTime() {
+            const timeElement = document.getElementById('time');
+            const now = new Date();
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            timeElement.textContent = now.toLocaleTimeString([], options);
+        }
+
+        // Mettre à jour l'heure immédiatement et ensuite toutes les secondes
+        updateTime();
+        setInterval(updateTime, 1000);
+        </script>
+{% endblock %}

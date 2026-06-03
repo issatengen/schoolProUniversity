@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['add'] }} {{ trans['speciality'] }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['add'] }} {{ trans['speciality'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_speciality_index') }}">{{ trans['specialities'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['add'] }} {{ trans['speciality'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_speciality_index') }}" class="btn btn-primary btn-sm float-end mb-3">
+                <i class="bi bi-person-plus-fill"></i> {{ trans['specialities'] }}
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    {{ include('speciality/_form.html.twig') }}
+
+{% endblock %}

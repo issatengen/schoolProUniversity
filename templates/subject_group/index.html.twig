@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | Subject Groups{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>Subject Groups</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Home</a></li>
+            <li class="breadcrumb-item active">Subject Groups</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="Search in table">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="Search Student">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_subject_group_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus"></i>
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">{{ trans['code'] }}</th>
+                    <th style="width: 20%;">{{ trans['label'] }}</th>
+                    <th style="width: 10%;">{{ trans['status'] }}</th>
+                    <th style="width: 40%;">{{ trans['subjects'] }}</th>
+                    <th style="width: 10%;">{{ trans['specialities'] }}</th>
+                    <th style="width: 10%;">actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for subject_group in subject_groups %}
+                <tr>
+                    <td>{{ subject_group.code }}</td>
+                    <td>{{ subject_group.label }}</td>
+                    <td>
+                        {% if subject_group.status == 'A' %}
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if subject_group.subject is not empty %}
+                            {% for subject in subject_group.subject %}
+                                {{ subject.subjectLabel }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if subject_group.speciality is not empty %}
+                            {% for speciality in subject_group.speciality %}
+                                {{ speciality.specialityCode }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ path('app_subject_group_show', {'id': subject_group.id}) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_subject_group_edit', {'id': subject_group.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_subject_group_new') }}">Create new</a>
+{% endblock %}

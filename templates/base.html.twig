@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+    <head>
+
+        {% if app.user.language.code == 'FR' %}
+            {% set trans = {
+                'a': 'un',
+                'absent': 'Absent',
+                'active': 'Actif',
+                'add': 'Ajouter',
+                'add_user': 'Créer un compte',
+                'add_student': 'Ajouter un élève',
+                'address': 'Adresse',
+                'all': 'Tous',
+                'appreciation': 'Appréciation',
+                'authorization_number': 'Numéro d\'autorisation',
+                'at': 'à',
+                'attendance': 'Présence',
+                'average': 'Moyenne',
+                'amount': 'Montant',
+                'bestPerSubject':'Meilleurs par matière',
+                'born_on': 'Née le',
+                'by': 'par',
+                'cancel': 'Annuler',
+                'change_password': 'Changer le mot de passe',
+                'city': 'Ville',
+                'class': 'Filière',
+                'classes': 'Filières',
+                'code': 'Code',
+                'coefficient': 'Crédit',
+                'comments': 'Commentaires',
+                'competence': 'compétence évaluée',
+                'competence_placeholder': 'Saisir la compétence selon le référentiel du Ministère',
+                'dashboard': 'Tableau de bord',
+                'dateOfBirth':'Date de naissance',
+                'details': 'Détails',
+                'description': 'Description',
+                'delete':'Supprimer',
+                'delivered_on': 'Delivrée le',
+                'due': 'Exigible',
+                'edit': 'Modifier',
+                'edit_competence': 'Modifier la compétence',
+                'email': 'Adresse mail',
+                'end': 'Fin',
+                'end_date': 'Date de fin',
+                'export': 'Exporter',
+                'employee':'Employé',
+                'employees':'Employés',
+                'fees': 'Frais',
+                'friday': 'Vendredi',
+                'firstTerm':'1er Semestre',
+                'filter':'Filtrer',
+                'financial_status': 'Statut financier',
+                'group':'Groupe',
+                'help': 'Aide',
+                'home': 'Accueil',
+                'hourly_rate': 'Taux horaire',
+                'hours': 'Heures',
+                'hours_per_week': 'Heures par semaine',
+                'inactive': 'Inactif',
+                'instalment': 'Tranche',
+                'last_name': 'Prénom',
+                'lastStudentsRegistered':'Derniers étudiants inscrits',
+                'language':'Langue',
+                'label':'Libellé',
+                'level':'Niveau',
+                'levels':'Niveaux',
+                'management': 'Gestion',
+                'monday': 'Lundi',
+                'my_profile': 'Mon Profil',
+                'name': 'Nom',
+                'net_to_receive': 'Net à percecevoir',
+                'new_account': 'Nouveau compte',
+                'new_score': 'Nouvelle note',
+                'new_scores': 'Nouvelles notes',
+                'new_competence': 'Nouvelle compétence',
+                'no':'Non',
+                'no_data': 'Aucune donnée trouvée',
+                'of': 'de',
+                'open': 'Ouvert',
+                'password': 'Mot de passe',
+                'paid': 'Payé',
+                'payment': 'Paiement',
+                'payment_reason': 'Motif de paiement',
+                'pedagogy': 'Pédagogie',
+                'phone': 'Téléphone',
+                'placeOfBirth': 'Lieu de naissance',
+                'print': 'Imprimer',
+                'present': 'Présent',
+                'profile': 'Profil',
+                'rank': 'Rang',
+                'rate': 'Taux',
+                'recent_payments': 'payements récents',
+                'record':'enregistrement',
+                'records':'enregistrements',
+                'reduction': 'Réduction',
+                'registration': 'Inscription',
+                'registered':'Inscrit',
+                'remaining': 'Restant',
+                'report':'Rapport',
+                'report_cart':'Buletin',
+                'return': 'Retourner',
+                'role': 'Rôle',
+                'saturday': 'Samedi',
+                'save': 'Enregistrer',
+                'staff':'Personnel',
+                'score': 'Note',
+                'scores': 'Notes',
+                'school':'Etablissement',
+                'school_fees': 'Scolarité',
+                'school_year':'Année académique',
+                'search': 'Rechercher',
+                'settings': 'Paramètres',
+                'sequence': 'CC/SN',
+                'select': 'Sélectionner',
+                'sex':'Sexe',
+                'secondTerm':'2ème Semestre',
+                'show': 'Afficher',
+                'signout': 'Se déconnecter',
+                'speciality': 'Specialité',
+                'specialities':'Specialiés',
+                'stamp':'Cachet',
+                'start': 'Début',
+                'start_date': 'Date de début',
+                'student': 'Etudiant',
+                'students': 'Etudiants',
+                'student_attendance':'Présence des étudiants',
+                'status':'Statut',
+                'subject': 'Matière',
+                'subjects': 'Matières',
+                'success_rate': 'Taux de réussite',
+                'sunday': 'Dimanche',
+                'sureToDelete':'êtes-vous sûr de vouloir supprimer cet élément?',
+                'teacher': 'Enseignant',
+                'term': 'Semestre',
+                'time': 'Heure',
+                'thursday': 'Jeudi',
+                'thirthTerm':'3ème Semestre',
+                'total': 'Total',
+                'total_fees': 'Scolarité total',
+                'total_reduction': 'Réduction total',
+                'tuesday': 'Mardi',
+                'update': 'Mettre à jour',
+                'user': 'Utilisateur',
+                'users': 'Utilisateurs',
+                'value': 'Valeur',
+                'website':'Site web',
+                'wednesday': 'Mercredi',
+                'welcome': 'Bienvenue',
+                'yes':'Oui',
+                
+                'add_mark_title':'Ajouter des notes',
+                'add_mark_content':'Pour ajouter des notes, naviguez via le bouton <span class="fw-bold text-primary" title="F1, F2, F3, 6eme, 5eme ...">Classe</span> et sélectionnez une classe dans la liste. Cliquez ensuite sur le seul bouton situé en haut à droite de la classe. Vous serez redirigé vers une page où vous pourrez ajouter des notes pour chaque étudiant de cette filière.
+                            Remplissez les détails requis tels que la <span class="fw-bold text-primary" title="Sequence 1, Sequence 2, Sequence 3, ...">CC/SN</span>, la <span class="fw-bold text-primary" title="Maths, English, Français, ...">Matière</span>, et les notes obtenues. En remplissant le champ des notes, le système enregistrera automatiquement 
+                            les données après que vous passiez au champ ou à l\'étudiant suivant. Il n\'est donc pas nécessaire de chercher un bouton d\'enregistrement.',
+                'add_user_title':'Ajouter des utilisateurs',
+                'add_user_content':'Pour ajouter des utilisateurs(enseignants), naviguez via le bouton <span class="fw-bold text-primary" title="Utilisateurs">Utilisateurs</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter un utilisateur">Ajouter un utilisateur</span>. Vous serez redirigé vers une page où vous pourrez ajouter un nouvel utilisateur. Remplissez les détails requis tels que 
+                            le <span class="fw-bold text-primary" title="Nom, Email, Mot de passe, Téléphone, Rôle">Nom, Email, Mot de passe, Téléphone, Rôle</span>. Sélectionnez ensuite "actif" si le compte utilisateur doit être activé immédiatement après la création, Sélectionnez la matière qu\'il/elle enseignera. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer le nouvel utilisateur.',
+                'administrators': 'Administrateurs',
+                'add_evaluated_competence_title':'Ajouter des compétences évaluées',
+                'add_evaluated_competence_content':'Pour ajouter des compétences évaluées, naviguez via le bouton <span class="fw-bold text-primary" title="Compétences évaluées">Compétences évaluées</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter une compétence évaluée">Ajouter une compétence évaluée</span>. Vous serez redirigé vers une page où vous pourrez ajouter une nouvelle compétence évaluée. Remplissez les détails requis tels que 
+                            le <span class="fw-bold text-primary" title="Libellé, Niveau">Libellé, Niveau</span>. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer la nouvelle compétence évaluée.',
+                'add_subject_content':'Pour ajouter des matières, naviguez via le bouton <span class="fw-bold text-primary" title="Matières">Matières</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter une matière">Ajouter une matière</span>. Vous serez redirigé vers une page où vous pourrez ajouter une nouvelle matière. Remplissez les détails requis tels que 
+                            le <span class="fw-bold text-primary" title="Libellé, code, ">Libellé, Coefficient(0) et les classes où la matière est enseignée</span>. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer la nouvelle matière.',
+                'add_subject_title':'Ajouter des matières',
+                'add_coefficient_title':'Ajouter des coefficients',
+                'add_coefficient_content':'Pour ajouter des coefficients, naviguez via le bouton <span class="fw-bold text-primary" title="Coefficients">Coef</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter un coefficient">Ajouter un coefficient</span>. Vous serez redirigé vers une page où vous pourrez ajouter un nouveau coefficient. Remplissez les détails requis tels que 
+                            le <span class="fw-bold text-primary" title="Libellé, valeur">Code, Valeur, matière, Spécialité</span>. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer le nouveau coefficient.',
+                'teachers': 'Enseignants',
+            } %}
+        {% else %}
+            {% set trans = {
+                'a': 'a',
+                'absent': 'Absent',
+                'active': 'Active',
+                'add': 'Add',
+                'add_user': 'Create new user',
+                'add_student': 'Create new student',
+                'address': 'Address',
+                'all': 'All',
+                'appreciation': 'Appreciation',
+                'at': 'at',
+                'attendance': 'Attendance',
+                'authorization_number': 'Authorization Number',
+                'average': 'Average',
+                'amount': 'Amount',
+                'bestPerSubject':'Best Per Subject',
+                'born_on': 'Born on',
+                'by': 'by',
+                'cancel': 'Cancel',
+                'change_password': 'Change Password',
+                'city': 'City',
+                'class': 'Department',
+                'classes': 'Departments',
+                'code': 'Code',
+                'coefficient': 'Credit',
+                'comments': 'Comments',
+                'competence': 'evaluated competence',
+                'competence_placeholder': 'Enter competence based on the Ministry framework',
+                'dashboard': 'Dashboard',
+                'dateOfBirth':'Date of birth',
+                'details': 'Details',
+                'description': 'Description',
+                'delete':'Delete',
+                'delivered_on': 'Delivered on',
+                'due': 'Due',
+                'edit': 'Edit',
+                'edit_competence': 'Edit Competence',
+                'email': 'Email',
+                'end': 'End',
+                'end_date': 'End date',
+                'export': 'Export',
+                'employee':'Employee',
+                'employees':'Employees',
+                'fees': 'Fees',
+                'friday': 'Friday',
+                'firstTerm':'FirstTerm',
+                'filter':'Filter',
+                'financial_status': 'Financial Status',
+                'group':'Group',
+                'help': 'Help',
+                'home': 'Home',
+                'hourly_rate': 'Hourly rate',
+                'hours': 'Hours',
+                'hours_per_week': 'Hours per week',
+                'inactive': 'Inactive',
+                'instalment': 'Instalment',
+                'last_name': 'Last Name',
+                'lastStudentsRegistered':'last Students Registered',
+                'language':'Language',
+                'label':'Label',
+                'level':'Level',
+                'levels':'Levels',
+                'management': 'Management',
+                'monday': 'Monday',
+                'my_profile': 'My Profile',
+                'name': 'Name',
+                'net_to_receive': 'Net to receive',
+                'new_account': 'New account',
+                'new_score': 'New score',
+                'new_scores': 'New scores',
+                'new_competence': 'New competence',
+                'no':'No',
+                'no_data': 'no records found',
+                'of': 'of',
+                'open': 'Open',
+                'password': 'Password',
+                'paid': 'Paid',
+                'payment': 'Payment',
+                'payment_reason': 'Payment Reason',
+                'pedagogy': 'Pedagogy',
+                'phone': 'Phone',
+                'placeOfBirth': 'Place of birth',
+                'present': 'Present',
+                'print': 'Print',
+                'profile': 'Profile',
+                'rank': 'Rank',
+                'rate': 'Rate',
+                'recent_payments': 'Recent payments',
+                'record':'record',
+                'records':'records',
+                'reduction': 'Reduction',
+                'registration': 'Registration',
+                'registered':'Registered',
+                'remaining': 'Remaining',
+                'report':'Report',
+                'report_cart':'Report cart',
+                'return': 'Return',
+                'role': 'Role',
+                'saturday': 'Saturday',
+                'save': 'Save',
+                'staff':'Staff',
+                'stamp':'Stamp',
+                'score': 'Score',
+                'scores': 'Scores',
+                'school':'School',
+                'school_fees': 'School fees',
+                'school_year':'School Year',
+                'search': 'Search',
+                'settings': 'Settings',
+                'sex':'Sex',
+                'secondTerm':'second Term',
+                'sequence': 'Sequence',
+                'select': 'Select',
+                'show': 'Display',
+                'signout': 'Sign Out',
+                'speciality': 'Speciality',
+                'specialities':'Specialities',
+                'start': 'Start',
+                'start_date': 'Start date',
+                'student': 'Student',
+                'students': 'Students',
+                'student_attendance':'Student Attendance',
+                'status':'Status',
+                'subject': 'Subject',
+                'subjects': 'Subjects',
+                'success_rate': 'Success Rate',
+                'sunday': 'Sunday',
+                'sureToDelete':'Do you really want to delete this item?',
+                'teacher': 'Teacher',
+                'term':'Term',
+                'time': 'Time',
+                'thursday': 'Thursday',
+                'thirthTerm':'Thirth Term',
+                'total': 'Total',
+                'total_fees': 'Total fees',
+                'total_reduction': 'Total reduction',
+                'tuesday': 'Tuesday',
+                'update': 'Update',
+                'user': 'User',
+                'users': 'Users',
+                'value': 'Value',
+                'website':'Website',
+                'wednesday': 'Wednesday',
+                'welcome': 'Welcome',
+                'yes':'Yes',
+
+                'add_mark_title':'Add Marks',
+                'add_mark_content':'To add marks, navigate through the <span class="fw-bold text-primary" title="F1, F2, F3, 6eme, 5eme ...">Class</span> button and select a class in the list. Then click on the only button found on the top right of the class. You will be redirected to a page where you can add marks for each student in that class.
+                            Fill in the required details such as <span class="fw-bold text-primary" title="Sequence 1, Sequence 2, Sequence 3, ...">Sequence</span>, <span class="fw-bold text-primary" title="Maths, English, Français, ...">Subject</span>, and marks obtained. While filling the marks field, the system will automatically save 
+                            the data after you move to the next field or student. So there is no need to look for a save button.',
+                'add_user_title':'Add Users',
+                'add_user_title':'Add Users',
+                'add_user_content':'To add users(teachers), navigate through the <span class="fw-bold text-primary" title="Users">Users</span> button and click on the <span class="fw-bold text-primary" title="Add User">Add User</span> button. You will be redirected to a page where you can add a new user. Fill in the required details such as 
+                            <span class="fw-bold text-primary" title="Name, Email, Password, Phone, Role">Name, Email, Password, Phone, Role</span>. Then select "active" if the user account is to be activated immediately after creation, Select the subject He/she will be teaching. Finally, click on the <span class="fw-bold text-primary" title="Save">Save</span> button to create the new user.',
+                'add_evaluated_competence_title':'Add Evaluated Competence',
+                'add_evaluated_competence_content':'To add evaluated competences, navigate through the <span class="fw-bold text-primary" title="Evaluated Competences">Evaluated Competences</span> button and click on the <span class="fw-bold text-primary" title="Add Evaluated Competence">Add Evaluated Competence</span> button. You will be redirected to a page where you can add a new evaluated competence. Fill in the required details such as 
+                            <span class="fw-bold text-primary" title="Label, Level">Label, Level</span>. Finally, click on the <span class="fw-bold text-primary" title="Save">Save</span> button to create the new evaluated competence.',
+                'administrators': 'Administrators',
+                'add_subject_content':'To add subjects, navigate through the <span class="fw-bold text-primary" title="Subjects">Subjects</span> button and click on the <span class="fw-bold text-primary" title="Add Subject">Add Subject</span> button. You will be redirected to a page where you can add a new subject. Fill in the required details such as 
+                            <span class="fw-bold text-primary" title="Label, code, ">Label, Coefficient(0) and the classes where the subject is being taught</span>. Finally, click on the <span class="fw-bold text-primary" title="Save">Save</span> button to create the new subject.',
+                'add_subject_title':'Add Subjects',
+                'add_coefficient_title':'Add Coefficients',
+                'add_coefficient_content':'To add coefficients, navigate through the <span class="fw-bold text-primary" title="Coefficients">Coefficients</span> button and click on the <span class="fw-bold text-primary" title="Add Coefficient">Add Coefficient</span> button. You will be redirected to a page where you can add a new coefficient. Fill in the required details such as 
+                            <span class="fw-bold text-primary" title="Label, value">Code, Value, Subject, Speciality</span>. Finally, click on the <span class="fw-bold text-primary" title="Save">Save</span> button to create the new coefficient.',
+                'teachers': 'Teachers',
+            } %}
+        {% endif %}
+        {% set public_user=['ADMIN', 'SUPERADMIN'] %}
+        <meta charset="UTF-8">
+        <title>{% block title %} LogixSP{{ trans['welcome'] }}!{% endblock %}</title>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <!-- Favicons -->
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="icon">
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="apple-touch-icon">
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+
+        <!-- Google Fonts -->
+        <link href="https://fonts.gstatic.com" rel="preconnect">
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+        <!-- Vendor CSS Files -->
+        <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+
+
+        <!-- Template Main CSS File -->
+        <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+        {% block stylesheets %}
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %} 
+    </head>
+    <body>
+        {% include 'partials/header.html.twig' %}
+        {% include 'partials/sidebar.html.twig' %}
+
+        <main id="main" class="main">
+
+            <section class="section">
+                <div class="row">
+                    <div class="col-lg-12">
+
+                        {% for message in app.flashes('success') %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                        {% for message in app.flashes('error') %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+
+                        {% block body %}{% endblock %}
+
+                    </div>
+                </div>
+            </section>
+
+        </main><!-- End #main -->
+        {% include 'partials/footer.html.twig' %}
+
+        <!-- Vendor JS Files -->
+        <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+        <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+        <script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
+        <script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
+        <script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
+        <script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
+        <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+        <script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+
+        <!-- Template Main JS File -->
+        <script src="{{ asset('js/main.js') }}"></script>
+    </body>
+</html>

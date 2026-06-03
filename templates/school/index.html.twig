@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['school'] }}s{% endblock %}
+
+{% block body %}
+
+    <div class="pagetitle">
+        <h1>{{ trans['school'] }}s</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['school'] }}s</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <div class="bg-white p-4 rounded shadow-sm">
+        <div style="overflow-x: auto;">
+           <table class="table table-bordered table-striped table-hover" id="table">
+                <thead>
+                    <tr>
+                        <th>Logo</th>
+                        <th>{{ trans['name'] }}</th>
+                        <th>{{ trans['code'] }}</th>
+                        <th>{{ trans['address'] }}</th>
+                        <th>{{ trans['city'] }}</th>
+                        <th>{{ trans['status'] }}</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for school in schools %}
+                    <tr>
+                        <td>
+                            {% if school.logo %}
+                                <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="{{ school.name }} logo" width="50" height="50">
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+
+                        <td>{{ school.name }}</td>
+                        <td>{{ school.code }}</td>
+                        <td>{{ school.address }}</td>
+                        <td>{{ school.city }}</td>
+                        <td>
+                            {% if school.status == 'A' %}
+                                <span class="badge bg-success">{{ trans['active'] }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ trans['inactive'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_school_show', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                            <a href="{{ path('app_school_edit', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ path('app_school_new') }}">
+        <button class="btn btn-primary">
+            <i class="bi bi-database-add"></i>
+        </button>
+    </a>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['specialities'] }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['specialities'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['specialities'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="Search in table">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_speciality_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus"></i>
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable datatable table-bordered table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th>{{ trans['class'] }}</th>
+                    <th>{{ trans['code'] }}</th>
+                    <th>{{ trans['label'] }}</th>
+                    <th>{{ trans['level'] }}</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for speciality in specialities %}
+                <tr>
+                    <td>
+                        {% if speciality.class is not empty %}
+                            {% for classe in speciality.class %}
+                                {{ classe.classCode }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            {{ trans['no_data'] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ speciality.specialityCode }}</td>
+                    <td>{{ speciality.specialityLabel }}</td>
+                    <td>{{ speciality.level.label }}</td>
+                    <td>
+                        {# <a href="{{ path('app_speciality_show', {'id': speciality.id}) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a> #}
+                        <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_speciality_new') }}">Create new</a>
+{% endblock %}

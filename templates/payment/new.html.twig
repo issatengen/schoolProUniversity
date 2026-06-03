@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['add'] }} {{ trans['payment'] }}{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ trans['add'] }} {{ trans['a'] }} {{ trans['payment'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">{{ trans['payment'] }}s</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ trans['add'] }} {{ trans['payment'] }}t</li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <a href="{{ path('app_payment_reason_index') }}">Reason</a>
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('payment/_form.html.twig', {'button_label': trans['save'] }) }}
+
+    <a href="{{ path('app_payment_index') }}" class="btn btn-secondary btn-sm mt-2" title="{{ trans['return'] }}">
+        <i class="bi bi-arrow-return-left h3"></i> 
+    </a>
+{% endblock %}

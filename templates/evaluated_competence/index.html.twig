@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['competence'] }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['competence'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['competence'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}...">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_evaluated_competence_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                <i class="bi bi-plus-circle-dotted"></i>
+            </a>
+        </div>
+    </div>
+    <hr> 
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-responsive table-striped table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th style="width: 12%" scope="col">{{ trans['subject'] }}</th>
+                    <th style="width: 12%" scope="col">{{ trans['class'] }}</th>
+                    <th style="width: 15%" scope="col">{{ trans['code'] }}</th>
+                    <th style="width: 50%" scope="col">{{ trans['description'] }}</th>
+                    <th style="width: 10%" scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evaluated_competence in evaluated_competences %}
+                <tr>
+                    <td>{{ evaluated_competence.subject.subjectCode }}</td>
+                    <td>{{ evaluated_competence.classe.classCode }}</td>
+                    <td>{{ evaluated_competence.code }}</td>
+                    <td>{{ evaluated_competence.description }}</td>
+                    <td>
+                        <a href="{{ path('app_evaluated_competence_show', {'id': evaluated_competence.id}) }}" class="btn btn-sm btn-primary"><i class="bi bi-list-stars"></i></a>
+                        <a href="{{ path('app_evaluated_competence_edit', {'id': evaluated_competence.id}) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil-square"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

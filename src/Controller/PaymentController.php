@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\PaymentReason;
+use App\Entity\Payment;
+use App\Form\PaymentForm;
+use App\Repository\PaymentRepository;
+use App\Entity\Registration;
+use App\Entity\Installment;
+use App\Entity\Classe;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route('/payments')] 
+final class PaymentController extends AbstractController
+{
+    #[Route(name: 'app_payment_index', methods: ['GET'])]
+    public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository): Response
+    {
+        return $this->render('payment/index.html.twig', [
+            'payments' => $paymentRepository->findAll(),
+            'classes' => $entityManager->getRepository(Classe::class)->findAll(),
+        ]);
+    }
+
+    #[Route('/new', name: 'app_payment_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $payment = new Payment();
+        $form = $this->createForm(PaymentForm::class, $payment);
+        $form->handleRequest($request);
+
+        $registration = $request->request->get('registration');
+        if ($registration) {
+            $registrationEntity = $entityManager->getRepository(Registration::class)->find($registration);
+            if ($registrationEntity) {
+                $payment->addRegistration($registrationEntity);
+            }
+        }
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($payment);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('payment/new.html.twig', [
+            'payment' => $payment,
+            'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+        ]);
+    }
+
+    #[Route('/{id}', name: 'app_payment_show', methods: ['GET'])]
+    public function show(Payment $payment): Response
+    {
+        return $this->render('payment/show.html.twig', [
+            'payment' => $payment,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_payment_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Payment $payment, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(PaymentForm::class, $payment);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('payment/edit.html.twig', [
+            'payment' => $payment,
+            'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+        ]);
+    }
+
+    #[Route('/{id}', name: 'app_payment_delete', methods: ['POST'])]
+    public function delete(Request $request, Payment $payment, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$payment->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($payment);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+    }
+    #[Route('/view/{id}', name: 'app_payment_view', methods: ['GET'])]
+    public function view($id, EntityManagerInterface $entityManager, Request $request): Response
+    {
+        $registrationId = $entityManager->getRepository(Registration::class)->find($id);
+        
+        if (!$registrationId) {
+            throw $this->createNotFoundException('Registration not found');
+        }
+        
+        $payments = $entityManager->createQuery('
+            SELECT p FROM App\Entity\Payment p 
+            JOIN p.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getResult();
+          
+        $deductions = $entityManager->createQuery('
+            SELECT d FROM App\Entity\Deduction d 
+            JOIN d.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getResult();
+        $queryTotalPaid = $entityManager->createQuery('
+            SELECT SUM(p.amount) 
+            FROM App\Entity\Payment p 
+            JOIN p.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getSingleScalarResult();
+        $installmentsForThisStudentClasse = $entityManager->createQuery('
+            SELECT i FROM App\Entity\Installment i
+            JOIN i.specialityClasse sc
+            JOIN sc.classe c
+            JOIN c.students s
+            JOIN s.registrations r
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getResult();
+
+        $totalPaid = $queryTotalPaid ? (float)$queryTotalPaid : 0;
+
+        // Si vous avez déjà la registration
+        $registration = $entityManager->getRepository(Registration::class)->find($registrationId);
+
+        if ($registration) {
+            $student = $registration->getStudent();
+            $classe = $student->getClasse();
+            $speciality = $student->getSpeciality();
+            
+            $schoolFees = $entityManager->createQuery('
+                SELECT sc.fees
+                FROM App\Entity\SpecialityClasse sc
+                WHERE sc.classe = :classe AND sc.speciality = :speciality
+            ')
+                ->setParameter('classe', $classe)
+                ->setParameter('speciality', $speciality)
+                ->getSingleScalarResult();
+        }
+
+        return $this->render('payment/view.html.twig', [
+            'payments' => $payments,
+            'totalPaid' => $totalPaid,
+            'registration' => $registrationId,
+            'schoolFees' => $schoolFees,
+            'balance' => $schoolFees - $totalPaid,
+            'installments' => $installmentsForThisStudentClasse,
+            'deductions' => $deductions,
+        ]);
+    }
+    #[Route('/new/{id}', name: 'app_payment_newPayment', methods: ['GET', 'POST'])]
+    public function newPayment(Request $request, EntityManagerInterface $entityManager, $id): Response
+    {
+        $registration = $entityManager->getRepository(Registration::class)->find($id);
+
+        if (!$registration) {
+            throw $this->createNotFoundException('Registration not found');
+        }
+
+        $payment = new Payment();
+        $form = $this->createForm(PaymentForm::class, $payment);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $payment->addRegistration($registration);
+            $entityManager->persist($payment);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+            return $this->addFlash('success', 'Payment created successfully!');
+        }
+
+        return $this->render('payment/newPayment.html.twig', [
+            'payment' => $payment,
+            'form' => $form,
+            'registration' => $registration,
+        ]);
+
+    }
+    #[Route('/viewbyclass/{classCode}', name: 'app_payment_by_class', methods: ['POST', 'GET'])]
+    public function viewByClass(Request $request, EntityManagerInterface $entityManager, $classCode): Response
+    {   
+        $classId = $entityManager->getRepository(Classe::class)->findOneBy(['classCode' => $classCode]);     
+        if (!$classId) {
+            throw $this->createNotFoundException('Class Code not provided');
+        }
+        
+        $payments = $entityManager->createQuery('
+            SELECT 
+                s.id as studentId,
+                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                s.status as status,
+                s.matricule as matricule,
+                sp.specialityCode as specialityCode,
+                COALESCE(SUM(p.amount), 0) as totalPaid,
+                sc.fees as totalFees
+            FROM App\Entity\Student s
+            JOIN s.classe c
+            LEFT JOIN s.speciality sp
+            LEFT JOIN s.registrations r
+            LEFT JOIN r.payments p
+            LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
+            WHERE c.id = :classId
+            GROUP BY s.id, s.studentName, s.matricule, sp.specialityCode, sc.fees
+            ORDER BY sp.specialityCode ASC, s.studentName ASC
+        ')
+        ->setParameter('classId', $classId)
+        ->getResult();
+        
+        
+        // Calculer les totaux
+        $totalFees = 0;
+        $totalPaid = 0;
+        foreach ($payments as $payment) {
+            $totalFees += $payment['totalFees'];
+            $totalPaid += $payment['totalPaid'];
+        }
+        
+        return $this->render('payment/view_by_class.html.twig', [
+            'payments' => $payments,
+            'totalFees' => $totalFees,
+            'totalPaid' => $totalPaid,
+            'classe' => $classId,
+            'balance' => $totalFees - $totalPaid,
+        ]);
+    }
+}

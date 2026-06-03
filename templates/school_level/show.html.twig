@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ school_level.label }}{% endblock %}
+
+{% block body %}
+     <div class="pagetitle">
+        <h1>{{ school_level.label }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_school_level_index') }}">{{ trans['level'] }}</a></li>
+                <li class="breadcrumb-item active">{{ school_level.label }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ school_level.id }}</td>
+            </tr>
+            <tr>
+                <th>Code</th>
+                <td>{{ school_level.code }}</td>
+            </tr>
+            <tr>
+                <th>Label</th>
+                <td>{{ school_level.label }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_school_level_index') }}">back to list</a>
+
+    <a href="{{ path('app_school_level_edit', {'id': school_level.id}) }}">edit</a>
+
+    {{ include('school_level/_delete_form.html.twig') }}
+{% endblock %}

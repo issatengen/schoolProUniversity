@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | New Role{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Roles</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_role_index') }}">Roles</a></li>
+            <li class="breadcrumb-item active">New role</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <a href="{{ path('app_role_index') }}" class="btn btn-primary btn-sm float-start mb-3" title="Back to list">
+        <i class="bi bi-arrow-return-left h4"></i>
+    </a>
+    <hr>
+
+    {{ include('role/_form.html.twig') }}
+
+{% endblock %}

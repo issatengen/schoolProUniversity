@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['subject'] }} {{ subject.subjectLabel }}{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ subject.subjectLabel }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{path('app_dashboard')}}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
+                <li class="breadcrumb-item active">{{ subject.subjectLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title --> 
+    <hr>
+
+    <table class="table table- sm ">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ subject.id }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['code'] }}</th>
+                <td>{{ subject.subjectCode }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['label'] }}</th>
+                <td>{{ subject.subjectLabel }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['description'] }}</th>
+                <td>{{ subject.subjectDescription }}</td>
+            </tr>
+            <tr>
+                <th>{{ trans['coefficient'] }}</th>
+                <td>{{ subject.coefficient }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    {% if has_public_access %}
+        <a href="{{ path('app_subject_index') }}" class="btn btn-outline-secondary"><i class="bi bi-list-ol"></i></a>
+
+        <a href="{{ path('app_subject_edit', {'id': subject.id}) }}" class="btn btn-outline-secondary">{{ trans['edit'] }}</a>
+    {% endif %}
+
+    {{ include('subject/_delete_form.html.twig') }}
+{% endblock %}

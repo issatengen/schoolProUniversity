@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | New Deduction{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="container py-4">
+        <div class="pagetitle">
+            <h1>New deduction</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">
+                        <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_deduction_index') }}">Reduction</a>
+                    </li>
+                    <li class="breadcrumb-item active">
+                        <a href="{{ path('app_deduction_new') }}">New</a>
+                    </li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+    {{ include('deduction/_form.html.twig') }}
+
+    <a href="{{ path('app_deduction_index') }}">back to list</a>
+{% endblock %}

@@ -1,0 +1,59 @@
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-5">
+                <label for="label" class="form-label fw-bold">{{ trans['code'] }}</label>
+                {{ form_widget(form.subjectCode, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7 ">
+                <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
+                {{ form_widget(form.subjectLabel, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="coefficient" class="form-label fw-bold">{{ trans['coefficient'] }}</label>
+                {{ form_widget(form.coefficient, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-5">
+                <label for="hours" class="form-label fw-bold">{{ trans['hours'] }}</label>
+                {{ form_widget(form.hours, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4">
+                <label for="startDate" class="form-label fw-bold">{{ trans['start_date'] }}</label>
+                {{ form_widget(form.startDate, {'attr': {'class': 'form-control'}}) }} 
+            </div>
+            <div class="col-md-4">
+                <label for="endDate" class="form-label fw-bold">{{ trans['end_date'] }}</label>
+                {{ form_widget(form.endDate, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4">
+                <label for="hoursPerWeek" class="form-label fw-bold">{{ trans['hours_per_week'] }}</label>
+                {{ form_widget(form.hoursPerWeek, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4">
+                <label for="hourlyRate" class="form-label fw-bold">{{ trans['hourly_rate'] }}</label>
+                {{ form_widget(form.hourlyRate, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-12 ">
+                <label for="description" class="form-label fw-bold">{{ trans['description'] }}</label>
+                {{ form_widget(form.subjectDescription, {'attr': {'class': 'form-control', 'rows': '3'}}) }}
+            </div>
+            <div class=" col-md-12">
+                <label for="isActive" class="form-label fw-bold">{{ trans['class'] }}s</label>
+                {{ form_widget(form.classe, {'attr': {'class': 'fw-b'}}) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ button_label|default('Save') }}
+                </button>
+                <a href="{{ path('app_subject_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
+</div>

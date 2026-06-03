@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['students'] }}{% endblock %}
+
+{# Count students  #}
+{% set studentCount = students|length %}
+
+{% block body %}
+    {{ include('partials/managementnav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['students'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['students'] }}</li>
+            <li class="breadcrumb-item active" aria-current="page" title="Number of students: {{ studentCount }}">
+            <span class="badge bg-secondary">
+                {{ studentCount }}
+            </span>
+            </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-3">
+            <a href="{{ path('app_registration_index') }}" class="btn btn-primary shadow-sm" title="Registered students">
+                <i class="bi bi-check"></i> Registered
+            </a>
+        </div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <hr> 
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm table-responsive" id="table">
+            <thead>
+                <tr>
+                    <th style="width:15%">#</th>
+                    <th style="width:30%">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
+                    <th style="width:10%">{{ trans['class'] }}</th>
+                    <th style="width:5%">{{ trans['sex'] }}</th>
+                    <th style="width:10%">{{ trans['phone'] }}</th>
+                    <th style="width:15%">{{ trans['email'] }}l</th>
+                    {# <th>actions</th> #}
+                </tr>
+            </thead>
+            <tbody>
+            {% for student in students %}
+                <tr id="display_list">
+                    <td title="{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }} Show details">
+                        <figure class="figure">
+                            <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="figure-img img-fluid rounded" alt="PHOTO" style="width: 50px; height: 70px; object-fit: cover;">
+                            <figcaption class="figure-caption text-center">{{ student.matricule }}</figcaption>
+                        </figure>
+                    </td>
+                    <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}" class="text-capitalize badge">
+                        {{ student.studentName ~ ' ' ~ student.studentLastName }}
+                    </td>
+                    <td title="{{ student.classe.classCode }}">
+                        <a href="{{ path('app_classe_show', {'id' : student.classe.id }) }}" class="text-decoration-none text-black bg-light badge">
+                            {{  student.speciality.specialityLabel ~' '~ student.speciality.level.code }}
+                        </a>
+                    </td>
+                    <td>{{ student.sex }}</td>
+                    <td>{{ student.parentPhone }}</td>
+                    <td title="{{ student.parentEmail }}">
+                        {{ student.parentEmail|slice(0,10) ~ '...' }}
+                        <span id="delete_edit">
+                            <a href="{{ path('app_student_delete', {'id': student.id}) }}" class="bg-secondary badge" title="Delete / Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            <a href="{{ path('app_student_edit', {'id': student.id, 'class' : student.classe.id}) }}" class="bg-secondary badge" title="Edit / Modifier">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </span>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="10">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% endblock %}

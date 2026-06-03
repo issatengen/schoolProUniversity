@@ -1,0 +1,67 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white mb-0 sticky-top col-10 ms-2">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold d-none d-lg-block text-primary-emphasis" href="{{ path('app_management') }}" title="{{ trans['management'] }}">
+            {# <i class="bi bi-bank"></i> #}
+            {# {{ trans['management'] }} #}
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#managementNavbar"
+            aria-controls="managementNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="managementNavbar">
+            <ul class="navbar-nav me-auto mb-0 mb-lg-0">
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm  {% if app.request.attributes.get('_route') == 'app_management' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_management') }}" title="{{ trans['dashboard'] }}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span style="font-size:0.8rem">{{ trans['management'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_speciality_classe_index') }}" title=" {{ trans['school_fees'] }} ">
+                        <i class="bi bi-currency-dollar"></i>
+                        <span style="font-size:0.7rem">{{ trans['fees'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_payment' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_payment_index') }}" title="{{ trans['payment'] }}s">
+                        <i class="bi bi-credit-card-fill"></i>
+                        <span style="font-size:0.8rem">{{ trans['payment'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_deduction' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_deduction_index') }}" title="{{ trans['reduction'] }}s">
+                        <i class="bi bi-plus-slash-minus"></i>
+                        <span style="font-size:0.8rem">{{ trans['reduction'] }}s</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_installment' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_installment_index') }}" title="{{ trans['instalment'] }}s">
+                        <i class="bi bi-wallet-fill"></i>
+                        <span style="font-size:0.8rem">{{ trans['instalment'] }}s</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_student' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_student_index') }}" title="{{ trans['student'] }}s">
+                        <i class="bi bi-people-fill"></i>
+                        <span style="font-size:0.8rem">{{ trans['students'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_registration' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_registration_index') }}" title="{{ trans['registration'] }}s">
+                        <i class="bi bi-person-fill-check"></i>
+                        <span style="font-size:0.8rem">{{ trans['registration'] }}s</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

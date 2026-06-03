@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Deduction{% endblock %}
+
+{% block body %}
+    <h1>Deduction</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ deduction.id }}</td>
+            </tr>
+            <tr>
+                <th>Date</th>
+                <td>{{ deduction.date ? deduction.date|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Amount</th>
+                <td>{{ deduction.amount }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ deduction.description }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_deduction_index') }}">back to list</a>
+
+    <a href="{{ path('app_deduction_edit', {'id': deduction.id}) }}">edit</a>
+
+    {{ include('deduction/_delete_form.html.twig') }}
+{% endblock %}

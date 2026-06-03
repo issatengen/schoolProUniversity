@@ -1,0 +1,477 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogiXYZ | {{ trans['new_scores'] }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['new_scores'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_classe_index') }}" class="bg-success text-white">{{ speciality.specialityLabel }}</a></li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    
+    <hr>
+
+        <div class="container-fluid mt-4"> 
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">
+                                <i class="bi bi-journal-plus"></i> {{ speciality.specialityLabel }}/{{ speciality.level.label }}
+                                <small class="float-end">
+                                    {{ studentsData|length }} {{ trans['students'] }}
+                                </small>
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form) }}
+
+                            <div class="row mb-4">
+                                {# only sequences that have active status should display #}
+                                <div class="col-md-3">
+                                    {{ form_row(form.sequence, {
+                                        'attr': {'class': 'form-select'}
+                                    }) }}
+                                </div>
+                                <div class="col-md-3">
+                                    {{ form_row(form.subject, {
+                                        'attr': {'class': 'form-select'}
+                                    }) }}
+                                </div> 
+                            </div>
+
+                            <!-- Zone d'information sur les notes existantes -->
+                            <div id="existing-marks-info" class="alert alert-info d-none" role="alert">
+                                <h6><i class="bi bi-info-circle"></i> État des notes</h6>
+                                <div id="existing-marks-content"></div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h5 class="mb-3">{{ trans['new_scores'] }}</h5>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 15%;">{{ trans['speciality'] }}</th>
+                                        <th style="width: 35%;">{{ trans['name'] }}</th>
+                                        <th style="width: 35%;">{{ trans['scores'] }} (0-20)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% set prevSpecialityId = null %}
+                                    {% for studentData in studentsData %} 
+                                        {% set student = studentData.student %}
+                                        {% set registration = studentData.registration %}
+                                        {# Insert speciality header when speciality changes #}
+                                        {% set spec = student.speciality is defined ? student.speciality : null %}
+                                        {% set specId = spec ? spec.id : 'none' %}
+                                        {% if specId != prevSpecialityId %}
+                                            <tr class="table-primary">
+                                                <td colspan="3"><strong>{{ trans['speciality'] }}: {{ spec ? speciality.specialityLabel : 'N/A' }}</strong></td>
+                                            </tr>
+                                            {% set prevSpecialityId = specId %}
+                                        {% endif %}
+                                        <tr class="{% if not registration %}table-warning{% endif %}">
+                                            <td>
+                                                <span class="badge bg-secondary">{{ student.speciality.specialityCode }}</span>
+                                            </td>
+                                            <td>
+                                                {{ student.studentName }} {{ student.studentLastName }}
+                                                {% if not registration %}
+                                                    <span class="badge bg-danger ms-2" title="No active registration">
+                                                    <i class="bi bi-exclamation-triangle"></i> No Registration
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                            <td style="width: 150px;">
+                                                <input type="number"
+                                                       name="marks[{{ student.id }}]"
+                                                       class="form-control form-control-sm mark-input"
+                                                       min="0"
+                                                       max="20"
+                                                       step="0.25"
+                                                       placeholder="0-20"
+                                                       {% if not registration %}disabled{% endif %}>
+                                            </td>
+                                            
+                                        </tr>
+                                        {# If this is the last student of the speciality (or the last overall), show a Save button for the speciality #}
+                                        {% set nextSpecId = null %}
+                                        {% if loop.index < loop.length %}
+                                            {% set nextStudent = studentsData[loop.index].student %}
+                                            {% set nextSpec = nextStudent.speciality is defined ? nextStudent.speciality : null %}
+                                            {% set nextSpecId = nextSpec ? nextSpec.id : 'none' %}
+                                        {% endif %}
+
+                                        {% if loop.last or nextSpecId != specId %}
+                                            <tr class="table-secondary">
+                                                <td colspan="3" class="text-end">
+                                                    <button type="submit" name="save_speciality" value="{{ specId }}" class="btn btn-success btn-sm">
+                                                        <i class="bi bi-save"></i> {{ trans['save'] }} {{ spec ? spec.specialityLabel : '' }}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Auto-save activé :</strong> Les notes valides (0-20) sont automatiquement sauvegardées après 1 seconde d'inactivité ou lors de la perte de focus.
+                                <br>
+                                <strong>Vérification automatique :</strong> Sélectionnez une séquence et une matière pour voir si des notes existent déjà.
+                                <br>
+                                <small class="text-muted">Raccourci : Ctrl+Entrée pour remplir les champs vides avec 10.00</small>
+                                <br>
+                                <small class="text-muted">Seuls les étudiants avec une inscription active peuvent recevoir des notes.</small>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ path('app_classe_index') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Classes
+                                </a>
+                                {# <button type="submit" class="btn btn-primary btn-lg" title="{{ trans['save'] ~ ' ' ~ trans['all']}}">
+                                    <i class="bi bi-save"></i> {{ trans['save'] ~ ' ' ~ trans['all'] }}
+                                </button> #}
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Focus sur le premier champ de note
+                const firstInput = document.querySelector('.mark-input:not([disabled])');
+                if (firstInput) {
+                    firstInput.focus();
+                }
+
+                // Fonction d'auto-save
+                function autoSaveMark(input, studentId, value) {
+                    const sequence = document.querySelector('[name="bulk_marks_form[sequence]"]').value;
+                    const subject = document.querySelector('[name="bulk_marks_form[subject]"]').value;
+
+                    if (!sequence || !subject) {
+                        input.classList.add('is-invalid');
+                        showToast('Veuillez d\'abord sélectionner une séquence et une matière.', 'warning');
+                        return;
+                    }
+
+                    // Afficher un indicateur de sauvegarde
+                    input.classList.add('auto-saving');
+
+                    fetch('{{ path("app_mark_auto_save") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': document.querySelector('[name="_csrf_token"]')?.value || ''
+                        }, 
+                        body: JSON.stringify({
+                            studentId: studentId,
+                            value: value,
+                            sequenceId: sequence,
+                            subjectId: subject
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        input.classList.remove('auto-saving');
+
+                        if (data.success) {
+                            input.classList.remove('is-invalid');
+                            input.classList.add('is-valid');
+                            showToast('Note sauvegardée automatiquement', 'success');
+                        } else {
+                            input.classList.add('is-invalid');
+                            input.classList.remove('is-valid');
+                            showToast(data.message || 'Erreur lors de la sauvegarde', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        input.classList.remove('auto-saving');
+                        input.classList.add('is-invalid');
+                        input.classList.remove('is-valid');
+                        showToast('Erreur de connexion', 'error');
+                        console.error('Auto-save error:', error);
+                    });
+                }
+
+                // Fonction pour afficher les toasts
+                function showToast(message, type) {
+                    const toastContainer = document.getElementById('toast-container') || createToastContainer();
+
+                    const toast = document.createElement('div');
+                    toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'warning'} border-0`;
+                    toast.setAttribute('role', 'alert');
+                    toast.innerHTML = `
+                        <div class="d-flex">
+                            <div class="toast-body">${message}</div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    `;
+
+                    toastContainer.appendChild(toast);
+
+                    const bsToast = new bootstrap.Toast(toast);
+                    bsToast.show();
+
+                    // Supprimer le toast après 3 secondes
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 3000);
+                }
+
+                // Fonction pour créer le conteneur de toasts
+                function createToastContainer() {
+                    const container = document.createElement('div');
+                    container.id = 'toast-container';
+                    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+                    container.style.zIndex = '9999';
+                    document.body.appendChild(container);
+                    return container;
+                }
+
+                // Fonction pour vérifier les notes existantes
+                function checkExistingMarks() {
+                    const sequence = document.querySelector('[name="bulk_marks_form[sequence]"]').value;
+                    const subject = document.querySelector('[name="bulk_marks_form[subject]"]').value;
+                    const specialityId = {{ speciality.id }};
+
+                    // Clear all mark inputs
+                    document.querySelectorAll('.mark-input').forEach(input => {
+                        input.value = '';
+                        input.classList.remove('existing-mark');
+                    });
+
+                    if (!sequence || !subject) {
+                        document.getElementById('existing-marks-info').classList.add('d-none');
+                        return;
+                    }
+
+                    const infoDiv = document.getElementById('existing-marks-info');
+                    const contentDiv = document.getElementById('existing-marks-content');
+
+                    // Afficher un indicateur de chargement
+                    infoDiv.classList.remove('d-none');
+                    infoDiv.classList.remove('alert-info', 'alert-warning', 'alert-success');
+                    infoDiv.classList.add('alert-secondary');
+                    contentDiv.innerHTML = '<i class="bi bi-hourglass-split"></i> Vérification des notes existantes...';
+
+                    fetch('{{ path("app_mark_check_existing") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': document.querySelector('[name="_csrf_token"]')?.value || ''
+                        },
+                        body: JSON.stringify({
+                            sequenceId: sequence,
+                            subjectId: subject,
+                            specialityId: specialityId
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (data.hasExistingMarks) {
+                                infoDiv.classList.remove('alert-secondary', 'alert-info');
+                                infoDiv.classList.add('alert-warning');
+                                contentDiv.innerHTML = `
+                                    <strong>${data.studentsWithMarks} étudiants sur ${data.totalStudents}</strong> ont déjà des notes pour cette séquence et matière.
+                                    <br><small class="text-muted">Les notes existantes seront mises à jour automatiquement lors de la saisie.</small>
+                                    <div class="mt-2">
+                                        <button class="btn btn-sm btn-outline-primary" type="button" onclick="toggleExistingMarksDetails()">
+                                            <i class="bi bi-eye"></i> Voir les détails
+                                        </button>
+                                    </div>
+                                    <div id="existing-marks-details" class="mt-2 d-none">
+                                        <small>
+                                            ${data.existingMarks.map(mark =>
+                                                `<div>• ${mark.studentName}: <strong>${mark.value}/20</strong> (${mark.date ? new Date(mark.date).toLocaleDateString() : 'N/A'})</div>`
+                                            ).join('')}
+                                        </small>
+                                    </div>
+                                `;
+
+                                // Fill the inputs with existing marks
+                                data.existingMarks.forEach(mark => {
+                                    const input = document.querySelector(`input[name="marks[${mark.studentId}]"]`);
+                                    if (input) {
+                                        input.value = mark.value;
+                                        input.classList.add('existing-mark');
+                                    }
+                                });
+                            } else {
+                                infoDiv.classList.remove('alert-secondary', 'alert-warning');
+                                infoDiv.classList.add('alert-success');
+                                contentDiv.innerHTML = `
+                                    <strong>Aucune note trouvée</strong> pour cette séquence et matière.
+                                    <br><small class="text-muted">Vous pouvez commencer à saisir les notes.</small>
+                                `;
+                            }
+                        } else {
+                            infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
+                            infoDiv.classList.add('alert-danger');
+                            contentDiv.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Erreur: ${data.message}`;
+                        }
+                    })
+                    .catch(error => {
+                        infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
+                        infoDiv.classList.add('alert-danger');
+                        contentDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Erreur de connexion lors de la vérification.';
+                        console.error('Check existing marks error:', error);
+                    });
+                }
+
+                // Fonction pour afficher/masquer les détails des notes existantes
+                function toggleExistingMarksDetails() {
+                    const detailsDiv = document.getElementById('existing-marks-details');
+                    detailsDiv.classList.toggle('d-none');
+                    const button = event.target.closest('button');
+                    const icon = button.querySelector('i');
+                    if (detailsDiv.classList.contains('d-none')) {
+                        icon.className = 'bi bi-eye';
+                    } else {
+                        icon.className = 'bi bi-eye-slash';
+                    }
+                }
+
+                // Validation et auto-save en temps réel
+                const markInputs = document.querySelectorAll('.mark-input');
+                markInputs.forEach(input => {
+                    let timeoutId;
+
+                    input.addEventListener('input', function() {
+                        clearTimeout(timeoutId);
+
+                        const value = parseFloat(this.value);
+                        const studentId = this.name.match(/marks\[(\d+)\]/)?.[1];
+
+                        // Validation visuelle
+                        if (isNaN(value) || value < 0 || value > 70) {
+                            this.classList.add('is-invalid');
+                            this.classList.remove('is-valid');
+                        } else {
+                            this.classList.remove('is-invalid');
+                            this.classList.add('is-valid');
+
+                            // Auto-save après 1 seconde d'inactivité
+                            timeoutId = setTimeout(() => {
+                                if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70) {
+                                    autoSaveMark(this, studentId, value);
+                                }
+                            }, 1000);
+                        }
+                    });
+
+                    // Auto-save aussi lors de la perte de focus
+                    input.addEventListener('blur', function() {
+                        clearTimeout(timeoutId);
+                        const value = parseFloat(this.value);
+                        const studentId = this.name.match(/marks\[(\d+)\]/)?.[1];
+
+                        if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70) {
+                            autoSaveMark(this, studentId, value);
+                        }
+                    });
+                });
+
+                // Remplir les champs vides avec une valeur par défaut
+                document.addEventListener('keydown', function(e) {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        const inputs = document.querySelectorAll('.mark-input:not([disabled])');
+                        inputs.forEach(input => {
+                            if (!input.value.trim()) {
+                                input.value = '30.00';
+                                input.classList.add('is-valid');
+                                const studentId = input.name.match(/marks\[(\d+)\]/)?.[1];
+                                setTimeout(() => autoSaveMark(input, studentId, 30.00), 100);
+                            }
+                        });
+                        showToast('Champs vides remplis avec la valeur par défaut 30.00', 'info');
+                    }
+                });
+
+                // Écouter les changements de séquence et matière pour vérifier les notes existantes
+                document.querySelector('[name="bulk_marks_form[sequence]"]').addEventListener('change', checkExistingMarks);
+                document.querySelector('[name="bulk_marks_form[subject]"]').addEventListener('change', checkExistingMarks);
+            });
+        </script>
+
+        <style>
+            .mark-input.is-valid {
+                border-color: #198754;
+                background-color: #f8fff9;
+            }
+            .mark-input.is-invalid {
+                border-color: #dc3545;
+                background-color: #fff8f8;
+            }
+            .existing-mark {
+                background-color: #e3f2fd;
+                border-color: #2196f3;
+            }
+            .table-warning {
+                background-color: rgba(255, 193, 7, 0.1);
+            }
+            .auto-saving {
+                opacity: 0.6;
+                position: relative;
+            }
+            .auto-saving::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                right: 10px;
+                width: 16px;
+                height: 16px;
+                border: 2px solid #007bff;
+                border-top: 2px solid transparent;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                transform: translateY(-50%);
+            }
+            @keyframes spin {
+                0% { transform: translateY(-50%) rotate(0deg); }
+                100% { transform: translateY(-50%) rotate(360deg); }
+            }
+            .toast-container {
+                z-index: 1060;
+            }
+        </style>
+
+    {# Add some JavaScript for better UX #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('.marks-form');
+            const inputs = document.querySelectorAll('.mark-input');
+            
+            form.addEventListener('submit', function(e) {
+                let hasMarks = false;
+                inputs.forEach(input => {
+                    if (input.value.trim() !== '') {
+                        hasMarks = true;
+                    }
+                });
+                
+                if (!hasMarks) {
+                    e.preventDefault();
+                    alert('Please enter at least one mark.');
+                    return false;
+                }
+            });
+        });
+    </script>
+{% endblock %}

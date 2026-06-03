@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> LogixSP | Semestres de {{ student.studentName ~ ' ' ~ student.studentLastName }}</title>
+
+    <!-- Favicons & Fonts -->
+    <link href="{{ asset('img/CreateTech.png') }}" rel="icon">
+    <link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <style>
+        .table-footer { background-color: #f8f9fa; font-weight: 600; }
+        .marks-table th { background-color: #34495e; color: white; padding: 12px; text-align: left; font-weight: bold; }
+        .marks-table td { padding: 10px 12px; border-bottom: 1px solid #dee2e6; }
+        .marks-table tr:nth-child(even) { background-color: #f8f9fa; }
+        .subject-name { font-weight: 500; color: #2c3e50; }
+        .no-data { text-align: center; padding: 20px; color: #6c757d; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds0.jpg') }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
+    <div id="target-content" style="padding: 12px;">
+        <div class="row" style="font-size: 1em;">
+            <div class="col-4 text-center">
+                {% if hasEnglishSubject %}
+                    REPUBLIC OF CAMEROON <br>
+                    <i>Peace – Work – Fatherland</i><br>
+                    ******************* <br>
+                    MINISTRY OF SECONDARY EDUCATION <br>
+                    ******************** <br>
+                    <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
+                    ******************** <br>
+                    DIVISIONAL DELEGATION OF WOURI <br>
+                    ******************** <br>
+                    SUZANNA BILINGUAL HIGH SCHOOL <br>
+                    ********************
+                {% else %}
+                    RÉPUBLIQUE DU CAMEROUN <br>
+                    <i>Paix – Travail – Patrie</i><br>
+                    ******************* <br>
+                    MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
+                    ******************** <br>
+                    <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
+                    ******************** <br>
+                    DELEGATION DEPARTEMENTALE DU WOURI <br>
+                    ******************** <br>
+                    COLLEGE POLYVALENT SUZANNA <br>
+                    ********************
+                {% endif %}
+            </div>
+            <div class="col-4 text-center ">
+                <img src="{{ asset('img/suzanna_logo.png') }}" class="w-25">
+                <div class="fw-bold"> AUT. NO 429/21/MINESEC/SG/DESG/SDSGEPPESG du 17 Déc 2021</div>
+            </div>
+            <div class="col-4 text-center" >
+                {% if hasEnglishSubject %}
+                    RÉPUBLIQUE DU CAMEROUN <br>
+                    <i>Paix – Travail – Patrie</i><br>
+                    ******************* <br>
+                    MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
+                    ******************** <br>
+                    <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
+                    ******************** <br>
+                    DELEGATION DEPARTEMENTALE DU WOURI <br>
+                    ******************** <br>
+                    COLLEGE POLYVALENT SUZANNA <br>
+                    ********************
+                {% else %}
+                    REPUBLIC OF CAMEROON  <br>
+                    <i>Peace-Work-Fatherland</i> <br>
+                    ******************** <br>
+                    MINISTRY OF SECONDARY EDUCATION <br>
+                    ******************** <br>
+                    <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
+                    ******************** <br>
+                    DIVISIONAL DELEGATION OF LITTORAL <br>
+                    ******************** <br>
+                    SUZANNA BILINGUAL HIGH SCHOOL <br>
+                    ********************
+                {% endif %}
+            </div>
+        </div>
+
+        {% set schoolYear = schoolYearText %}
+        {# language selection #}
+        {% if hasEnglishSubject %}
+            {% set bulletinTitle = 'Semestre AVERAGES' %}
+        {% else %}
+            {% set bulletinTitle = 'MOYENNES TRIMESTRIELLES PAR MATIÈRE' %}
+        {% endif %}
+        <div class="row">
+            <div class="col-md-12 text-center" style="font-size: 0.8rem">
+                <h4 class="text-primary-emphasis fw-bold">{{ bulletinTitle }}</h4>
+                <h5>{{ schoolYearText }}</h5>
+            </div>
+        </div>
+
+        <div class="row" style="font-size: 1em">
+            <div class="col-2 text-center mb-3 p-0">
+                <figure>
+                    <img src="{{ asset('img/profile.svg') }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black" style="">
+                    <figcaption style="font-size: 0.3rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
+                </figure>
+            </div>
+            <div class="col-10">
+                <table class="table table-bordered border-black" style="font-size: 1em">
+                    <tbody>
+                        <tr>
+                            <td colspan="3">{% if hasEnglishSubject %}Student's Full Name{% else %}Nom et Prénom de l'élève{% endif %}: <strong class=" text-primary-emphasis" style="font-size: 1.2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</strong> </td>
+                            <td>{% if hasEnglishSubject %}Class{% else %}Classe{% endif %}:<span class="fw-bold"> {{ student.classe.classLabel ~ ' ' ~ (student.speciality ? student.speciality.specialityLabel : '') }} </span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">{% if hasEnglishSubject %}Date and Place of Birth{% else %}Date et lieu de naissance{% endif %}: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' ~ ' À ' ~ (student.address ? student.address : '') }}</strong> </td>
+                            <td>{% if hasEnglishSubject %}Gender{% else %}Genre{% endif %}:<span class="fw-bold"> {{ student.sex == 'F' ? (hasEnglishSubject ? 'Female' : 'Feminin') : (hasEnglishSubject ? 'Male' : 'Masculin') }}</span></td>
+                            <td>{% if hasEnglishSubject %}Total Students{% else %}Effectif{% endif %}:<span class="fw-bold"> {{ totalStudents }}</span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">{% if hasEnglishSubject %}Student ID{% else %}Identifiant unique{% endif %}: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
+                            <td>
+                                {% if hasEnglishSubject %}Repeating:{% else %}Redoublant:{% endif %}
+                                <label>
+                                    <span class="">{% if hasEnglishSubject %}No{% else %}Non{% endif %}</span>
+                                    <input type="checkbox" checked>
+                                </label>
+                                <label>
+                                    <span class="">{% if hasEnglishSubject %}Yes{% else %}Oui{% endif %}</span>
+                                    <input type="checkbox">
+                                </label>
+                            </td>
+                            <td rowspan="2">{% if hasEnglishSubject %}Class Master{% else %}Professeur principal{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">{% if hasEnglishSubject %}Parents/Guardians Names and Contacts{% else %}Noms et contacts des Parents / Tuteurs{% endif %}: <strong>{{ student.parentPhone }}</strong> </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr>
+
+        {# Trimesters averages table #}
+        {% if trimestersData is not empty %}
+            <table class="table table-bordered border-black marks-table" style="font-size: 0.9rem;">
+                <thead>
+                    <tr>
+                        <th>Matière</th>
+                        <th style="text-align:center">{{ term1.termLabel }}</th>
+                        <th style="text-align:center">{{ term2.termLabel }}</th>
+                        <th style="text-align:center">{{ term3.termLabel }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in trimestersData %}
+                        <tr>
+                            <td class="subject-name">{{ row.subject.subjectLabel }}</td>
+                            <td class="text-center">{{ row.termAverages.term1 is not null ? row.termAverages.term1|round(2) : '—' }}</td>
+                            <td class="text-center">{{ row.termAverages.term2 is not null ? row.termAverages.term2|round(2) : '—' }}</td>
+                            <td class="text-center">{{ row.termAverages.term3 is not null ? row.termAverages.term3|round(2) : '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="no-data">Aucune donnée de moyennes trimestrielles disponible</div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

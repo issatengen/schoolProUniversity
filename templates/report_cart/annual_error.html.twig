@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulletin Annuel - Erreur</title>
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds0.jpg') }}');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            padding: 20px;
+        }
+        .error-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .error-icon {
+            font-size: 60px;
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+        .error-title {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .error-message {
+            color: #6c757d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .student-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .back-button {
+            margin-top: 30px;
+        }
+        .term-status {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .term-status .term-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        .term-status .term-item.available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .term-status .term-item.unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <div class="error-title">Bulletin Annuel Indisponible</div>
+        
+        <div class="student-info">
+            <strong>Étudiant:</strong> {{ student.studentName }} {{ student.studentLastName }}<br>
+            <strong>Classe:</strong> {{ student.classe.classLabel }}<br>
+            <strong>Année Scolaire:</strong> {{ schoolYearText }}<br>
+        </div>
+
+        <div class="error-message">
+            {{ error }}
+        </div>
+
+        {% if term1Data is defined and term2Data is defined and term3Data is defined %}
+        <div class="term-status">
+            <p><strong>État des Semestres:</strong></p>
+            {% if term1Data.moyenne %}
+                <div class="term-item available">✓ {{ term1.termLabel }} - Moyenne disponible: {{ term1Data.moyenne|round(2) }}</div>
+            {% else %}
+                <div class="term-item unavailable">✗ {{ term1.termLabel }} - Moyenne non disponible</div>
+            {% endif %}
+            
+            {% if term2Data.moyenne %}
+                <div class="term-item available">✓ {{ term2.termLabel }} - Moyenne disponible: {{ term2Data.moyenne|round(2) }}</div>
+            {% else %}
+                <div class="term-item unavailable">✗ {{ term2.termLabel }} - Moyenne non disponible</div>
+            {% endif %}
+            
+            {% if term3Data.moyenne %}
+                <div class="term-item available">✓ {{ term3.termLabel }} - Moyenne disponible: {{ term3Data.moyenne|round(2) }}</div>
+            {% else %}
+                <div class="term-item unavailable">✗ {{ term3.termLabel }} - Moyenne non disponible</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="back-button">
+            <a href="javascript:history.back()" class="btn btn-primary">← Retour</a>
+        </div>
+    </div>
+
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <label for="code" class="form-label fw-bold">date</label>
+                {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="label" class="form-label fw-bold">Amount</label>
+                {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7">
+                <label for="amount" class="form-label fw-bold">Description</label>
+                {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+            </div> 
+            <div class="col-md-5">
+                <label for="startDate" class="form-label fw-bold">{{ trans['students'] }}</label>
+                {% for child in form.registration %}
+                    <div class="form-check">
+                        {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
+                        {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                    </div>
+                {% endfor %}
+            </div>
+            <button class="btn btn-success" type="submit">{{ trans['save'] }}</button>
+        </div>
+    {{ form_end(form) }}
+    </div>

@@ -1,0 +1,150 @@
+<!-- Favicons -->
+<link href="{{ asset('img/software/LogixLogo.png') }}" rel="icon">
+<link href="{{ asset('img/software/LogixLogo.png') }}" rel="apple-touch-icon">
+
+<!-- Google Fonts -->
+<link href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+<!-- Vendor CSS Files -->
+<link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+
+
+<!-- Template Main CSS File -->
+<link href="{{ asset('css/style.css') }}" rel="stylesheet">
+<title> LogixSP | Log in</title>
+{% block body %}
+    {# flashes #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+    <main>
+        <div class="container">
+
+            <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
+                <div class="container">
+                    <div class="row justify-content-center">
+
+                        {# Control the width of the form column for better aesthetics #}
+                        <div class="col-lg-4 col-md-6 d-flex flex-column align-items-center justify-content-center">
+
+                            {# Logo Section #}
+                            <div class="d-flex justify-content-center py-4">
+                                <a href="#" class="logo d-flex align-items-center w-auto">
+                                    <img src="{{ asset('img/CreateTech.png') }}" alt="Logo">
+                                    <span class="d-none d-lg-block"> LogixSP</span>
+                                </a>
+                            </div>{# Card Wrapper for the Form #}
+                            <div class="card mb-3">
+                                <div class="card-body">
+
+                                    <div class="pt-4 pb-2">
+                                        <h5 class="card-title text-center pb-0 fs-4">Connectez-vous à votre compte</h5>
+                                        <p class="text-center small">Entrez votre email & mot de passe pour vous connecter</p>
+                                    </div>
+
+                                    <form class="row g-3 needs-validation" method="post" novalidate>
+                                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                                        {% if error %}
+                                            <div class="col-12">
+                                                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                                            </div>
+                                        {% endif %}
+
+                                        {% if app.user %}
+                                            <div class="col-12">
+                                                <div class="alert alert-info mb-3">
+                                                    Vous êtes déjà connecté(e) en tant que **{{ app.user.userIdentifier }}**.
+                                                    <a href="{{ path('app_logout') }}">Déconnexion</a>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                        {# School year field #}
+                                        <div class="col-12">
+                                            <label for="schoolYear" class="form-label">Année scolaire</label>
+                                            <select name="schoolYear" id="schoolYear" class="form-select">
+                                                {% for schoolYear in school_years %}
+                                                    <option value="{{ schoolYear.id }}" {% if schoolYear.curentYear %} selected {% endif %}>
+                                                        {{ schoolYear.schoolYearLabel }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="invalid-feedback">Veuillez sélectionner une année scolaire.</div>
+                                        </div>
+
+                                        {# Email Field #}
+                                        <div class="col-12">
+                                            <label for="username" class="form-label">Login</label>
+                                            <input
+                                                    type="email"
+                                                    value="{{ last_username }}"
+                                                    name="_username"
+                                                    id="username"
+                                                    class="form-control"
+                                                    autocomplete="email"
+                                                    placeholder="lambda@logix"
+                                                    required
+                                                    autofocus>
+                                            <div class="invalid-feedback">Veuillez entrer une adresse email valide.</div>
+                                        </div>
+
+                                        {# Password Field #}
+                                        <div class="col-12">
+                                            <label for="password" class="form-label">Mot de passe</label>
+                                            <input
+                                                    type="password"
+                                                    name="_password"
+                                                    id="password"
+                                                    class="form-control"
+                                                    autocomplete="current-password"
+                                                    required>
+                                            <div class="invalid-feedback">Veuillez entrer votre mot de passe!</div>
+                                        </div>
+
+                                        {# Submit Button #}
+                                        <div class="col-12">
+                                            <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+                                        </div>
+
+                                        {# Optional Footer Link #}
+                                        <div class="col-12">
+                                            <p class="small mb-0">Vous n'avez pas de compte? <a href="#">Créer un compte</a></p>
+                                        </div>
+                                    </form>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+{% endblock %}
+<!-- Vendor JS Files -->
+<script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
+<script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
+<script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
+<script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+<script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+
+<!-- Template Main JS File -->
+<script src="{{ asset('js/main.js') }}"></script>

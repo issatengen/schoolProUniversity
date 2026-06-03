@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Speciality;
+use App\Entity\Classe;
+use App\Entity\Term;
+use App\Entity\Student;
+use App\Entity\Level;
+use App\Form\SpecialityForm;
+use App\Repository\SpecialityRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route('/speciality')]
+final class SpecialityController extends AbstractController
+{
+
+    #[Route(name: 'app_speciality_index', methods: ['GET'])]
+    public function index(SpecialityRepository $specialityRepository): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        return $this->render('speciality/index.html.twig', [
+            'specialities' => $specialityRepository->findAll(),
+        ]);
+    }
+
+    #[Route('/new', name: 'app_speciality_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        $speciality = new Speciality();
+        $form = $this->createForm(SpecialityForm::class, $speciality);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($speciality);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('speciality/new.html.twig', [
+            'speciality' => $speciality,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/{levelId}', name: 'app_speciality_show', methods: ['GET'])]
+    public function show($id, $levelId, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        $specialityId = $entityManager->getRepository(Speciality::class)->find($id);
+        $level = $entityManager->getRepository(Level::class)->find($levelId);
+        $class = $entityManager->getRepository(Speciality::class)->find($id)->getClass();
+        if (!$specialityId) {
+            $this->addFlash('error', 'The class you are trying to access does not exist.');
+            return $this->redirectToRoute('app_classe_index', [], Response::HTTP_SEE_OTHER);
+        }
+        $students = $entityManager->getRepository(Student::class)->findBy(['speciality' => $specialityId]);
+        if (count($students) === 0) {
+            $this->addFlash('info', 'No students are enrolled in this class yet.');
+        }
+        $terms = $entityManager->getRepository(Term::class)->findAll();
+        return $this->render('speciality/show.html.twig', [
+            'speciality' => $speciality,
+            'students' => $students,
+            'terms' => $terms,
+            'class' => $class,
+            'levelId' => $levelId,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        $form = $this->createForm(SpecialityForm::class, $speciality);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('speciality/edit.html.twig', [
+            'speciality' => $speciality,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'app_speciality_delete', methods: ['POST'])]
+    public function delete(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('delete' . $speciality->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($speciality);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
+    }
+}

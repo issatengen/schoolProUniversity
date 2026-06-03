@@ -1,0 +1,146 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Enseignant{% endblock %}
+
+{% block body %}
+    <div class="container-fluid mt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="h3 mb-0" style="font-weight: 700;">Tableau de Bord Enseignant</h1>
+                <p class="text-muted small mt-1">Bienvenue {{ app.user.userName }} {{ app.user.userLastName }}</p>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-info small mb-0">
+                    <i class="bi bi-info-circle"></i> Vue limitée aux matières assignées
+                </div>
+            </div>
+        </div>
+        <hr class="mb-4">
+
+        <!-- Assigned Subjects -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h5 class="mb-3" style="font-weight: 600;">Matières Assignées</h5>
+            </div>
+
+            {% for data in subjectData %}
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="mb-1" style="font-weight: 600; color: #2196F3;">{{ data.subject.subjectCode }}</h6>
+                                    <p class="text-muted small mb-0">{{ data.subject.subjectLabel }}</p>
+                                </div>
+                                <span class="badge bg-light text-dark">{{ data.totalMarks }} notes</span>
+                            </div>
+
+                            <div class="row text-center mb-3">
+                                <div class="col-6">
+                                    <div style="background: #f5f5f5; padding: 10px; border-radius: 6px;">
+                                        <p class="text-muted small mb-1">Moyenne</p>
+                                        <h5 class="mb-0" style="font-weight: 700; color: #2196F3;">{{ data.average }}/20</h5>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div style="background: #f5f5f5; padding: 10px; border-radius: 6px;">
+                                        <p class="text-muted small mb-1">Réussite</p>
+                                        <h5 class="mb-0" style="font-weight: 700; color: #4CAF50;">{{ data.passRate }}%</h5>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     style="width: {{ data.passRate }}%;"
+                                     aria-valuenow="{{ data.passRate }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ data.passCount }} réussites sur {{ data.totalMarks }} notes</small>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-warning">
+                        Aucune matière assignée pour le moment.
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Marks Section -->
+{#        {% if latestMarks is not empty %}#}
+{#            <div class="row">#}
+{#                <div class="col-12">#}
+{#                    <div class="card border-0 shadow-sm">#}
+{#                        <div class="card-header bg-white border-bottom p-3">#}
+{#                            <h6 class="mb-0" style="font-weight: 600;">Dernières Notes Saisies</h6>#}
+{#                        </div>#}
+{#                        <div class="card-body p-0">#}
+{#                            <div class="table-responsive">#}
+{#                                <table class="table table-sm mb-0">#}
+{#                                    <thead style="background: #f5f5f5; border-bottom: 1px solid #e0e0e0;">#}
+{#                                    <tr>#}
+{#                                        <th class="text-muted small" style="font-weight: 600;">Date</th>#}
+{#                                        <th class="text-muted small" style="font-weight: 600;">Matière</th>#}
+{#                                        <th class="text-muted small" style="font-weight: 600;">Étudiant</th>#}
+{#                                        <th class="text-muted small" style="font-weight: 600;">CC/SN</th>#}
+{#                                        <th class="text-end text-muted small" style="font-weight: 600;">Note</th>#}
+{#                                    </tr>#}
+{#                                    </thead>#}
+{#                                    <tbody>#}
+{#                                    {% for mark in latestMarks %}#}
+{#                                        {% set student = mark.registration.student %}#}
+{#                                        <tr style="border-bottom: 1px solid #f0f0f0;">#}
+{#                                            <td class="small">{{ mark.date|date('d/m/Y') }}</td>#}
+{#                                            <td class="small">{{ mark.subject.subjectCode }}</td>#}
+{#                                            <td class="small">#}
+{#                                                {% if student %}#}
+{#                                                    {{ student.studentName }} {{ student.studentLastName }}#}
+{#                                                {% else %}#}
+{#                                                    -#}
+{#                                                {% endif %}#}
+{#                                            </td>#}
+{#                                            <td class="small">#}
+{#                                                {% if mark.sequence %}#}
+{#                                                    {{ mark.sequence.sequenceCode }}#}
+{#                                                {% else %}#}
+{#                                                    -#}
+{#                                                {% endif %}#}
+{#                                            </td>#}
+{#                                            <td class="text-end small">#}
+{#                                            <span class="badge {% if mark.value >= 10 %}bg-success{% else %}bg-danger{% endif %}">#}
+{#                                                {{ mark.value }}#}
+{#                                            </span>#}
+{#                                            </td>#}
+{#                                        </tr>#}
+{#                                    {% endfor %}#}
+{#                                    </tbody>#}
+{#                                </table>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        {% endif %}#}
+    </div>
+
+    <style>
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+        }
+
+        .progress {
+            border-radius: 4px;
+        }
+    </style>
+{% endblock %}

@@ -1,0 +1,39 @@
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class=" col-md-4 ">
+                <label for="date" id="date" class="form-label fw-bold">Date</label>
+                {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-6 ">
+                <label for="amount" class="form-label fw-bold">{{ trans['amount'] }}</label>
+                {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-6 {% if app.request.get('_route') == 'app_payment_edit' %}d-none{% endif %}">
+                <label for="registration" class="form-label fw-bold">{{ trans['student'] }}</label>
+                
+                <input list="registrations-list" name="registration" id="registration" class="form-control" >               
+                <datalist id="registrations-list">
+                    {% if registrations is not empty %}
+                        {% for registration in registrations %}
+                            <option value="{{ registration.id }}">{{ registration.student.studentName }} {{ registration.student.studentLastName }} - {{ registration.student.classe.classCode }}{{ registration.student.speciality.specialitycode }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="">{{ trans['no_data'] }}</option>
+                    {% endif %}
+                </datalist>
+            </div>
+            <div class="col-md-4 ">
+                <label for="amount" class="form-label fw-bold">{{ trans['payment_reason'] }}</label>
+                {{ form_widget(form.paymentReason, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-success shadow-sm">
+                    <i class="bi bi-save me-1"></i>
+                    {{ button_label|default(trans['save']) }} 
+                </button>
+            </div>
+        </div>
+    {{ form_end(form) }}
+
+</div>

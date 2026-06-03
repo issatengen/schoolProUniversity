@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['edit'] ~ ' ' ~ trans['score'] }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Grades</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item">{{ trans['scores'] }}</li>
+                <li class="breadcrumb-item active">{{ trans['edit'] ~ ' ' ~ trans['score'] }}</li>
+                <li class="breadcrumb-item active">{{ mark.registration.student.matricule }}</li>
+                <li class="breadcrumb-item active">{{ mark.registration.student.classe.classLabel }}</li>
+                <li class="breadcrumb-item active">{{ mark.subject.subjectLabel }}</li>
+                <li class="breadcrumb-item active">{{ mark.sequence.sequenceLabel }}</li>
+                <li class="breadcrumb-item active">{{ mark.value }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    {{ include('mark/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_mark_index') }}">{{ trans['scores'] }}</a>
+
+    {{ include('mark/_delete_form.html.twig') }}
+{% endblock %}

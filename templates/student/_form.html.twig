@@ -1,0 +1,122 @@
+
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class=" col-md-4 ">
+                <label for="matricule" id="matricule" class="form-label fw-bold">Matricule</label>
+                {{ form_widget(form.matricule, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4 ">
+                <label for="studentName" class="form-label fw-bold">{{ trans['name'] }}</label>
+                {{ form_widget(form.studentName, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4 ">
+                <label for="studentLastName" class="form-label fw-bold">{{ trans['last_name'] }}</label>
+                {{ form_widget(form.studentLastName, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="dateOfBirth" class="form-label fw-bold">{{ trans['dateOfBirth'] }}</label>
+                {{ form_widget(form.dateOfBirth, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="placeOfBirth" class="form-label fw-bold">{{ trans['placeOfBirth'] }}</label>
+                {{ form_widget(form.placeOfBirth, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="sex" class="form-label fw-bold">{{ trans['sex'] }}</label>
+                {{ form_widget(form.sex, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="address" class="form-label fw-bold">{{ trans['address'] }}</label>
+                {{ form_widget(form.address, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="parentPhone" class="form-label fw-bold">{{ trans['phone'] }}</label>
+                {{ form_widget(form.parentPhone, {'attr': {'class': 'form-control'}}) }}
+            </div> 
+            <div class=" col-md-4 ">
+                <label for="parentEmail" class="form-label fw-bold">{{ trans['email'] }}</label>
+                {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                {{ trans['speciality'] }}/ {{ trans['level'] }}
+                {% if student.classe %}
+                    <label for="speciality" class="form-label fw-bold">
+                        <span class="badge bg-info">{{ student.speciality.specialityCode }}/{{ student.speciality.level.code }}</span>
+                    </label>
+                {% endif %}
+                {{ form_widget(form.speciality, {'attr': {'class': 'form-control d-none'}}) }}
+                <select name="speciality" class="form-select">
+                    {% if specialities is not empty %}
+                        {% for speciality in specialities %}
+                            <option value="{{ speciality.id }}">{{ speciality.specialityLabel }}/{{ speciality.level.code }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            <div class=" col-md-4 ">
+                <label for="user" class="form-label fw-bold">{{ trans['registered'] }}</label>
+                <select name="registration" class="form-select">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class=" col-md-4 ">
+                <label for="language" id="language" class="form-label fw-bold">{{ trans['language'] }}</label>
+                {{ form_widget(form.language, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-6 ">
+                <label for="studentPicture" id="studentPicture" class="form-label fw-bold">Photo</label>
+                {% if student.stdentPicture %}
+                    <div class="row">
+                        <div class="col-8">
+                            <img src="{{ asset('img/students/'~ student.stdentPicture) }}" alt="Logo" style="width: 100px" class="rounded-bottom shadow">
+                            <i class="bi bi-arrow-left-right text-danger d-none" id="removeImage"></i>
+                            <img src="" id="file" style="width: 100px" class="rounded-top shadow bg-secondary d-none">
+                        </div>
+                        <div class="col-4">
+                            {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control', 'id': 'student_form_stdentPicture'}}) }}
+                        </div>
+                    </div>
+                {% else %}
+                    {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control', 'id': 'student_form_stdentPicture'}}) }}
+                    <img src="" id="file" width="80" style="width: 100px" class="rounded-bottom shadow bg-secondary d-none">
+                {% endif %}
+            </div>
+            <div>
+                <label class="form-label fw-bold">Status</label>
+                {{ form_widget(form.status, {'attr': {'class': 'form-coltrol'}}) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ button_label|default('Save') }}
+                </button>
+                <a href="{{ path('app_student_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
+
+    <script>
+        let image = document.getElementById('file');
+        let input = document.getElementById('student_form_stdentPicture');
+        let removeImageIcon = document.getElementById('removeImage');
+
+        if(input){
+            input.addEventListener('change', ()=>{
+                image.src = URL.createObjectURL(input.files[0]);
+                image.classList.remove('d-none');
+                input.classList.add('d-none');
+                if(removeImageIcon){
+                    removeImageIcon.classList.remove('d-none');
+                }
+            });
+        }
+    </script>
+</div>

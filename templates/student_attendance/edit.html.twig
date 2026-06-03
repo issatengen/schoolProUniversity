@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['student_attendance'] }} {{ trans['update'] }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['student_attendance'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                {# <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li> #}
+                <li class="breadcrumb-item active">{{ trans['student_attendance'] }}</li>
+                <li class="breadcrumb-item active">
+                    {{ trans['update'] }} :
+                    {% if student_attendance is defined %}
+                        {% for registration in student_attendance.registration %}
+                            {%  set student = registration.student %}
+                               {{ student.studentName }} {{ student.studentLastName }}
+                               - {{ student.classe.classCode }}
+                               {{ student.speciality.specialityLabel }}
+                        {% endfor %}
+                    {% endif %}
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+
+    {{ form_start(form) }}
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="status">{{ trans['present'] }} ? </label>
+                    <input 
+                        class="big-checkbox" 
+                        type="checkbox" 
+                        name="present" 
+                        value="1"
+                    >
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary">{{ trans['save'] }}</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('app_student_attendance_index') }}">back to list</a>
+
+    {{ include('student_attendance/_delete_form.html.twig') }}
+{% endblock %}

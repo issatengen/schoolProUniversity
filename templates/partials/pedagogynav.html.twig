@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white mb-0 sticky-top col-10 ms-2">
+    <div class="container-fluid px-3">
+{#        <a class="navbar-brand fw-bold d-none d-lg-block text-primary-emphasis" href="{{ path('app_management') }}">#}
+{#            <i class="bi bi-mortarboard me-1 h3"></i>#}
+{#        </a>#}
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#managementNavbar"
+            aria-controls="managementNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="managementNavbar">
+            <ul class="navbar-nav me-auto mb-0 mb-lg-0">
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') == 'app_dashboard' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_dashboard') }}" title="{{ trans['dashboard'] }}">
+                        <i class="bi bi-mortarboard"></i>
+                        <span style="font-size:0.8rem">{{ trans['pedagogy'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_mark_index') }}" title=" {{ trans['scores'] }} ">
+                        <i class="bi bi-journal-plus"></i>
+                        <span style="font-size:0.8rem">{{ trans['scores'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_subject_index') }}" title="{{ trans['subject'] }}s">
+                        <i class="bi bi-journals"></i>
+                        <span style="font-size:0.8rem">{{ trans['subject'] }}s</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_speciality_index') }}" title="{{ trans['speciality'] }}s">
+                        <i class="bi bi-collection"></i>
+                        <span style="font-size:0.8rem">{{ trans['specialities'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_coefficient_index' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_coefficient_index') }}" title="{{ trans['coefficient'] }}s">
+                        <i class="bi bi-asterisk"></i>
+                        <span style="font-size:0.8rem">{{ trans['coefficient'] }}s</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_classe_index') }}" title="{{ trans['classes'] }}s">
+                        <i class="bi bi-body-text"></i>
+                        <span style="font-size:0.8rem">{{ trans['classes'] }}</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_subject_group_index') }}" title="{{ trans['group'] }} {{ trans['subjects'] }}">
+                        <i class="bi bi-highlights"></i>
+                        <span style="font-size:0.8rem">{{ trans['group'] }}s</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_level_index') }}" title="{{ trans['levels'] }}">
+                        <i class="bi bi-bar-chart-steps"></i>
+                        <span style="font-size:0.8rem">{{ trans['levels'] }}</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

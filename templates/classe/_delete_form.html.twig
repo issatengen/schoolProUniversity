@@ -1,0 +1,12 @@
+{% set has_public_access = false %}
+{% for role in app.user.roll %}
+    {% if role.roleCode in public_user %}
+        {% set has_public_access = true %}
+    {% endif %}
+{% endfor %}
+{% if has_public_access %}
+    <form method="post" action="{{ path('app_classe_delete', {'id': classe.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ classe.id) }}">
+        <button class="btn">Delete</button>
+    </form>
+{% endif %}

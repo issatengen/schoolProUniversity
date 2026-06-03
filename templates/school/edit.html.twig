@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit School{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Edit School</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_school_index') }}">Schools</a></li>
+            <li class="breadcrumb-item active">Edit School</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    {{ include('school/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_school_index') }}">back to list</a>
+
+    {{ include('school/_delete_form.html.twig') }}
+{% endblock %}

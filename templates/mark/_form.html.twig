@@ -1,0 +1,40 @@
+
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {% if not hasActiveRegistration %}
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Warning:</strong> This student has no active registration. You cannot create or edit marks until the student is properly registered.
+        </div>
+    {% endif %}
+
+    {{ form_start(form) }}
+
+        <div class="row">
+            <div class="col-md-4 ">
+                <label for="mark" class="form-label fw-bold">{{ trans['score'] }}</label>
+                {{ form_widget(form.value, {'attr': {'class': 'form-control', 'disabled': not hasActiveRegistration}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="sequence" class="form-label fw-bold">{{ trans['sequence'] }}</label>
+                {{ form_widget(form.sequence, {'attr': {'class': 'form-control', 'disabled': not hasActiveRegistration}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="subject" class="form-label fw-bold">{{ trans['subject'] }}</label>
+                {{ form_widget(form.subject, {'attr': {'class': 'form-control', 'disabled': not hasActiveRegistration}}) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm" {% if not hasActiveRegistration %}disabled{% endif %}>
+                    <i class="bi bi-check-circle"></i>
+                    {{ trans['save'] }}
+                </button>
+                <a href="{{ path('app_mark_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
+

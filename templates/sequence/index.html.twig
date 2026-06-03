@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['sequence'] }}s{% endblock %}
+
+{% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
+    <div class="pagetitle">
+        <h1>{{ trans['sequence'] }}s</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['sequence'] }}s</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_sequence_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                <i class="bi bi-person-plus-fill"></i>
+            </a>
+        </div>
+    </div>
+    <hr> 
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th>{{ trans['code'] }}</th>
+                    <th>{{ trans['label'] }}</th>
+                    <th>{{ trans['school_year'] }}</th>
+                    <th>{{ trans['status'] }}</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for sequence in sequences %}
+                <tr>
+                    <td>{{ sequence.sequenceCode }}</td>
+                    <td>{{ sequence.sequenceLabel }}</td>
+                    <td>{{ sequence.schoolYear.schoolYearLabel }}</td>
+                    <td>
+                        {% if sequence.status == 1 %}
+                            <span class="badge bg-success">{{ trans['active'] }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ trans['inactive'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ path('app_sequence_show', {'id': sequence.id}) }}" class="btn btn-info bi bi-eye btn-sm">show</a>
+                        <a href="{{ path('app_sequence_edit', {'id': sequence.id}) }}" class="btn btn-primary bi bi-pencil btn-sm">edit</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_sequence_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+        <i class="bi bi-plus-circle"></i>
+        Create new
+    </a>
+{% endblock %}

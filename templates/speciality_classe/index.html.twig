@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['school_fees'] }}{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ trans['school_fees'] }} / {{ trans['instalment'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ trans['school_fees'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-4" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ path('app_speciality_classe_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] }}
+            </a>
+        </div>
+
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm table-responsive" id="table">
+            <thead>
+                <tr>
+                    <th>{{ trans['class'] }}/{{ trans['speciality'] }}</th>
+                    <th>Code</th>
+                    <th>{{ trans['amount'] }}</th>
+                    <th>{{ trans['instalment'] }}</th>
+                    <th>{{ trans['amount'] }}</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for speciality_classe in speciality_classes %}
+                    {% set rowcount = speciality_classe.installments|length > 0 ? speciality_classe.installments|length : 1 %}
+                    {% for installment in speciality_classe.installments %}
+                        <tr>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowcount }}">{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
+                                <td rowspan="{{ rowcount }}">{{ speciality_classe.code }}</td>
+                                <td rowspan="{{ rowcount }}">{{ speciality_classe.fees|number_format(0, ',', ' ') }} FCFA</td>
+                            {% endif %}
+                            <td class="text-center badge bg-light ">{{ installment.startDate|date('d/m/Y') }} - {{ installment.endDate|date('d/m/Y') }}</td>
+                            <td>{{ installment.amount|number_format(0, ',', ' ') }} FCFA</td>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowcount }}">
+                                    <a href="{{ path('app_speciality_classe_show', {'id': speciality_classe.id}) }}" class="btn btn-sm btn-info" title="{{ trans['show'] }}">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}" class="btn btn-sm btn-warning" title="{{ trans['edit'] }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td>{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
+                            <td>{{ speciality_classe.code }}</td>
+                            <td>{{ speciality_classe.fees|number_format(0, ',', ' ') }} FCFA</td>
+                            <td colspan="2">{{ trans['no_data'] }}</td>
+                            <td>
+                                <a href="{{ path('app_speciality_classe_show', {'id': speciality_classe.id}) }}" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_speciality_classe_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
+{% endblock %}

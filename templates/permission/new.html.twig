@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Permission{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>New permission</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="#" class="">Settings</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_permission_index') }}" class="">Permissions</a></li>
+            <li class="breadcrumb-item active"><a href="{{ path('app_permission_new') }}" class="bg-primary text-white fw-bold">New permission</a></li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    {{ include('permission/_form.html.twig') }}
+
+    <a href="{{ path('app_permission_index') }}"><i class="bi bi-arrow-left h3 fw-bold"></i></a>
+{% endblock %}

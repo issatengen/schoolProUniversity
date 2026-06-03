@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['edit'] }} {{ school_level.label }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['edit'] }} {{ school_level.label }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['edit'] }} {{ school_level.label }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('school_level/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_school_level_index') }}" class="btn btn-secondary btn-sm mt-3" title="{{ trans['return'] }}">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    {{ include('school_level/_delete_form.html.twig') }}
+{% endblock %}
