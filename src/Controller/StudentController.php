@@ -84,11 +84,17 @@ final class StudentController extends AbstractController
             $image->move($location, $newFileName);
             $student->setStdentPicture($newFileName);
         }
+        $dql = "
+            SELECT s
+            FROM App\Entity\Speciality s
+            JOIN s.class c
+            WHERE c.id = :classeId
+        ";
         $classeId = $entityManager->getRepository(Classe::class)->find($classeId);
         $specialityId = $entityManager->getRepository(Speciality::class)->find($specialityId);
         $levelId = $entityManager->getRepository(Level::class)->find($levelId);
         $query = $entityManager->createQuery($dql);
-        $query->setParameter('classeId', $id);
+        $query->setParameter('classeId', $classeId);
         $specialities = $query->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -129,7 +135,7 @@ final class StudentController extends AbstractController
             'student' => $student,
             'form' => $form,
             'specialities' => $specialities,
-            'classe' => $entityManager->getRepository(Classe::class)->find($id),
+            'classe' => $entityManager->getRepository(Classe::class)->find($classeId),
 
         ]);
     }

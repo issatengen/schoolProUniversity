@@ -38,7 +38,7 @@
                 <label for="parentEmail" class="form-label fw-bold">{{ trans['email'] }}</label>
                 {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
+            {# <div class=" col-md-4 ">
                 {{ trans['speciality'] }}/ {{ trans['level'] }}
                 {% if student.classe %}
                     <label for="speciality" class="form-label fw-bold">
@@ -53,7 +53,7 @@
                         {% endfor %}
                     {% endif %}
                 </select>
-            </div>
+            </div> #}
             <div class=" col-md-4 ">
                 <label for="user" class="form-label fw-bold">{{ trans['registered'] }}</label>
                 <select name="registration" class="form-select">

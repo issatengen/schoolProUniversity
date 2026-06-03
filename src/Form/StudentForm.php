@@ -40,14 +40,14 @@ class StudentForm extends AbstractType
             ->add('address')
             ->add('parentPhone')
             ->add('parentEmail')
-            ->add('speciality', EntityType::class, [
-                'class' => Speciality::class,
-                'choice_label' => 'specialityLabel',
-                'required' => True,
-                'attr' => [
-                    'list' => 'specialities',
-                ],
-            ])
+            // ->add('speciality', EntityType::class, [
+            //     'class' => Speciality::class,
+            //     'choice_label' => 'specialityLabel',
+            //     'required' => True,
+            //     'attr' => [
+            //         'list' => 'specialities',
+            //     ],
+            // ])
             ->add('language', EntityType::class, [
                 'class' => Language::class,
                 'choice_label' => 'label',

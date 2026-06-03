@@ -11,17 +11,7 @@
     {% endfor %}
     <div class="pagetitle">
         <h1>
-            {% if classe.classCode == 1 %}
-                Première année
-            {% elseif classe.classCode == 2 %}
-                Deuxième année
-            {% elseif classe.classCode == 3 %}
-                Trosième année
-            {% elseif classe.classCode == 4 %}
-                Quatrième année
-            {% else %}
-                {{ classe.classCode }}
-            {% endif %}
+            {{ classe.classLabel }}
         </h1>
         <nav>
             <ol class="breadcrumb">
@@ -121,10 +111,16 @@
                                 {{ speciality.specialityCode }}
                             </td>
                             <td >
-                                {{ speciality.specialitylabel }}
+                                <a href="{{ path('app_speciality_show', {'id': speciality.id, 'levelId': speciality.level.id}) }}" class="text-decoration-none badge bg-light text-dark" title="{{ speciality.specialityCode ~ ' ' ~ speciality.specialitylabel }}">
+                                    {{ speciality.specialitylabel }}
+                                    <i class="bi bi-box-arrow-up-right"></i><br>
+                                    {{ speciality.level.code }}
+                                </a>
                             </td>
                             <td>
-                                {{ speciality.level.label }}
+                                <a href="{{ path('app_speciality_show', {'id': speciality.id, 'levelId': speciality.level.id}) }}" class="text-decoration-none">
+                                    {{ speciality.level.label }}
+                                </a>
                             </td>
                             <td>
                                 <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
