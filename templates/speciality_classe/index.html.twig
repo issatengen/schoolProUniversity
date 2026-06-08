@@ -44,7 +44,7 @@
             <thead>
                 <tr>
                     <th>{{ trans['class'] }}/{{ trans['speciality'] }}</th>
-                    <th>Code</th>
+                    <th>{{ trans['level'] }}</th>
                     <th>{{ trans['amount'] }}</th>
                     <th>{{ trans['instalment'] }}</th>
                     <th>{{ trans['amount'] }}</th>
@@ -57,8 +57,8 @@
                     {% for installment in speciality_classe.installments %}
                         <tr>
                             {% if loop.first %}
-                                <td rowspan="{{ rowcount }}">{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
-                                <td rowspan="{{ rowcount }}">{{ speciality_classe.code }}</td>
+                                <td rowspan="{{ rowcount }}">{{ speciality_classe.classe.classCode ~ '/ ' ~ speciality_classe.speciality.specialityCode }}</td>
+                                <td rowspan="{{ rowcount }}">{{ speciality_classe.level.code }}</td>
                                 <td rowspan="{{ rowcount }}">{{ speciality_classe.fees|number_format(0, ',', ' ') }} FCFA</td>
                             {% endif %}
                             <td class="text-center badge bg-light ">{{ installment.startDate|date('d/m/Y') }} - {{ installment.endDate|date('d/m/Y') }}</td>
@@ -76,8 +76,8 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td>{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
-                            <td>{{ speciality_classe.code }}</td>
+                            <td>{{ speciality_classe.classe.classCode ~ '/ ' ~ speciality_classe.speciality.specialityCode }}</td>
+                            <td>{{ speciality_classe.level.code }}</td>
                             <td>{{ speciality_classe.fees|number_format(0, ',', ' ') }} FCFA</td>
                             <td colspan="2">{{ trans['no_data'] }}</td>
                             <td>

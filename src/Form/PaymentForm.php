@@ -14,6 +14,7 @@ class PaymentForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('author')
             ->add('date')
             ->add('amount')
             ->add('paymentReason', EntityType::class, [

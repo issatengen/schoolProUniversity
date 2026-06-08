@@ -19,6 +19,7 @@
                         <span style="font-size:0.8rem">{{ trans['management'] }}</span>
                     </a>
                 </li>
+                {% if '33' in accesses %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_speciality_classe_index') }}" title=" {{ trans['school_fees'] }} ">
@@ -26,6 +27,8 @@
                         <span style="font-size:0.7rem">{{ trans['fees'] }}</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if '3' in accesses %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_payment' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_payment_index') }}" title="{{ trans['payment'] }}s">
@@ -33,6 +36,8 @@
                         <span style="font-size:0.8rem">{{ trans['payment'] }}</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if '23' in accesses %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_deduction' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_deduction_index') }}" title="{{ trans['reduction'] }}s">
@@ -40,6 +45,8 @@
                         <span style="font-size:0.8rem">{{ trans['reduction'] }}s</span>
                     </a>
                 </li>
+                {% endif %}
+                {%  if '32' in accesses %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_installment' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_installment_index') }}" title="{{ trans['instalment'] }}s">
@@ -47,6 +54,8 @@
                         <span style="font-size:0.8rem">{{ trans['instalment'] }}s</span>
                     </a>
                 </li>
+                {% endif %}
+                {%  if '5' in accesses %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_student' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_student_index') }}" title="{{ trans['student'] }}s">
@@ -54,13 +63,17 @@
                         <span style="font-size:0.8rem">{{ trans['students'] }}</span>
                     </a>
                 </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_registration' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_registration_index') }}" title="{{ trans['registration'] }}s">
-                        <i class="bi bi-person-fill-check"></i>
-                        <span style="font-size:0.8rem">{{ trans['registration'] }}s</span>
-                    </a>
-                </li>
+                {% endif %}
+
+                {% if '19' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_registration' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_registration_index') }}" title="{{ trans['registration'] }}s">
+                            <i class="bi bi-person-fill-check"></i>
+                            <span style="font-size:0.8rem">{{ trans['registration'] }}s</span>
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

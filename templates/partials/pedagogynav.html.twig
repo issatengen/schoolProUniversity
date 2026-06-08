@@ -18,41 +18,51 @@
                         <span style="font-size:0.8rem">{{ trans['pedagogy'] }}</span>
                     </a>
                 </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_mark_index') }}" title=" {{ trans['scores'] }} ">
-                        <i class="bi bi-journal-plus"></i>
-                        <span style="font-size:0.8rem">{{ trans['scores'] }}</span>
-                    </a>
-                </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_subject_index') }}" title="{{ trans['subject'] }}s">
-                        <i class="bi bi-journals"></i>
-                        <span style="font-size:0.8rem">{{ trans['subject'] }}s</span>
-                    </a>
-                </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_speciality_index') }}" title="{{ trans['speciality'] }}s">
-                        <i class="bi bi-collection"></i>
-                        <span style="font-size:0.8rem">{{ trans['specialities'] }}</span>
-                    </a>
-                </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_coefficient_index' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_coefficient_index') }}" title="{{ trans['coefficient'] }}s">
-                        <i class="bi bi-asterisk"></i>
-                        <span style="font-size:0.8rem">{{ trans['coefficient'] }}s</span>
-                    </a>
-                </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_classe_index') }}" title="{{ trans['classes'] }}s">
-                        <i class="bi bi-body-text"></i>
-                        <span style="font-size:0.8rem">{{ trans['classes'] }}</span>
-                    </a>
-                </li>
+                {% if '1' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_mark_index') }}" title=" {{ trans['scores'] }} ">
+                            <i class="bi bi-journal-plus"></i>
+                            <span style="font-size:0.8rem">{{ trans['scores'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if '34' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_subject_index') }}" title="{{ trans['subject'] }}s">
+                            <i class="bi bi-journals"></i>
+                            <span style="font-size:0.8rem">{{ trans['subject'] }}s</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if '35' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_speciality_index') }}" title="{{ trans['speciality'] }}s">
+                            <i class="bi bi-collection"></i>
+                            <span style="font-size:0.8rem">{{ trans['specialities'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if '24' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_coefficient_index' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_coefficient_index') }}" title="{{ trans['coefficient'] }}s">
+                            <i class="bi bi-asterisk"></i>
+                            <span style="font-size:0.8rem">{{ trans['coefficient'] }}s</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if '26' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_classe_index') }}" title="{{ trans['classes'] }}s">
+                            <i class="bi bi-body-text"></i>
+                            <span style="font-size:0.8rem">{{ trans['classes'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
                 <li class="nav-item ms-2">
                     <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
                         href="{{ path('app_subject_group_index') }}" title="{{ trans['group'] }} {{ trans['subjects'] }}">
@@ -60,13 +70,15 @@
                         <span style="font-size:0.8rem">{{ trans['group'] }}s</span>
                     </a>
                 </li>
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_level_index') }}" title="{{ trans['levels'] }}">
-                        <i class="bi bi-bar-chart-steps"></i>
-                        <span style="font-size:0.8rem">{{ trans['levels'] }}</span>
-                    </a>
-                </li>
+                {% if '15' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_level_index') }}" title="{{ trans['levels'] }}">
+                            <i class="bi bi-bar-chart-steps"></i>
+                            <span style="font-size:0.8rem">{{ trans['levels'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

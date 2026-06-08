@@ -42,5 +42,29 @@ class SpecialityClasseRepository extends ServiceEntityRepository
         
         return $result ? (float)$result : 0.0;
     }
+    // use pure SQL to get get this student's speciality fees according to the speciality level(the class specialityClass is represented in the database by the table schoolfees)
+    // this function is called in the PaymentController to get the fees for a student when we view his payment details
+    public function getStudentSpecialityFees($specialityId, $levelId): float
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        
+        $sql = '
+            SELECT sc.fees
+            FROM schoolFees sc
+            JOIN speciality sp ON sp.id=sc.speciality_id
+            JOIN level l ON l.id=sc.level_id 
+            WHERE sc.speciality_id=:specialityId
+            AND sc.level_id=:levelId
+        ';
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue('specialityId', (int) $specialityId, \PDO::PARAM_INT);
+        $stmt->bindValue('levelId', (int) $levelId, \PDO::PARAM_INT);
+        $result = $stmt->executeQuery()->fetchOne();
+        // Ou pour versions plus anciennes: $stmt->execute()->fetchColumn();
+        
+        return $result ? (float)$result : 0.0;
+    }
+    
 
 }

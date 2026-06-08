@@ -1,11 +1,55 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Permission{% endblock %}
+{% block title %}LogixSP | {{ trans['edit'] }} Permission {{ permission.actions }}{% endblock %}
 
 {% block body %}
-    <h1>Edit Permission</h1>
+    <div class="pagetitle">
+        <h1>permission: {{ permission.actions }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="#" class="">Settings</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_permission_index') }}" class="">Permissions</a></li>
+            <li class="breadcrumb-item active">{{ permission.actions }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
 
-    {{ include('permission/_form.html.twig', {'button_label': 'Update'}) }}
+    <div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-6" style="display: none;">
+                <label for="name" class="form-label fw-bold">{{ trans['code'] }}</label>
+                {{ form_widget(form.code, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4 " style="display: none;">
+                <label for="name" class="form-label fw-bold">{{ trans['level'] }}</label>
+                {{ form_widget(form.level, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-10 ">
+                <label for="name" class="form-label fw-bold">{{ trans['role'] }}</label>
+                {{ form_widget(form.role, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-10 " style="display: none;">
+                <label for="name" class="form-label fw-bold">{{ trans['description'] }}</label>
+                {{ form_widget(form.actions, {'attr': {'class': 'form-control'}}) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ trans['save'] }}
+                </button>
+                <a href="{{ path('app_level_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
 
     <a href="{{ path('app_permission_index') }}">back to list</a>
 

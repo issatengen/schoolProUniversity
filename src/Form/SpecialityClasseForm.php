@@ -20,8 +20,8 @@ class SpecialityClasseForm extends AbstractType
             ->add('fees')
             ->add('code')
             ->add('level', EntityType::class, [
-                'class' => Speciality::class,
-                'choice_label' => 'level.label',
+                'class' => Level::class,
+                'choice_label' => 'label',
             ])
             ->add('speciality', EntityType::class, [
                 'class' => Speciality::class,

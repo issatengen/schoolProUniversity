@@ -46,7 +46,7 @@
             {% for term in terms %} 
                 <tr>
                     <td>{{ term.termCode }}</td>
-                    <td>{{ term.TermLabel }}</td>
+                    <td>{{ term.termLabel }}</td>
                     <td>
                         <a href="{{ path('app_term_show', {'id': term.id}) }}" class="btn btn-sm btn-info" title="Show term to edit or delete">
                             <i class="bi bi-eye-fill"></i>

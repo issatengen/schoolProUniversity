@@ -1,9 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SpecialityClasse{% endblock %}
+{% block title %}LogixSP | {{ trans['school_fees'] }}{% endblock %}
 
 {% block body %}
-    <h1>SpecialityClasse</h1>
+     {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ trans['school_fees'] }} {{ speciality_classe.level.label }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ trans['school_fees'] }}</li>
+                <li class="breadcrumb-item">{{ speciality_classe.level.label }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     <table class="table">
         <tbody>

@@ -13,44 +13,80 @@
         </nav>
     </div><!-- End Page Title -->
     <hr> 
-
     <div class="row">
+        <div class="col-md-7 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-5">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="font-size: 12px;">
         <div class="col-sm-6 bg-white rounded shadow-sm">
-            <h3 class="badge bg-primary-subtle text-primary-emphasis">Permissions</h3>
-            <table class="table table-hover table-bordered">
+            <h3 class="bg-primary-subtle text-primary-emphasis">Permissions</h3>
+            <table class="table table-hover table-bordered " id="table">
                 <thead>
                     <tr>
-                        <th>Level</th>
-                        <th>Users</th>
-                        <th>Permissions</th>
-                        <th>actions</th>
+                        <th style="width: 10%;">{{ trans['level'] }}</th>
+                        <th style="width: 20%;">Code</th>
+                        <th style="width: 30%;">Permissions</th>
+                        <th style="width: 20%;">{{ trans['user'] }}s</th>
+                        <th style="width: 20%;">actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for permission in permissions %}
-                    <tr>
-                        <td>{{ permission.level }}</td>
-                        <td>
-                            {% for role in permission.role %}
-                                {{ role.roleLabel }}{% if not loop.last %}, {% endif %}
-                            {% endfor %}
-                        </td>
-                        <td>{{ permission.actions }}</td>
-                        <td>
-                            <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info">show</a>
-                            <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary">edit</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="4">no records found</td>
-                    </tr>
-                {% endfor %}
+                {% set rowCount = permission.role|length %}
+                    {% for role in permission.role %}
+                            <tr>
+                                {% if loop.first %}
+                                    <td rowSpan="{{ rowCount }}">{{ permission.level }}</td>
+                                    <td rowspan="{{ rowCount }}">{{ permission.code }}</td>
+                                    <td rowSpan="{{ rowCount }}"> {{ permission.actions }}</td>
+                                {% endif %}
+                                    <td>{{ role.roleLabel }}</td>
+                                    {% if loop.first %}
+                                    <td rowSpan="{{ rowCount }}">
+                                        <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye-fill"></i>
+                                        </a>
+                                        <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    </td>
+                                    {% endif %}
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td>{{ permission.level }}</td>
+                                <td>{{ permission.code }}</td>
+                                <td>{{ permission.actions }}</td>
+                                <td></td>
+                                <td>
+                                    <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
         <div class="col-sm-6 bg-white rounded shadow-sm">
-        <h3 class="badge bg-primary-subtle text-primary-emphasis">{{ trans['role'] }}</h3>
+        <h3 class="bg-primary-subtle text-primary-emphasis">{{ trans['role'] }}</h3>
             <table class="table table-hover table-bordered" id="table">
                 <thead>
                     <tr>

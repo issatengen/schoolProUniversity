@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>LogixSP | Result</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid black; padding: 6px; text-align: center; }
+        .student-name { text-align: left; }
+        @media print {
+            button { display: none; }
+            /* define layout(Size and orientation) */
+            @page { size: A4 landscape; margin: 20mm; }
+        }
+    </style>
+    {# {% set hasEnglishSubject = false %}
+    {% if student.language.code == 'EN' %}
+        {% set hasEnglishSubject = true %}
+    {% endif %} #}
+</head>
+<body>
+{% for school in app.user.school %}
+    {% if school.logo %}
+        {% set school_logo = school.logo %}
+    {% endif %}
+    <div class="row" style="font-weight: bold; display: flex; margin-bottom: 20px; text-align: center;">
+        <div class="col-4 text-center">
+                RÉPUBLIQUE DU CAMEROUN <br>
+                <i>Paix – Travail – Patrie</i><br>
+                ******************* <br>
+                MINISTERE DE L'ENSEIGNEMENT SUPERIEUR <br>
+                ******************** <br>
+                {{ school.name }}
+        </div>
+        <div class="col-4 text-center mt-5 "> 
+            <img src="{{ asset('img/schools/' ~ school_logo) }}" width="200" alt="Logo">
+        </div>
+        <div class="col-4 text-center" >
+                REPUBLIC OF CAMEROON  <br>
+                <i>Peace-Work-Fatherland</i> <br>
+                ******************** <br>
+                MINISTRY OF HIGHER EDUCATION <br>
+                ******************** <br>
+                {{ school.name }}
+        </div>
+    </div>
+{% endfor %}
+<div style="background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('{{ asset('img/schools/' ~ school.logo) }}'); background-size: 80% auto; background-repeat: no-repeat; background-position: center; background-color: rgba(255, 255, 255, 0.6); ">
+    <h3 style="text-align:center">
+        {{ classe.classLabel }} – {{ speciality.specialityLabel }} - {{ speciality.level.label }}<br>
+        {{ term.termLabel }} – {{ schoolYear.schoolYearLabel ?? 'Année' }}
+    </h3>
+
+    {% if studentsData is empty or subjects is empty %}
+        <p style="color:red; text-align:center">⚠️ Aucun résultat trouvé (vérifiez les inscriptions et la saisie des notes)</p>
+    {% else %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2">Étudiant</th>
+                    {% for subject in subjects %}
+                        <th colspan="{{ 1 + sequenceCodes|length }}">{{ subject.subjectLabel }}</th>
+                    {% endfor %}
+                    <th rowspan="2">Rattrapage</th>
+                    {# <th rowspan="2">Rang</th> #}
+                </tr>
+                <tr>
+                    {% for subject in subjects %}
+                        {% for code in sequenceCodes %}
+                            <th>{{ code }}</th>
+                        {% endfor %}
+                        <th>Total</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in studentsData %}
+                    <tr>
+                        <td class="student-name">
+                            <strong>{{ data.student.studentName }}</strong> {{ data.student.studentLastName }}<br>
+                        </td>
+
+                        {% set countFailled = 0 %}
+                        {% for mData in data.marksData %}
+                            {% set hasMark = false %}
+                            {% set sum = 0 %}
+                            {% for code in sequenceCodes %}
+                                {% set m = mData.marksBySequence[code] ?? null %}
+                                {% if m %}
+                                    {% set sum = sum + m.value %}
+                                    {% set hasMark = true %}
+                                {% endif %}
+                                <td>{{ m ? m.value : '—' }}</td>
+                            {% endfor %}
+                            <td style="font-weight: bold; {% if hasMark and sum < 50  %} background-color: #e60d2d; color:white {% endif %}">{{ hasMark ? sum : '—' }}</td>
+                            {% if sum < 50 %}
+                                {% set countFailled = countFailled + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <td style="font-weight: bold;">{{ countFailled }}</td>
+                        {# <td>{{ loop.index }}</td> #}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+
+    {# director signature #}
+    <div style="margin-top:30px; text-align:right; margin-right: 50px">
+        <p>Fait à {{ school.city }}, le {{ "now"|date("d/m/Y") }}</p>
+        <h3><strong>Le Directeur</strong></h3>
+        <br><br><br>
+        <p><strong></strong></p>
+
+    <div style="margin-top:2rempx; text-align:left">
+        <p><strong>Note :</strong> Les cellules en rouge indiquent les matières où l'étudiant a obtenu une note inférieure à 50 et ces matières devraient être rattrapées.</p>
+    </div>
+
+
+    <div style="margin-top:30px; text-align:center">
+        <button onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+</div>
+</body>
+</html>

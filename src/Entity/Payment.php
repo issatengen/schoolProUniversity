@@ -31,6 +31,9 @@ class Payment
     #[ORM\ManyToOne(inversedBy: 'payments')]
     private ?PaymentReason $paymentReason = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $author = null;
+
     public function __construct()
     {
         $this->registration = new ArrayCollection();
@@ -105,6 +108,18 @@ class Payment
     public function setPaymentReason(?PaymentReason $paymentReason): static
     {
         $this->paymentReason = $paymentReason;
+
+        return $this;
+    }
+
+    public function getAuthor(): ?string
+    {
+        return $this->author;
+    }
+
+    public function setAuthor(?string $author): static
+    {
+        $this->author = $author;
 
         return $this;
     }

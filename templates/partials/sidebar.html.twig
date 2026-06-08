@@ -1,24 +1,21 @@
 <!-- ======= Sidebar ======= -->
-
-  {% set has_access = false %}
-  {% for role in app.user.roll %}
-    {% if role.roleCode in public_user %}
-      {% set has_access = true %}
-    {% endif %}
-  {% endfor %}
   <aside id="sidebar" class="sidebar">
 
     <ul class="sidebar-nav" id="sidebar-nav">
 
       <li class="nav-item">
-        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_dashboard' %} fw-bold bg-light text-primary border border-1 {% endif %} " href="{{ path('app_dashboard') }}">
-          <i class="bi bi-speedometer"></i>
-          <span>{{ trans['pedagogy'] }}</span>
-        </a>
+        {# verify if this user has access and permissions to pedagogy #}
+        {% if has_access and '10' in accesses %}
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_dashboard' %} fw-bold bg-light text-primary border border-1 {% endif %} " href="{{ path('app_dashboard') }}">
+            <i class="bi bi-speedometer"></i>
+            <span>{{ trans['pedagogy'] }}</span>
+          </a>
+        {% endif %}
       </li><!-- End Dashboard Nav -->
 
       <li class="nav-item">
-        {% if has_access %}
+        {# verify if this user has access and permissions to management #}
+        {% if has_access and '9' in accesses %}
           <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_management' %} fw-bold bg-light text-primary border border-1 {% endif %} " href="{{ path('app_management') }}">
             <i class="bi bi-bank"></i>
             <span>{{ trans['management'] }}</span>
@@ -29,23 +26,7 @@
 
       <li class="nav-item">
 
-        {% if has_access %}
-          <li class="nav-item">
-            {# <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_student' %} fw-bold bg-secondary text-white {% endif %}" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
-              <i class="bi bi-people {% if app.request.attributes.get('_route') starts with 'app_student' %} text-white {% endif %}"></i>
-              <span>{{ trans['student'] }}</span>
-              <i class="bi bi-chevron-down ms-auto"></i>
-            </a>
-            <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
-              <li>
-                <a href="{{ path('app_student_index') }}">
-                  <i class="bi bi-circle"></i><span>{{ trans['students'] }}</span>
-                </a>
-              </li>
-            </ul>
-          </li> #}
-          <!-- End Forms Nav -->
-
+        {% if has_access and '11' in accesses  %}
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_user' %} fw-bold bg-light text-primary border border-1 {% endif %} " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="#">
               <i class="bi bi-people-fill "></i></i>
@@ -58,11 +39,13 @@
                   <i class="bi bi-circle"></i><span>{{ trans['users'] }}</span>
                 </a>
               </li>
-              <li>
-                <a href="{{ path('app_user_new') }}">
-                  <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
-                </a>
-              </li>
+              {% if '12' in accesses %}
+                <li>
+                  <a href="{{ path('app_user_new') }}">
+                    <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
+                  </a>
+                </li>
+              {% endif %}
             </ul>
           </li><!-- End Tables Nav -->
         {% endif %}
@@ -79,7 +62,7 @@
               <i class="bi bi-circle"></i><span>{{ trans['classes'] }}</span>
             </a>
           </li>
-            {% if has_access %}
+            {% if has_access and '26' in accesses %}
               <li>
                 <a href="{{ path('app_classe_new') }}">
                   <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
@@ -119,21 +102,25 @@
     {#      </li>#}
           <!-- End Profile Page Nav -->
 
-        {% if has_access %}
-
+        {% if has_access and '14' in accesses%}
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_sequence' %} fw-bold bg-light text-primary border border-1 {% endif %}" href="{{ path('app_sequence_index') }}">
               <i class="bi bi-card-list"></i>
               <span>{{ trans['sequence'] }}s</span>
             </a>
           </li><!-- End Register Page Nav -->
+        {% endif %}
 
+        {% if has_access and '29' in accesses %}
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_term' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_term_index') }}">
               <i class="bi bi-box-arrow-in-right {% if app.request.attributes.get('_route') starts with 'app_term' %} text-white {% endif %}"></i>
               <span>{{ trans['term'] }}</span>
             </a>
           </li><!-- End Login Page Nav -->
+          {% endif %}
+
+        {% if has_access and '30' in accesses %}
 
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_school_year' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_year_index') }}">
@@ -164,7 +151,7 @@
           </a>
         </li><!-- End Audit Log Page Nav -->
       {% endif %} #}
-      {% if app.user and 'SUPERADMIN' in app.user.roll|map(r => r.roleCode) %}
+      {% if has_access and '31' in accesses %}
         <li class="nav-item">
           <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_school' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_index') }}">
             <i class="bi bi-houses {% if app.request.attributes.get('_route') starts with 'app_school' %} text-white {% endif %}"></i>
@@ -172,11 +159,11 @@
           </a>
         </li><!-- End School Page Nav -->
       {% endif %}
-      {% if has_access %}
+      {% if has_access and '15' in accesses %}
         <li class="nav-item">
-          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_level' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_level_index') }}">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_level' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_level_index') }}">
             <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_level' %} text-white {% endif %}"></i>
-            <span>{{ trans['levels'] }}</span>
+            <span>{{ trans['level'] }}s</span>
           </a>
         </li><!-- End Level Page Nav -->
       {% endif %}

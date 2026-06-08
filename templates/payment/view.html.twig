@@ -6,7 +6,7 @@
 {% include 'partials/managementnav.html.twig' %}
 <div class="container py-4">
     <div class="pagetitle">
-        <h1> {{ trans['details'] }} {{ trans['payment'] }}</h1> 
+        <h1> {{ trans['history']|default('Paiement') }} {{ trans['payment'] }}</h1> 
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_management') }}">{{ trans['home'] }}</a></li>
@@ -15,138 +15,159 @@
             </ol>
         </nav>
     </div><!-- End Page Title -->
-    {# total deduction #}
-    {% set totalDeduction = 0 %}
-    {% for deduction in deductions %}
-        {% set totalDeduction = totalDeduction + deduction.amount %}
-    {% endfor %}
-    {% set balance = schoolFees - totalDeduction - totalPaid %}
-    <hr>
+    
     <div class="row">
-        <div class="col-md-6">
-            <p> {{ trans['school_year'] }}:<strong> {{ registration.schoolYear.schoolYearLabel }}</strong></p>
-            <p> {{ trans['student'] }} :  <strong>{{ registration.student.studentName }} {{ registration.student.studentLastName }}</strong></p>
-            <p> {{ trans['class'] }} : <strong>{{ registration.student.classe.classLabel }} {{ registration.student.speciality.specialityCode }}</strong></p>
+        <div class="col-md-9">
+            <p><strong>{{ trans['school_year'] }}:</strong> {{ registration.schoolYear.schoolYearLabel ?? 'N/A' }}</p>
+            <p><strong>{{ trans['student'] }}:</strong> {{ registration.student.studentName ?? '' }} {{ registration.student.studentLastName ?? '' }}</p>
+            <p><strong>{{ trans['class'] }}:</strong>{{ registration.student.speciality.specialityLabel ?? '' }} {{ registration.student.speciality.level.code ?? '' }}</p>
         </div>
-        <div class="col-md-6">
-            <a href="{{ path('app_payment_newPayment', {'id': registration.id}) }}" class="btn btn-secondary float-end">{{ trans['add'] }} {{ trans['payment'] }}</a>
+        <div class="col-md-3">
+            <div class="btn-group" role="group" aria-label="Basic outlined example">
+                <a href="{{ path('app_payment_newPayment', {'id': registration.id}) }}" type="button" class="btn btn-outline-primary" title="{{ trans['add'] }} {{ trans['payment'] }}">
+                    <i class="bi bi-database-add h3"></i>
+                </a>
+                <a type="button" class="btn btn-outline-primary" title="{{ trans['print'] }}" id="printButton">
+                    <i class="bi bi-printer h3"></i>
+                </a>
+            </div>
         </div>
     </div>
-    <hr>
-    <div class="shadow-sm p-3 mb-5 bg-white rounded">
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th> {{ trans['amount'] }} </th>
-                    <th> {{ trans['payment_reason'] }} </th>
-                </tr>
-            </thead>
-            <tbody>
-            {% if payments %}
-                {% for payment in payments %}
-                    <tr>
-                        <td>{{ payment.date|date('d/m/Y') }}</td>
-                        <td>{{ payment.amount|number_format(2, ',', ' ') }} FCFA</td>
-                        <td>{{ payment.paymentReason.label }}</td>
-                    </tr>
-                {% endfor %}
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <hr>
-                       <div class="row g-3 mt-2">
-                            <div class="col-md-5">
-                                <div class="card h-100 border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <div class="d-flex justify-content-between align-items-start mb-3">
-                                            <div>
-                                                <h6 class="text-muted mb-1">{{ trans['financial_status'] }}</h6>
-                                                <h3 class="mb-0">{{ ((totalPaid / (schoolFees - totalDeduction )) * 100)|round }}%</h3>
-                                            </div>
-                                            <div class="rounded-circle bg-success bg-opacity-10 p-3">
-                                                <i class="bi bi-calculator-fill text-success fs-4"></i>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="progress mb-3" style="height: 6px;">
-                                            <div class="progress-bar bg-success" style="width: {{ (totalPaid / (schoolFees - totalDeduction) * 100)|round }}%"></div>
-                                        </div>
-                                        
-                                        <div class="row g-2">
-                                            <div class="col-6">
-                                                <div class="p-2 rounded" style="background: #f8f9fa;">
-                                                    <small class="text-muted d-block"> {{ trans['total_fees'] }} </small>
-                                                    <span class="fw-bold">{{ schoolFees|number_format(0, ',', ' ') }} FCFA</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="p-2 rounded" style="background: #f8f9fa;">
-                                                    <small class="text-muted d-block"> {{ trans['total_reduction'] }} </small>
-                                                    <span class="fw-bold">{{ totalDeduction|number_format(0, ',', ' ') }} FCFA</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="p-2 rounded" style="background: #f8f9fa;">
-                                                    <small class="text-muted d-block"> {{ trans['paid'] }} </small>
-                                                    <span class="fw-bold">{{ totalPaid|number_format(0, ',', ' ') }} FCFA</span>
-                                                </div>
-                                            </div> 
-                                            <div class="col-6">
-                                                <div class="p-2 rounded" style="background: #f8f9fa;">
-                                                    <small class="text-muted d-block"> {{ trans['remaining'] }} </small>
-                                                    <span class="fw-bold text-danger">{{ balance|number_format(0, ',', ' ') }} FCFA</span>
-                                                </div>
-                                            </div>
 
-                                        </div>
-                                    </div>
-                                </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-5">
+            <div class=" bg-white shadow pt-5">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        {% set payable = (fees|default(0)) - (totalDeductions|default(0)) %}
+                        {% set percentage = (payable > 0 and totalPaid|default(0) > 0) ? ((totalPaid / payable) * 100)|round : 0 %}
+                        <div>
+                            <h6 class="text-muted mb-1">{{ trans['financial_status']|default('Statut financier') }}</h6>
+                            <h3 class="mb-0">{{ percentage }}%</h3>
+                        </div>
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                            <i class="bi bi-calculator-fill text-success fs-4"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: {{ percentage }}%"></div>
+                    </div>
+                    
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="p-2 rounded" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">{{ trans['total_fees']|default('Frais total') }}</small>
+                                <span class="fw-bold">{{ fees|default(0)|number_format(0, ',', ' ') }} FCFA</span>
                             </div>
-                            
-                            <div class="col-md-7">
-                                <div class="card h-100 border-0 shadow-sm">
-                                    <div class="card-body p-0">
-                                        <div class="list-group list-group-flush">
-                                            <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center">
-                                                <strong><i class="bi bi-calendar3 me-2"></i> {{ trans['instalment'] }}s</strong>
-                                                <span class="badge bg-primary rounded-pill">{{ installments|length }}</span>
-                                            </div>
-                                            
-                                            {% for installment in installments %}
-                                                {% set today = date() %}
-                                                {% set endDate = installment.endDate %}
-                                                {% set daysLeft = (endDate|date('U') - today|date('U')) / 86400 %}
-                                                {% set statusBadge = endDate < today ? 'danger' : (daysLeft <= 7 ? 'warning' : 'success') %}
-                                                
-                                                <div class="list-group-item bg-transparent">
-                                                    <div class="d-flex justify-content-between align-items-center">
-                                                        <div>
-                                                            <div class="fw-semibold">{{ installment.amount|number_format(0, ',', ' ') }} FCFA</div>
-                                                            <small class="text-muted"> {{ trans['due'] }} {{ endDate|date('d M Y') }}</small>
-                                                        </div>
-                                                        <span class="badge bg-{{ statusBadge }}">{{ endDate < today ? 'Overdue' : (daysLeft <= 7 ? 'Soon' : 'OK') }}</span>
-                                                    </div>
-                                                </div>
-                                            {% else %}
-                                                <div class="list-group-item bg-transparent text-center text-muted py-4">
-                                                    <i class="bi bi-calendar-x fs-4 d-block mb-2"></i>
-                                                    {{ trans['no_data'] }}
-                                                </div>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded shadow-sm" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">{{ trans['total_reduction']|default('Total réduction') }}</small>
+                                <span class="fw-bold">{{ totalDeductions|default(0)|number_format(0, ',', ' ') }} FCFA</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded shadow-sm" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">{{ trans['paid']|default('Payé') }}</small>
+                                <span class="fw-bold">{{ totalPaid|default(0)|number_format(0, ',', ' ') }} FCFA</span>
+                            </div>
+                        </div> 
+                        <div class="col-6">
+                            <div class="p-2 rounded" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">{{ trans['remaining']|default('Reste') }}</small>
+                                <span class="fw-bold text-danger">{{ balance|default(0)|number_format(0, ',', ' ') }} FCFA</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            {% else %}
-                <tr>
-                    <td colspan="2" class="text-center">{{ trans['no_data'] }}</td>
-                </tr>
-            {% endif %}
-            </tbody>
-        </table>
+            </div>
+        </div>
+        
+        <div class="col-md-7">
+            <div class="bg-white shadow">
+                <table class="table table-hover ">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:25%">Date</th>
+                            <th style="width:20%">{{ trans['amount']|default('Montant') }}</th>
+                            <th style="width:40%">{{ trans['payment_reason']|default('Motif') }}</th>
+                            <th style="width:15%">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% if payments is defined and payments is not empty %}
+                        {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.date ? payment.date|date('d/m/Y') : 'N/A' }}</td>
+                                <td>{{ payment.amount|default(0)|number_format(0, ',', ' ') }} FCFA</td>
+                                <td>{{ payment.paymentReason.label ?? '-' }}</td>
+                                <td>
+                                    <a href="{{ path('app_print_payment', {'id': payment.id, 'registrationId': registration.id}) }}" id="print" class="btn btn-sm btn-danger" target="_blank">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                <td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">{{ trans['no_data']|default('Aucune donnée disponible') }}</td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
+<diV id="printArea" class="d-none">
+    {% include 'partials/printHeader.html.twig' %}
+    <h3>
+        {{ trans['history']|default('Paiement') }} {{ trans['payment'] }}s {{ registration.student.studentName ~ ' ' ~ registration.student.studentLastName }}
+        -<small>{{ registration.student.speciality.specialityLabel ?? '' }} {{ registration.student.speciality.level.code ?? '' }}</small>
+    </h3>
+    <table class="table">
+        <thead class="table-light">
+            <tr>
+                <th style="width:25%">Date</th>
+                <th style="width:40%">{{ trans['payment_reason']|default('Motif') }}</th>
+                <th style="width:15%">Auteur</th>
+                <th style="width:20%">{{ trans['amount']|default('Montant') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% if payments is defined and payments is not empty %}
+            {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.date ? payment.date|date('d/m/Y') : 'N/A' }}</td>
+                    <td>{{ payment.paymentReason.label ?? '-' }}</td>
+                    <td>{{ payment.author ?? '-' }}</td>
+                    <td>{{ payment.amount|default(0)|number_format(0, ',', ' ') }} FCFA</td>
+                </tr>
+            {% endfor %}
+                {# total #}
+                <tr>
+                    <th>Tolat</th>
+                    <th colspan="3" style="text-align:right">{{ totalPaid|default(0)|number_format(0, ',', ' ') }} FCFA</th>
+                </tr>
+        {% else %}
+            <tr>
+                <td colspan="3" class="text-center text-muted">{{ trans['no_data']|default('Aucune donnée disponible') }}</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+    {# signature #}
+
+    <div class="row mt-3 mb-5" style="display:flex; margin-top:40px">
+        <div class="col-6 text-center" style="margin-right: 400px">
+            {{ trans['signature']|default('Signature') }} {{ trans['student']|default('Parent') }}
+        </div>
+        <div class="col-6 text-center" style="text-align:right">
+            {{ trans['signature']|default('Signature') }} {{ trans['user']|default('user') }}
+        </div>
+    </div>
+    
+</div>
+{% include 'partials/printScript.html.twig' %}
 {% endblock %}

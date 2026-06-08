@@ -16,6 +16,7 @@
                 'authorization_number': 'Numéro d\'autorisation',
                 'at': 'à',
                 'attendance': 'Présence',
+                'author':'Auteur',
                 'average': 'Moyenne',
                 'amount': 'Montant',
                 'bestPerSubject':'Meilleurs par matière',
@@ -53,6 +54,7 @@
                 'financial_status': 'Statut financier',
                 'group':'Groupe',
                 'help': 'Aide',
+                'history':'Historique',
                 'home': 'Accueil',
                 'hourly_rate': 'Taux horaire',
                 'hours': 'Heures',
@@ -182,6 +184,7 @@
                 'at': 'at',
                 'attendance': 'Attendance',
                 'authorization_number': 'Authorization Number',
+                'author':'Author',
                 'average': 'Average',
                 'amount': 'Amount',
                 'bestPerSubject':'Best Per Subject',
@@ -219,6 +222,7 @@
                 'financial_status': 'Financial Status',
                 'group':'Group',
                 'help': 'Help',
+                'history':'History',
                 'home': 'Home',
                 'hourly_rate': 'Hourly rate',
                 'hours': 'Hours',
@@ -337,6 +341,22 @@
             } %}
         {% endif %}
         {% set public_user=['ADMIN', 'SUPERADMIN'] %}
+        {% set has_access = false %}
+        {% for role in app.user.roll %}
+            {% if role.roleCode in public_user %}
+                {% set has_access = true %}
+            {% endif %}
+        {% endfor %}
+        {# set accesses according to permisions related to the user roles knowing that a role can have multiple permissions and a user can
+        have multiple roles #}
+        {% set accesses = [] %}
+        {% for role in app.user.roll %}
+            {% for permission in role.permissions %}
+                {% if permission.level not in accesses %}
+                    {% set accesses = accesses|merge([permission.level]) %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
         <meta charset="UTF-8">
         <title>{% block title %} LogixSP{{ trans['welcome'] }}!{% endblock %}</title>
         <meta content="width=device-width, initial-scale=1.0" name="viewport">
