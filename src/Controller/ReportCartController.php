@@ -700,7 +700,7 @@ final class ReportCartController extends AbstractController
         foreach ($allStudents as $s) {
             $hasActive = false;
             foreach ($s->getRegistrations() as $reg) {
-                if (method_exists($reg, 'getStatus') ? $reg->getStatus() === 'A' : (isset($reg->status) && $reg->status === 'A')) {
+                if ($reg->getStatus() === 'A' ) {
                     $hasActive = true;
                     break;
                 }

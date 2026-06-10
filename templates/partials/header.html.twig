@@ -214,22 +214,26 @@
               <hr class="dropdown-divider">
             </li>
 
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{{ path('app_management') }}">
-                <i class="bi bi-bank"></i>
-                <span>{{ trans['management'] }}</span>
-              </a>
-            </li>
+            {% if '9' in accesses %}
+              <li>
+                <a class="dropdown-item d-flex align-items-center" href="{{ path('app_management') }}">
+                  <i class="bi bi-bank"></i>
+                  <span>{{ trans['management'] }}</span>
+                </a>
+              </li>
+            {% endif %}
             <li>
               <hr class="dropdown-divider">
             </li>
 
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{{ path('app_permission_index') }}">
-                <i class="bi bi-gear"></i>
-                <span>{{ trans['settings'] }}</span>
-              </a>
-            </li>
+            {% if '38' in accesses %}
+              <li>
+                <a class="dropdown-item d-flex align-items-center" href="{{ path('app_permission_index') }}">
+                  <i class="bi bi-gear"></i>
+                  <span>{{ trans['settings'] }}</span>
+                </a>
+              </li>
+            {% endif %}
             <li>
               <hr class="dropdown-divider">
             </li> 

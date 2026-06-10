@@ -21,7 +21,7 @@
                     <div class="card">
                         <div class="card-header bg-primary text-white">
                             <h4 class="mb-0">
-                                <i class="bi bi-journal-plus"></i> {{ speciality.specialityLabel }}/{{ speciality.level.label }}
+                                <i class="bi bi-journal-plus"></i> {{ speciality.specialityLabel }} - {{ speciality.level.label }}
                                 <small class="float-end">
                                     {{ studentsData|length }} {{ trans['students'] }}
                                 </small>
@@ -58,7 +58,7 @@
                                 <table class="table table-hover table-bordered">
                                     <thead class="table-light">
                                     <tr>
-                                        <th style="width: 15%;">{{ trans['speciality'] }}</th>
+                                        <th style="width: 15%;">#</th>
                                         <th style="width: 35%;">{{ trans['name'] }}</th>
                                         <th style="width: 35%;">{{ trans['scores'] }} (0-20)</th>
                                     </tr>
@@ -79,7 +79,7 @@
                                         {% endif %}
                                         <tr class="{% if not registration %}table-warning{% endif %}">
                                             <td>
-                                                <span class="badge bg-secondary">{{ student.speciality.specialityCode }}</span>
+                                                <span class="badge bg-secondary">{{ loop.index }}</span>
                                             </td>
                                             <td>
                                                 {{ student.studentName }} {{ student.studentLastName }}
@@ -121,17 +121,6 @@
                                     {% endfor %}
                                     </tbody>
                                 </table>
-                            </div>
-
-                            <div class="alert alert-info">
-                                <i class="bi bi-info-circle"></i>
-                                <strong>Auto-save activé :</strong> Les notes valides (0-20) sont automatiquement sauvegardées après 1 seconde d'inactivité ou lors de la perte de focus.
-                                <br>
-                                <strong>Vérification automatique :</strong> Sélectionnez une séquence et une matière pour voir si des notes existent déjà.
-                                <br>
-                                <small class="text-muted">Raccourci : Ctrl+Entrée pour remplir les champs vides avec 10.00</small>
-                                <br>
-                                <small class="text-muted">Seuls les étudiants avec une inscription active peuvent recevoir des notes.</small>
                             </div>
 
                             <div class="d-flex justify-content-between mt-4">
@@ -256,16 +245,19 @@
                     });
 
                     if (!sequence || !subject) {
-                        document.getElementById('existing-marks-info').classList.add('d-none');
+                        const infoDiv = document.getElementById('existing-marks-info');
+                        if (infoDiv) infoDiv.classList.add('d-none');
                         return;
                     }
 
                     const infoDiv = document.getElementById('existing-marks-info');
                     const contentDiv = document.getElementById('existing-marks-content');
 
+                    if (!infoDiv || !contentDiv) return;
+
                     // Afficher un indicateur de chargement
                     infoDiv.classList.remove('d-none');
-                    infoDiv.classList.remove('alert-info', 'alert-warning', 'alert-success');
+                    infoDiv.classList.remove('alert-info', 'alert-warning', 'alert-success', 'alert-secondary');
                     infoDiv.classList.add('alert-secondary');
                     contentDiv.innerHTML = '<i class="bi bi-hourglass-split"></i> Vérification des notes existantes...';
 
@@ -273,7 +265,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-Token': document.querySelector('[name="_csrf_token"]')?.value || ''
+                            'X-Requested-With': 'XMLHttpRequest'
                         },
                         body: JSON.stringify({
                             sequenceId: sequence,
@@ -281,57 +273,61 @@
                             specialityId: specialityId
                         })
                     })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            if (data.hasExistingMarks) {
-                                infoDiv.classList.remove('alert-secondary', 'alert-info');
-                                infoDiv.classList.add('alert-warning');
-                                contentDiv.innerHTML = `
-                                    <strong>${data.studentsWithMarks} étudiants sur ${data.totalStudents}</strong> ont déjà des notes pour cette séquence et matière.
-                                    <br><small class="text-muted">Les notes existantes seront mises à jour automatiquement lors de la saisie.</small>
-                                    <div class="mt-2">
-                                        <button class="btn btn-sm btn-outline-primary" type="button" onclick="toggleExistingMarksDetails()">
-                                            <i class="bi bi-eye"></i> Voir les détails
-                                        </button>
-                                    </div>
-                                    <div id="existing-marks-details" class="mt-2 d-none">
-                                        <small>
-                                            ${data.existingMarks.map(mark =>
-                                                `<div>• ${mark.studentName}: <strong>${mark.value}/20</strong> (${mark.date ? new Date(mark.date).toLocaleDateString() : 'N/A'})</div>`
-                                            ).join('')}
-                                        </small>
-                                    </div>
-                                `;
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                if (data.hasExistingMarks) {
+                                    infoDiv.classList.remove('alert-secondary', 'alert-info');
+                                    infoDiv.classList.add('alert-warning');
+                                    contentDiv.innerHTML = `
+                    <strong>${data.studentsWithMarks} étudiants sur ${data.totalStudents}</strong> ont déjà des notes pour cette séquence et matière.
+                    <br><small class="text-muted">Les notes existantes seront mises à jour automatiquement lors de la saisie.</small>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-outline-primary" type="button" onclick="toggleExistingMarksDetails()">
+                            <i class="bi bi-eye"></i> Voir les détails
+                        </button>
+                    </div>
+                    <div id="existing-marks-details" class="mt-2 d-none">
+                        <small>
+                            ${data.existingMarks.map(mark =>
+                                        `<div>• ${mark.studentName}: <strong>${mark.value}/20</strong> (${mark.date ? new Date(mark.date).toLocaleDateString() : 'N/A'})</div>`
+                                    ).join('')}
+                        </small>
+                    </div>
+                `;
 
-                                // Fill the inputs with existing marks
-                                data.existingMarks.forEach(mark => {
-                                    const input = document.querySelector(`input[name="marks[${mark.studentId}]"]`);
-                                    if (input) {
-                                        input.value = mark.value;
-                                        input.classList.add('existing-mark');
+                                    // Fill the inputs with existing marks
+                                    if (data.existingMarks && Array.isArray(data.existingMarks)) {
+                                        data.existingMarks.forEach(mark => {
+                                            const input = document.querySelector(`input[name="marks[${mark.studentId}]"]`);
+                                            if (input && input.type === 'number') {
+                                                input.value = mark.value;
+                                                input.classList.add('existing-mark');
+                                                input.classList.remove('is-invalid');
+                                                input.classList.add('is-valid');
+                                            }
+                                        });
                                     }
-                                });
+                                } else {
+                                    infoDiv.classList.remove('alert-secondary', 'alert-warning');
+                                    infoDiv.classList.add('alert-success');
+                                    contentDiv.innerHTML = `
+                    <strong>Aucune note trouvée</strong> pour cette séquence et matière.
+                    <br><small class="text-muted">Vous pouvez commencer à saisir les notes.</small>
+                `;
+                                }
                             } else {
-                                infoDiv.classList.remove('alert-secondary', 'alert-warning');
-                                infoDiv.classList.add('alert-success');
-                                contentDiv.innerHTML = `
-                                    <strong>Aucune note trouvée</strong> pour cette séquence et matière.
-                                    <br><small class="text-muted">Vous pouvez commencer à saisir les notes.</small>
-                                `;
+                                infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
+                                infoDiv.classList.add('alert-danger');
+                                contentDiv.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Erreur: ${data.message || 'Erreur inconnue'}`;
                             }
-                        } else {
+                        })
+                        .catch(error => {
+                            console.error('Check existing marks error:', error);
                             infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
                             infoDiv.classList.add('alert-danger');
-                            contentDiv.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Erreur: ${data.message}`;
-                        }
-                    })
-                    .catch(error => {
-                        infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
-                        infoDiv.classList.add('alert-danger');
-                        contentDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Erreur de connexion lors de la vérification.';
-                        console.error('Check existing marks error:', error);
-                    });
+                            contentDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Erreur de connexion lors de la vérification.';
+                        });
                 }
 
                 // Fonction pour afficher/masquer les détails des notes existantes

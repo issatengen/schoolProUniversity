@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\SpecialityClasseRepository;
+use App\Repository\InstallmentRepository;
 use App\Entity\PaymentReason;
 use App\Entity\Payment;
 use App\Form\PaymentForm;
@@ -20,12 +21,36 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/payments')] 
 final class PaymentController extends AbstractController
 {
-    #[Route(name: 'app_payment_index', methods: ['GET'])]
-    public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository): Response
+    #[Route(name: 'app_payment_index', methods: ['GET', 'POST'])]
+    public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository, Request $request): Response
     {
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+        if($startDate > $endDate){
+            $this->addFlash('error','Invalid date');
+            return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $payments = [];
+
+        if ($startDate && $endDate) {
+            // ✅ Utiliser QueryBuilder pour un intervalle de dates
+            $payments = $paymentRepository->createQueryBuilder('p')
+                ->where('p.date BETWEEN :start AND :end')
+                ->setParameter('start', new \DateTime($startDate))
+                ->setParameter('end', new \DateTime($endDate))
+                ->orderBy('p.date', 'DESC')
+                ->getQuery()
+                ->getResult();
+        } else {
+            $payments = $paymentRepository->findBy([], ['date' => 'DESC']);
+        }
+
         return $this->render('payment/index.html.twig', [
-            'payments' => $paymentRepository->findAll(),
+            'payments' => $payments,
             'classes' => $entityManager->getRepository(Classe::class)->findAll(),
+            'start_date' => $startDate,  // ✅ Pour conserver la valeur dans le formulaire
+            'end_date' => $endDate,
         ]);
     }
 
@@ -100,6 +125,7 @@ final class PaymentController extends AbstractController
         $id, 
         EntityManagerInterface $entityManager, 
         Request $request,
+        InstallmentRepository $installmentRepository,
         SpecialityClasseRepository $specialityClasseRepository
         ): Response
     {
@@ -149,26 +175,14 @@ final class PaymentController extends AbstractController
 
         $fees = $specialityClasseRepository->getStudentSpecialityFees($specialityId,$levelId);
         
-        // Find the specific fee record for this student's class and speciality
+        // Find the specific fee record for this student's speciality and level
         $specialityClasse = $entityManager->getRepository(SpecialityClasse::class)->findOneBy([
-            'classe' => $classe,
-            'speciality' => $speciality 
+            'level' => $levelId,
+            'speciality' => $specialityId 
         ]);
 
-        // $installments = [];
-        // if ($specialityClasse) {
-        //     $installments = $entityManager->createQuery('
-        //         SELECT i FROM App\Entity\Installment i
-        //         JOIN i.specialityClasses sc
-        //         WHERE sc.id = :specialityClasseId
-        //     ')
-        //     ->setParameter('specialityClasseId', $specialityClasse->getId())
-        //     ->getResult();
-        //     // Use IDs directly to avoid the AssertionError from Doctrine 3
-        //     $installments = $entityManager->getRepository(Installment::class)->findBy([
-        //         'specialityClasse' => $specialityClasse->getId()
-        //     ]);
-        // }
+        $installments = $installmentRepository->getInstallments($specialityClasse->getId());
+
 
         // Financial calculations
         $totalDeductions = array_reduce($deductions, fn($carry, $item) => $carry + ($item->getAmount() ?? 0), 0);
@@ -181,10 +195,9 @@ final class PaymentController extends AbstractController
             'totalDeductions' => $totalDeductions,
             'registration' => $registration,
             'fees' => $fees,
-            'levelId' => $levelId,
-            'specialityId' => $specialityId,
+            'specialityClass' => $specialityClasse,
             'balance' => $balance,
-            // 'installments' => $installments,
+            'installments' => $installments,
             'deductions' => $deductions,
             'student' => $student
         ]);

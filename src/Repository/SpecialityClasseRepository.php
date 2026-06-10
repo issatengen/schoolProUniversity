@@ -61,7 +61,6 @@ class SpecialityClasseRepository extends ServiceEntityRepository
         $stmt->bindValue('specialityId', (int) $specialityId, \PDO::PARAM_INT);
         $stmt->bindValue('levelId', (int) $levelId, \PDO::PARAM_INT);
         $result = $stmt->executeQuery()->fetchOne();
-        // Ou pour versions plus anciennes: $stmt->execute()->fetchColumn();
         
         return $result ? (float)$result : 0.0;
     }

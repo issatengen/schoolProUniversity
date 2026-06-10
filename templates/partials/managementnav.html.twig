@@ -12,57 +12,59 @@
 
         <div class="collapse navbar-collapse" id="managementNavbar">
             <ul class="navbar-nav me-auto mb-0 mb-lg-0">
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm  {% if app.request.attributes.get('_route') == 'app_management' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_management') }}" title="{{ trans['dashboard'] }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span style="font-size:0.8rem">{{ trans['management'] }}</span>
-                    </a>
-                </li>
+                {% if '9' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm  {% if app.request.attributes.get('_route') == 'app_management' %}active bg-light text-primary fw-bold border{% endif %}"
+                           href="{{ path('app_management') }}" title="{{ trans['dashboard'] }}">
+                            <i class="bi bi-speedometer2"></i>
+                            <span style="font-size:0.8rem">{{ trans['management'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
                 {% if '33' in accesses %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_speciality_classe_index') }}" title=" {{ trans['school_fees'] }} ">
-                        <i class="bi bi-currency-dollar"></i>
-                        <span style="font-size:0.7rem">{{ trans['fees'] }}</span>
-                    </a>
-                </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_speciality_classe_index') }}" title=" {{ trans['school_fees'] }} ">
+                            <i class="bi bi-currency-dollar"></i>
+                            <span style="font-size:0.7rem">{{ trans['fees'] }}</span>
+                        </a>
+                    </li>
                 {% endif %}
                 {% if '3' in accesses %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_payment' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_payment_index') }}" title="{{ trans['payment'] }}s">
-                        <i class="bi bi-credit-card-fill"></i>
-                        <span style="font-size:0.8rem">{{ trans['payment'] }}</span>
-                    </a>
-                </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_payment' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_payment_index') }}" title="{{ trans['payment'] }}s">
+                            <i class="bi bi-credit-card-fill"></i>
+                            <span style="font-size:0.8rem">{{ trans['payment'] }}</span>
+                        </a>
+                    </li>
                 {% endif %}
                 {% if '23' in accesses %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_deduction' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_deduction_index') }}" title="{{ trans['reduction'] }}s">
-                        <i class="bi bi-plus-slash-minus"></i>
-                        <span style="font-size:0.8rem">{{ trans['reduction'] }}s</span>
-                    </a>
-                </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_deduction' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_deduction_index') }}" title="{{ trans['reduction'] }}s">
+                            <i class="bi bi-plus-slash-minus"></i>
+                            <span style="font-size:0.8rem">{{ trans['reduction'] }}s</span>
+                        </a>
+                    </li>
                 {% endif %}
                 {%  if '32' in accesses %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_installment' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_installment_index') }}" title="{{ trans['instalment'] }}s">
-                        <i class="bi bi-wallet-fill"></i>
-                        <span style="font-size:0.8rem">{{ trans['instalment'] }}s</span>
-                    </a>
-                </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_installment' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_installment_index') }}" title="{{ trans['instalment'] }}s">
+                            <i class="bi bi-wallet-fill"></i>
+                            <span style="font-size:0.8rem">{{ trans['instalment'] }}s</span>
+                        </a>
+                    </li>
                 {% endif %}
                 {%  if '5' in accesses %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_student' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_student_index') }}" title="{{ trans['student'] }}s">
-                        <i class="bi bi-people-fill"></i>
-                        <span style="font-size:0.8rem">{{ trans['students'] }}</span>
-                    </a>
-                </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_student' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_student_index') }}" title="{{ trans['student'] }}s">
+                            <i class="bi bi-people-fill"></i>
+                            <span style="font-size:0.8rem">{{ trans['students'] }}</span>
+                        </a>
+                    </li>
                 {% endif %}
 
                 {% if '19' in accesses %}

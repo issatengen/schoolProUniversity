@@ -40,4 +40,19 @@ class InstallmentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+      public function getInstallments($specialityId): array
+      {
+          $conn = $this->getEntityManager()->getConnection();
+          $sql = '
+            SELECT i.label, i.start_date, i.end_date, i.amount 
+            FROM installment_speciality_classe isc 
+            JOIN installment i ON i.id=isc.installment_id 
+            WHERE isc.speciality_classe_id = :specialityId
+            ORDER BY i.start_date
+          ';
+          $stmt = $conn->prepare($sql);
+          $stmt->bindValue('specialityId', (int) $specialityId, \PDO::PARAM_INT);
+          $result = $stmt->executeQuery();
+          return $result->fetchAllAssociative();
+      }
 }

@@ -32,9 +32,11 @@
                     <i class="bi bi-file-excel"></i>
                 </a>
             </div>
-            <a href="{{ path('app_user_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
-                <i class="bi bi-person-plus-fill"></i>
-            </a>
+            {% if '12' in accesses %}
+                <a href="{{ path('app_user_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
+                    <i class="bi bi-person-plus-fill"></i>
+                </a>
+            {% endif %}
         </div>
     </div>
     <hr>
@@ -72,7 +74,7 @@
                             <td rowspan="{{ rowcount }}">{{ user.userName }} {{ user.userLastName }}</td>
                             <td rowspan="{{ rowcount }}">{{ user.email }}</td>
                         {% endif %}
-                        <td class="">{{ subject.subjectLabel }}</td>
+                        <td class="">{{ subject.subjectLabel ? subject.subjectLabel : '404'  }}</td>
                         <td> {{ subject.hours }}</td>
                         <td> {{ subject.hourlyRate }} FCFA</td>
                         <td> {{(subject.hours * subject.hourlyRate)|number_format(0, ',', ' ')}} F</td>
@@ -118,9 +120,11 @@
                             <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                                 <i class="bi bi-eye-fill"></i>
                             </a>
-                            <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
+                            {% if '12' in accesses or '13' in accesses %}
+                                <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            {% endif %}
                             {# whatsapp #}
                             <a href="https://wa.me/+237{{ user.phone }}" class="btn btn-sm btn-success" title="WhatsApp">
                                 <i class="bi bi-whatsapp"></i>
@@ -190,9 +194,11 @@
         </table>
     </div>
 
-    <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
-        <i class="bi bi-person-plus-fill"></i> 
-        {{ trans['add'] }}
-    </a>
+    {% if '12' in accesses %}
+        <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+            <i class="bi bi-person-plus-fill"></i>
+            {{ trans['add'] }}
+        </a>
+    {% endif %}
     {% include 'partials/printScript.html.twig' %}
 {% endblock %}

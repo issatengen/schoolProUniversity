@@ -118,13 +118,6 @@ final class MarkController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        // ✅ Vérifier le niveau d'accès minimum (FULL_EDITOR = 30)
-        if (!$user->hasAccessLevel(AccessLevel::LEVEL_FULL_EDITOR)) {
-            throw $this->createAccessDeniedException(
-                'Vous devez être Éditeur Complet minimum pour ajouter des notes'
-            );
-        }
-
         $form = $this->createForm(BulkMarksFormType::class, null, [
             'user' => $this->getUser(),
             'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
@@ -320,15 +313,6 @@ final class MarkController extends AbstractController
     #[Route('/check-existing-marks', name: 'app_mark_check_existing', methods: ['POST'])]
     public function checkExistingMarks(Request $request, EntityManagerInterface $entityManager): Response
     {
-        // ✅ Vérifier l'authentification et le niveau d'accès
-        $user = $this->getUser();
-        if (!$user || !$user->hasAccessLevel(AccessLevel::LEVEL_EDITOR)) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Accès refusé. Niveau Éditeur minimum requis.'
-            ], 403);
-        }
-
         $data = json_decode($request->getContent(), true);
 
         if (!$data || !isset($data['sequenceId']) || !isset($data['subjectId']) || !isset($data['specialityId'])) {
@@ -340,46 +324,36 @@ final class MarkController extends AbstractController
         $specialityId = $data['specialityId'];
 
         try {
-            // Récupérer la specialité
+            // Récupérer la spécialité
             $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
             if (!$speciality) {
-                return $this->json(['success' => false, 'message' => 'Specialité non trouvée'], 404);
+                return $this->json(['success' => false, 'message' => 'Spécialité non trouvée'], 404);
             }
 
-            // Récupérer la CC/SN et la matière
+            // Récupérer la séquence et la matière
             $sequence = $entityManager->getRepository(Sequence::class)->find($sequenceId);
             $subject = $entityManager->getRepository(Subject::class)->find($subjectId);
 
             if (!$sequence || !$subject) {
-                return $this->json(['success' => false, 'message' => 'CC/SN ou matière non trouvée'], 404);
+                return $this->json(['success' => false, 'message' => 'Séquence ou matière non trouvée'], 404);
             }
 
-            // Récupérer tous les étudiants de la specialité avec leurs inscriptions actives
-            $studentsData = $entityManager->getRepository(Student::class)->createQueryBuilder('s')
-                ->leftJoin('s.registrations', 'r')
-                ->leftJoin('s.speciality', 'sp')
-                ->addSelect('r')
-                ->addSelect('sp')
-                ->where('s.speciality = :speciality')
-                ->setParameter('speciality', $speciality)
-                ->orderBy('sp.specialityCode', 'ASC')
-                ->addOrderBy('s.studentLastName', 'ASC')
-                ->addOrderBy('s.studentName', 'ASC')
-                ->getQuery()
-                ->getResult();
+            // Récupérer tous les étudiants de la spécialité
+            $students = $entityManager->getRepository(Student::class)->findBy([
+                'speciality' => $speciality
+            ]);
 
             $existingMarks = [];
             $totalStudents = 0;
             $studentsWithMarks = 0;
 
-            foreach ($studentsData as $student) {
+            foreach ($students as $student) {
                 // Trouver l'inscription active
                 $registration = null;
                 foreach ($student->getRegistrations() as $reg) {
                     if ($reg->getStatus() === 'active') {
-                        if (!$registration || $reg->getDate() > $registration->getDate()) {
-                            $registration = $reg;
-                        }
+                        $registration = $reg;
+                        break;
                     }
                 }
 
@@ -390,7 +364,7 @@ final class MarkController extends AbstractController
                 if ($registration) {
                     $totalStudents++;
 
-                    // Vérifier si une note existe pour cette combinaison
+                    // Vérifier si une note existe
                     $mark = $entityManager->getRepository(Mark::class)->findOneBy([
                         'registration' => $registration,
                         'subject' => $subject,
@@ -409,21 +383,19 @@ final class MarkController extends AbstractController
                 }
             }
 
-            $hasExistingMarks = count($existingMarks) > 0;
-
             return $this->json([
                 'success' => true,
-                'hasExistingMarks' => $hasExistingMarks,
+                'hasExistingMarks' => count($existingMarks) > 0,
                 'totalStudents' => $totalStudents,
                 'studentsWithMarks' => $studentsWithMarks,
-                'existingMarks' => $existingMarks,
-                'message' => $hasExistingMarks
-                    ? "Des notes existent déjà pour cette CC/SN et matière. {$studentsWithMarks} étudiant(s) sur {$totalStudents} a(ont) déjà des notes."
-                    : "Aucune note trouvée pour cette CC/SN et matière."
+                'existingMarks' => $existingMarks
             ]);
 
         } catch (\Exception $e) {
-            return $this->json(['success' => false, 'message' => 'Erreur lors de la vérification: ' . $e->getMessage()], 500);
+            return $this->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ], 500);
         }
     }
 

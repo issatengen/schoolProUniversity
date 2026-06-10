@@ -16,24 +16,48 @@
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }} {{ trans['a'] }} {{ trans['student'] }}">
-            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        <div class="col-md-4 border" title="{{ trans['search'] }} {{ trans['a'] }} {{ trans['student'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control mt-2" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
         </div>
-        <div class="col-md-3" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+        <div class="col-md-6 border" title="Search in an interval">
+            <form action="{{ path('app_payment_index') }}" method="get">
+                <div class="row mt-2">
+                    <div class="col-md-4">
+                        <input class="form-control" type="date" name="start_date"
+                               value="{{ start_date|default('') }}"
+                               placeholder="{{ trans['start'] }}">
+                    </div>
+                    <div class="col-md-4">
+                        <input class="form-control" type="date" name="end_date"
+                               value="{{ end_date|default('') }}"
+                               placeholder="{{ trans['end'] }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn">
+                            <i class="bi bi-funnel h3"></i>
+                        </button>
+                        {# Bouton pour réinitialiser le filtre #}
+                        {% if start_date or end_date %}
+                            <a href="{{ path('app_payment_index') }}" class="btn" title="{{ trans['show'] }} {{ trans['all'] }}">
+                                <i class="bi bi-x-circle h3"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-2 border">
+            <div class="btn-group mt-2" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
                     <i class="bi bi-printer"></i>
                 </a>
                 <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
+                <a href="{{ path('app_payment_new') }}" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['add'] }} {{ trans['payment'] }}">
+                    <i class="bi bi-database-add"></i>
+                </a>
             </div>
-        </div>
-        <div class="col-md-3">
-            <a href="{{ path('app_payment_new') }}" class="btn btn-primary shadow-sm hover" title="{{ trans['add'] }} {{ trans['payment'] }}">
-                <i class="bi bi-database-add"></i>
-                {{ trans['add'] }}
-            </a>
         </div>
 
     </div>
@@ -71,7 +95,7 @@
                         {% if payment.registration %}
                             {% for registration in payment.registration %}
                                 <a href="{{ path('app_payment_by_class', {'classCode': registration.student.classe.classCode}) }}" class="badge bg-light text-primary-emphasis" title="View payment details">
-                                    {{ registration.student.classe.classCode ~ ' ' ~ registration.student.classe.classLabel }}
+                                    {{ registration.student.speciality.specialityLabel ~ ' ' ~ registration.student.speciality.level.code }}
                                 </a>
                             {% endfor %}
                         {% else %}
@@ -100,6 +124,13 @@
                     <td colspan="5">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
+            <tr>
+                <th><strong>Total</strong></th>
+                <th><strong>{{ payments|reduce((carry, payment) => carry + (payment.amount * (payment.registration|length > 0 ? payment.registration|length : 1)), 0)|number_format(0, ',', ' ') }} FCFA</strong></th>
+                <th>{{ trans['number'] }}: {{ payments|length }}</th>
+                {% set amount = payments|reduce((carry, payment) => carry + (payment.amount * (payment.registration|length > 0 ? payment.registration|length : 1)), 0) %}
+                <th colspan="2">{{ trans['average'] }}: {{ (amount / payments|length)|number_format(0, ',', ' ') }}</th>
+            </tr>
             </tbody>
         </table>
     </div>
@@ -107,4 +138,61 @@
         <i class="bi bi-database-add"></i>
         {{ trans['add'] }}
     </a>
+    <div id="printArea" class="d-none">
+        {% include 'partials/printHeader.html.twig' %}
+
+        {% if start_date or end_date %}
+            <h3>{{ trans['payment'] }}s {{ trans['of'] }} {{ start_date|date('d/m/Y') }} {{ trans['to'] }} {{ end_date|date('d/m/Y') }}</h3>
+        {% else %}
+            <h3>{{ trans['payment'] }}s</h3>
+        {% endif %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th> {{ trans['amount'] }} </th>
+                    <th>{{trans['student']}}</th>
+                    <th>{{trans['class']}}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.date ? payment.date|date('d/m/Y') : '' }}</td>
+                    <td>
+                        {{ payment.amount|number_format(0, ',', ' ') ~ ' FCFA' }}
+
+                    </td>
+                    <td>
+                        {% if payment.registration %}
+                            {% for registration in payment.registration %}
+                                {{ registration.student.studentName ~ ' ' ~ registration.student.studentLastName }}
+                            {% endfor %}
+                        {% else %}
+                            {{ trans['no_data'] }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if payment.registration %}
+                            {% for registration in payment.registration %}
+                                    {{ registration.student.speciality.specialityLabel ~ ' ' ~ registration.student.speciality.level.code }}
+                            {% endfor %}
+                        {% else %}
+                            {{ trans['no_data'] }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+            <tr>
+                <th class="text-end"><strong>Total:</strong></th>
+                <th colspan="3"><strong>{{ payments|reduce((carry, payment) => carry + (payment.amount * (payment.registration|length > 0 ? payment.registration|length : 1)), 0)|number_format(0, ',', ' ') }} FCFA</strong></th>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/printScript.html.twig' %}
 {% endblock %}

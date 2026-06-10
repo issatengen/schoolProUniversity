@@ -139,7 +139,7 @@
                                     <td rowspan="{{ rowcount }}">{{ deduction.date ? deduction.date|date('d/m/Y') : '' }}</td>
                                     <td rowspan="{{ rowcount }}">{{ deduction.amount|number_format(0, ',', ' ') }} FCFA</td>
                                 {% endif %}
-                                <td class="text-center badge ">{{ registration.student.studentName }} {{ registration.student.studentLastName }} - {{ registration.student.classe.classCode }} {{ registration.student.speciality.specialityCode }}</td>
+                                <td class="text-center badge ">{{ registration.student.studentName }} {{ registration.student.studentLastName }} - {{ registration.student.speciality.specialityLabel }} {{ registration.student.speciality.level.code }}</td>
                                 {% if loop.first %}
                                     <td rowspan="{{ rowcount }}">{{ totalAmount|number_format(0, ',', ' ') }} FCFA</td>
                                     <td rowspan="{{ rowcount }}">

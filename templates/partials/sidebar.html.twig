@@ -163,7 +163,7 @@
         <li class="nav-item">
           <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_level' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_level_index') }}">
             <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_level' %} text-white {% endif %}"></i>
-            <span>{{ trans['level'] }}s</span>
+            <span>{{ trans['level'] }}</span>
           </a>
         </li><!-- End Level Page Nav -->
       {% endif %}
