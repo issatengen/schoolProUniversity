@@ -1,0 +1,19 @@
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+    <div class="row">
+        <div class="col-md-7 mb-3 ">
+            <label for="label" class="form-label fw-bold">{{ trans['school']}}</label>
+            {{ form_widget(form.school, {'attr': {'class': 'form-control', 'id': 'lastname'}}) }}
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label fw-bold">{{ trans['role'] }}(s)</label>
+            {{ form_widget(form.role, {'attr': {'class': 'form-control', 'id': 'email'}}) }}
+        </div>
+        
+        <button type="submit" class="btn btn-success p-2 btn-sm h3">
+            <i class="bi bi-database h4"></i>
+            {{ trans['save'] }}
+        </button>
+    </div>
+    {{ form_end(form) }}
+</div>

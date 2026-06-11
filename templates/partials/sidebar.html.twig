@@ -167,6 +167,15 @@
           </a>
         </li><!-- End Level Page Nav -->
       {% endif %}
+      {% if has_access and '15' in accesses %}
+        <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_user_school_assignment' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_user_school_assignment_index') }}">
+            <i class="bi bi-shield-lock {% if app.request.attributes.get('_route') starts with 'app_user_school_assignment' %} text-white {% endif %}"></i>
+            <span>Securité</span>
+          </a>
+        </li><!-- End Level Page Nav -->
+      {% endif %}
+
 
     </ul>
 

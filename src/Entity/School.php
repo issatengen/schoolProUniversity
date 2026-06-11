@@ -60,10 +60,17 @@ class School
     #[ORM\Column(length: 30, nullable: true)]
     private ?string $phone = null;
 
+    /**
+     * @var Collection<int, UserSchoolAssignment>
+     */
+    #[ORM\OneToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'school', orphanRemoval: true)]
+    private Collection $userSchoolAssignments;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
         $this->users = new ArrayCollection();
+        $this->userSchoolAssignments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -256,6 +263,36 @@ class School
     public function setPhone(?string $phone): static
     {
         $this->phone = $phone;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserSchoolAssignment>
+     */
+    public function getUserSchoolAssignments(): Collection
+    {
+        return $this->userSchoolAssignments;
+    }
+
+    public function addUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if (!$this->userSchoolAssignments->contains($userSchoolAssignment)) {
+            $this->userSchoolAssignments->add($userSchoolAssignment);
+            $userSchoolAssignment->setSchool($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if ($this->userSchoolAssignments->removeElement($userSchoolAssignment)) {
+            // set the owning side to null (unless already changed)
+            if ($userSchoolAssignment->getSchool() === $this) {
+                $userSchoolAssignment->setSchool(null);
+            }
+        }
 
         return $this;
     }

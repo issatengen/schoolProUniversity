@@ -42,11 +42,18 @@ class Role
     #[ORM\ManyToMany(targetEntity: Permission::class, mappedBy: 'role')]
     private Collection $permissions;
 
+    /**
+     * @var Collection<int, UserSchoolAssignment>
+     */
+    #[ORM\ManyToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'role')]
+    private Collection $userSchoolAssignments;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
         $this->user = new ArrayCollection();
         $this->permissions = new ArrayCollection();
+        $this->userSchoolAssignments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -150,6 +157,33 @@ class Role
     {
         if ($this->permissions->removeElement($permission)) {
             $permission->removeRole($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserSchoolAssignment>
+     */
+    public function getUserSchoolAssignments(): Collection
+    {
+        return $this->userSchoolAssignments;
+    }
+
+    public function addUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if (!$this->userSchoolAssignments->contains($userSchoolAssignment)) {
+            $this->userSchoolAssignments->add($userSchoolAssignment);
+            $userSchoolAssignment->addRole($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if ($this->userSchoolAssignments->removeElement($userSchoolAssignment)) {
+            $userSchoolAssignment->removeRole($this);
         }
 
         return $this;

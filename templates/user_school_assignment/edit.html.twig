@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['edit'] }} {{ trans['role'] }} {{ user_school_assignment.user.userName }} {{ user_school_assignment.user.userLastName }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['edit'] }} {{ trans['role'] }} {{ user_school_assignment.user.userName }} {{ user_school_assignment.user.userLastName }} </h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">{{ trans['users'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['add'] }} {{ trans['role'] }} {{ trans['user'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    {{ include('user_school_assignment/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_user_school_assignment_index') }}">back to list</a>
+
+    {{ include('user_school_assignment/_delete_form.html.twig') }}
+{% endblock %}

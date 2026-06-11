@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20260530064708 extends AbstractMigration
+final class Version20260611022853 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -21,7 +21,7 @@ final class Version20260530064708 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(<<<'SQL'
-            CREATE TABLE classe (id INT AUTO_INCREMENT NOT NULL, school_id INT NOT NULL, shool_year_id INT NOT NULL, class_code VARCHAR(10) NOT NULL, class_label VARCHAR(50) DEFAULT NULL, INDEX IDX_8F87BF96C32A47EE (school_id), INDEX IDX_8F87BF962E28C33E (shool_year_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+            CREATE TABLE classe (id INT AUTO_INCREMENT NOT NULL, school_id INT NOT NULL, shool_year_id INT NOT NULL, school_level_id INT DEFAULT NULL, class_code VARCHAR(10) NOT NULL, class_label VARCHAR(50) DEFAULT NULL, INDEX IDX_8F87BF96C32A47EE (school_id), INDEX IDX_8F87BF962E28C33E (shool_year_id), INDEX IDX_8F87BF96A1F77FE3 (school_level_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE coefficient (id INT AUTO_INCREMENT NOT NULL, subject_id INT NOT NULL, speciality_id INT NOT NULL, code VARCHAR(10) DEFAULT NULL, value INT NOT NULL, INDEX IDX_3F061B6123EDC87 (subject_id), INDEX IDX_3F061B613B5A08D7 (speciality_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
@@ -57,10 +57,13 @@ final class Version20260530064708 extends AbstractMigration
             CREATE TABLE mark (id INT AUTO_INCREMENT NOT NULL, subject_id INT NOT NULL, sequence_id INT NOT NULL, user_id INT NOT NULL, registration_id INT NOT NULL, value DOUBLE PRECISION NOT NULL, date DATE NOT NULL, INDEX IDX_6674F27123EDC87 (subject_id), INDEX IDX_6674F27198FB19AE (sequence_id), INDEX IDX_6674F271A76ED395 (user_id), INDEX IDX_6674F271833D8F43 (registration_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE payment (id INT AUTO_INCREMENT NOT NULL, date DATE NOT NULL, amount INT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+            CREATE TABLE payment (id INT AUTO_INCREMENT NOT NULL, payment_reason_id INT DEFAULT NULL, date DATE NOT NULL, amount INT NOT NULL, author VARCHAR(100) DEFAULT NULL, INDEX IDX_6D28840D1A923ABA (payment_reason_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE payment_registration (payment_id INT NOT NULL, registration_id INT NOT NULL, INDEX IDX_45810BD4C3A3BB (payment_id), INDEX IDX_45810BD833D8F43 (registration_id), PRIMARY KEY(payment_id, registration_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE TABLE payment_reason (id INT AUTO_INCREMENT NOT NULL, code VARCHAR(10) DEFAULT NULL, label VARCHAR(60) DEFAULT NULL, description VARCHAR(200) DEFAULT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE permission (id INT AUTO_INCREMENT NOT NULL, code VARCHAR(10) NOT NULL, level INT NOT NULL, actions VARCHAR(255) DEFAULT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
@@ -78,7 +81,10 @@ final class Version20260530064708 extends AbstractMigration
             CREATE TABLE school (id INT AUTO_INCREMENT NOT NULL, name VARCHAR(200) NOT NULL, code VARCHAR(30) DEFAULT NULL, address VARCHAR(255) DEFAULT NULL, city VARCHAR(50) NOT NULL, logo VARCHAR(255) DEFAULT NULL, status VARCHAR(10) DEFAULT NULL, stamp VARCHAR(100) DEFAULT NULL, autorization_number VARCHAR(120) DEFAULT NULL, website VARCHAR(100) DEFAULT NULL, email VARCHAR(150) DEFAULT NULL, phone VARCHAR(30) DEFAULT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE schoolFees (id INT AUTO_INCREMENT NOT NULL, speciality_id INT DEFAULT NULL, classe_id INT DEFAULT NULL, fees INT DEFAULT NULL, code VARCHAR(20) DEFAULT NULL, INDEX IDX_616FFA033B5A08D7 (speciality_id), INDEX IDX_616FFA038F5EA509 (classe_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+            CREATE TABLE schoolFees (id INT AUTO_INCREMENT NOT NULL, speciality_id INT DEFAULT NULL, classe_id INT DEFAULT NULL, level_id INT DEFAULT NULL, fees INT DEFAULT NULL, code VARCHAR(20) DEFAULT NULL, INDEX IDX_616FFA033B5A08D7 (speciality_id), INDEX IDX_616FFA038F5EA509 (classe_id), INDEX IDX_616FFA035FB14BA7 (level_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE TABLE school_level (id INT AUTO_INCREMENT NOT NULL, school_year_id INT NOT NULL, code VARCHAR(10) NOT NULL, label VARCHAR(50) NOT NULL, INDEX IDX_44107A09D2EECC3F (school_year_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE school_year (id INT AUTO_INCREMENT NOT NULL, school_year_label VARCHAR(10) NOT NULL, curent_year DATE DEFAULT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
@@ -102,7 +108,7 @@ final class Version20260530064708 extends AbstractMigration
             CREATE TABLE student_attendance_registration (student_attendance_id INT NOT NULL, registration_id INT NOT NULL, INDEX IDX_EE76AB843A1228B (student_attendance_id), INDEX IDX_EE76AB8833D8F43 (registration_id), PRIMARY KEY(student_attendance_id, registration_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE subject (id INT AUTO_INCREMENT NOT NULL, subject_code VARCHAR(10) NOT NULL, subject_label VARCHAR(30) NOT NULL, subject_description VARCHAR(70) DEFAULT NULL, coefficient INT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+            CREATE TABLE subject (id INT AUTO_INCREMENT NOT NULL, subject_code VARCHAR(10) NOT NULL, subject_label VARCHAR(30) NOT NULL, subject_description VARCHAR(70) DEFAULT NULL, coefficient INT NOT NULL, hours INT DEFAULT NULL, start_date DATE DEFAULT NULL, end_date DATE DEFAULT NULL, hours_per_week INT DEFAULT NULL, hourly_rate INT DEFAULT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE subject_classe (subject_id INT NOT NULL, classe_id INT NOT NULL, INDEX IDX_79E76B123EDC87 (subject_id), INDEX IDX_79E76B18F5EA509 (classe_id), PRIMARY KEY(subject_id, classe_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
@@ -132,6 +138,12 @@ final class Version20260530064708 extends AbstractMigration
             CREATE TABLE user_school (user_id INT NOT NULL, school_id INT NOT NULL, INDEX IDX_9CCCC186A76ED395 (user_id), INDEX IDX_9CCCC186C32A47EE (school_id), PRIMARY KEY(user_id, school_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
+            CREATE TABLE user_school_assignment (id INT AUTO_INCREMENT NOT NULL, user_id INT NOT NULL, school_id INT NOT NULL, assigned_date DATE DEFAULT NULL, code VARCHAR(20) NOT NULL, status VARCHAR(10) DEFAULT NULL, INDEX IDX_7D7B7F63A76ED395 (user_id), INDEX IDX_7D7B7F63C32A47EE (school_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE TABLE user_school_assignment_role (user_school_assignment_id INT NOT NULL, role_id INT NOT NULL, INDEX IDX_25B7C72C43A07DB9 (user_school_assignment_id), INDEX IDX_25B7C72CD60322AC (role_id), PRIMARY KEY(user_school_assignment_id, role_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+        SQL);
+        $this->addSql(<<<'SQL'
             CREATE TABLE messenger_messages (id BIGINT AUTO_INCREMENT NOT NULL, body LONGTEXT NOT NULL, headers LONGTEXT NOT NULL, queue_name VARCHAR(190) NOT NULL, created_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)', available_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)', delivered_at DATETIME DEFAULT NULL COMMENT '(DC2Type:datetime_immutable)', INDEX IDX_75EA56E0FB7336F0 (queue_name), INDEX IDX_75EA56E0E3BD61CE (available_at), INDEX IDX_75EA56E016BA31DB (delivered_at), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
         $this->addSql(<<<'SQL'
@@ -139,6 +151,9 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE classe ADD CONSTRAINT FK_8F87BF962E28C33E FOREIGN KEY (shool_year_id) REFERENCES school_year (id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE classe ADD CONSTRAINT FK_8F87BF96A1F77FE3 FOREIGN KEY (school_level_id) REFERENCES school_level (id)
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE coefficient ADD CONSTRAINT FK_3F061B6123EDC87 FOREIGN KEY (subject_id) REFERENCES subject (id)
@@ -183,6 +198,9 @@ final class Version20260530064708 extends AbstractMigration
             ALTER TABLE mark ADD CONSTRAINT FK_6674F271833D8F43 FOREIGN KEY (registration_id) REFERENCES registration (id)
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE payment ADD CONSTRAINT FK_6D28840D1A923ABA FOREIGN KEY (payment_reason_id) REFERENCES payment_reason (id)
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE payment_registration ADD CONSTRAINT FK_45810BD4C3A3BB FOREIGN KEY (payment_id) REFERENCES payment (id) ON DELETE CASCADE
         SQL);
         $this->addSql(<<<'SQL'
@@ -205,6 +223,12 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE schoolFees ADD CONSTRAINT FK_616FFA038F5EA509 FOREIGN KEY (classe_id) REFERENCES classe (id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE schoolFees ADD CONSTRAINT FK_616FFA035FB14BA7 FOREIGN KEY (level_id) REFERENCES level (id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE school_level ADD CONSTRAINT FK_44107A09D2EECC3F FOREIGN KEY (school_year_id) REFERENCES school_year (id)
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE sequence ADD CONSTRAINT FK_5286D72BE2C35FC FOREIGN KEY (term_id) REFERENCES term (id)
@@ -284,6 +308,18 @@ final class Version20260530064708 extends AbstractMigration
         $this->addSql(<<<'SQL'
             ALTER TABLE user_school ADD CONSTRAINT FK_9CCCC186C32A47EE FOREIGN KEY (school_id) REFERENCES school (id) ON DELETE CASCADE
         SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment ADD CONSTRAINT FK_7D7B7F63A76ED395 FOREIGN KEY (user_id) REFERENCES user (id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment ADD CONSTRAINT FK_7D7B7F63C32A47EE FOREIGN KEY (school_id) REFERENCES school (id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment_role ADD CONSTRAINT FK_25B7C72C43A07DB9 FOREIGN KEY (user_school_assignment_id) REFERENCES user_school_assignment (id) ON DELETE CASCADE
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment_role ADD CONSTRAINT FK_25B7C72CD60322AC FOREIGN KEY (role_id) REFERENCES role (id) ON DELETE CASCADE
+        SQL);
     }
 
     public function down(Schema $schema): void
@@ -294,6 +330,9 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE classe DROP FOREIGN KEY FK_8F87BF962E28C33E
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE classe DROP FOREIGN KEY FK_8F87BF96A1F77FE3
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE coefficient DROP FOREIGN KEY FK_3F061B6123EDC87
@@ -338,6 +377,9 @@ final class Version20260530064708 extends AbstractMigration
             ALTER TABLE mark DROP FOREIGN KEY FK_6674F271833D8F43
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE payment DROP FOREIGN KEY FK_6D28840D1A923ABA
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE payment_registration DROP FOREIGN KEY FK_45810BD4C3A3BB
         SQL);
         $this->addSql(<<<'SQL'
@@ -360,6 +402,12 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE schoolFees DROP FOREIGN KEY FK_616FFA038F5EA509
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE schoolFees DROP FOREIGN KEY FK_616FFA035FB14BA7
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE school_level DROP FOREIGN KEY FK_44107A09D2EECC3F
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE sequence DROP FOREIGN KEY FK_5286D72BE2C35FC
@@ -440,6 +488,18 @@ final class Version20260530064708 extends AbstractMigration
             ALTER TABLE user_school DROP FOREIGN KEY FK_9CCCC186C32A47EE
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment DROP FOREIGN KEY FK_7D7B7F63A76ED395
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment DROP FOREIGN KEY FK_7D7B7F63C32A47EE
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment_role DROP FOREIGN KEY FK_25B7C72C43A07DB9
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE user_school_assignment_role DROP FOREIGN KEY FK_25B7C72CD60322AC
+        SQL);
+        $this->addSql(<<<'SQL'
             DROP TABLE classe
         SQL);
         $this->addSql(<<<'SQL'
@@ -482,6 +542,9 @@ final class Version20260530064708 extends AbstractMigration
             DROP TABLE payment_registration
         SQL);
         $this->addSql(<<<'SQL'
+            DROP TABLE payment_reason
+        SQL);
+        $this->addSql(<<<'SQL'
             DROP TABLE permission
         SQL);
         $this->addSql(<<<'SQL'
@@ -498,6 +561,9 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE schoolFees
+        SQL);
+        $this->addSql(<<<'SQL'
+            DROP TABLE school_level
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE school_year
@@ -549,6 +615,12 @@ final class Version20260530064708 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE user_school
+        SQL);
+        $this->addSql(<<<'SQL'
+            DROP TABLE user_school_assignment
+        SQL);
+        $this->addSql(<<<'SQL'
+            DROP TABLE user_school_assignment_role
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE messenger_messages

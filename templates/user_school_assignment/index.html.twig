@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | User role by school{% endblock %}
+
+{% block body %}
+    {% set has_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle"> 
+        <h1>User role by school</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">User role by school</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="{{ trans['export'] }}">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            {% if '12' in accesses %}
+                <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
+                    <i class="bi bi-person-plus-fill"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+     <table class="table table-bordered table-hover table-sm" id="table">
+        <thead>
+            <tr>
+                <th style="width: 15%">#</th>
+                <th style="width: 25%">{{ trans['user']  }}</th>
+                <th style="width: 25%">{{ trans['role'] }}</th>
+                <th style="width: 20%">{{ trans['school'] }}</th>
+                <th style="width: 15%">actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user_school_assignment in user_school_assignments %}
+                {% set numberRoles = user_school_assignment.role|length > 0 ? user_school_assignment.role|length : 1%}
+                {% for role in user_school_assignment.role %}
+                    <tr>
+                        {% if loop.first %}
+                            <td rowspan="{{ numberRoles }}">
+                                <a href="{{ path('app_user_show', {'id': user_school_assignment.user.id}) }}">
+                                    <img src="{{ asset('img/users/' ~ user_school_assignment.user.picture) }}" class=" rounded-circle " width="50" height="50">
+                                </a>
+                            </td>
+                            <td rowspan="{{ numberRoles }}">{{ user_school_assignment.user.userName }} {{ user_school_assignment.user.userLastName }}</td>
+                        {% endif %}
+                        <td>{{ role.roleLabel }}</td>
+                        {% if loop.first %}
+                            <td rowspan="{{ numberRoles }}">{{ user_school_assignment.school.code }}</td>
+                            <td rowspan="{{ numberRoles }}">
+                                <a href="{{ path('app_user_school_assignment_show', {'id': user_school_assignment.id}) }}" class=" ms-2 btn btn-outline-secondary btn-sm" title="{{ trans['show'] }}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ path('app_user_school_assignment_edit', {'id': user_school_assignment.id}) }}" class="ms-2 btn btn-outline-secondary btn-sm" title="{{ trans['edit'] }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                
+            {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+     </table>
+    </div>
+
+    <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm mt-2 mb-3" title="{{ trans['add'] }}">
+        <i class="bi bi-person-plus-fill"></i>
+        {{ trans['add'] }}
+    </a>
+{% endblock %}

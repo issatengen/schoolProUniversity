@@ -68,6 +68,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: StudentAttendance::class, mappedBy: 'user')]
     private Collection $studentAttendances;
 
+    /**
+     * @var Collection<int, UserSchoolAssignment>
+     */
+    #[ORM\OneToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $userSchoolAssignments;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -76,6 +82,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->roll = new ArrayCollection();
         $this->school = new ArrayCollection();
         $this->studentAttendances = new ArrayCollection();
+        $this->userSchoolAssignments = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -142,4 +149,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getStudentAttendances(): Collection { return $this->studentAttendances; }
     public function addStudentAttendance(StudentAttendance $attendance): static { if (!$this->studentAttendances->contains($attendance)) { $this->studentAttendances->add($attendance); $attendance->setUser($this); } return $this; }
     public function removeStudentAttendance(StudentAttendance $attendance): static { if ($this->studentAttendances->removeElement($attendance)) { if ($attendance->getUser() === $this) $attendance->setUser(null); } return $this; }
+
+    /**
+     * @return Collection<int, UserSchoolAssignment>
+     */
+    public function getUserSchoolAssignments(): Collection
+    {
+        return $this->userSchoolAssignments;
+    }
+
+    public function addUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if (!$this->userSchoolAssignments->contains($userSchoolAssignment)) {
+            $this->userSchoolAssignments->add($userSchoolAssignment);
+            $userSchoolAssignment->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
+    {
+        if ($this->userSchoolAssignments->removeElement($userSchoolAssignment)) {
+            // set the owning side to null (unless already changed)
+            if ($userSchoolAssignment->getUser() === $this) {
+                $userSchoolAssignment->setUser(null);
+            }
+        }
+
+        return $this;
+    }
 }

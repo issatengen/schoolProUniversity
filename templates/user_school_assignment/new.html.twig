@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['add'] }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['add'] }} {{ trans['role'] }} {{ trans['user'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">{{ trans['users'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['add'] }} {{ trans['role'] }} {{ trans['user'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    {{ include('user_school_assignment/_form.html.twig') }}
+
+    <a href="{{ path('app_user_school_assignment_index') }}">back to list</a>
+{% endblock %}

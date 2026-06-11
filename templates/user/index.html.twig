@@ -52,6 +52,7 @@
                 <th style="width: 15%">{{ trans['hours'] }}</th>
                 <th style="width: 15%">{{ trans['hourly_rate'] }}</th>
                 <th style="width: 15%">{{ trans['total'] }}</th>
+                <th style="width: 15%">{{ trans['school'] }}</th>
                 <th style="width: 20%">actions</th>
             </tr>
         </thead>
@@ -80,6 +81,11 @@
                         <td> {{(subject.hours * subject.hourlyRate)|number_format(0, ',', ' ')}} F</td>
                         {% if loop.first %}
                             {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
+                            <td rowspan="{{ countRoles }}">
+                                {%  for school in user.school %}
+                                    <span class="badge bg-info">{{ school.code }} </span>{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
                             <td rowspan="{{ rowcount }}">
                                 <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                                     <i class="bi bi-eye-fill"></i>
@@ -95,6 +101,10 @@
                                 <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                     <i class="bi bi-telephone-fill"></i>
                                 </a>
+                                {# give roles in a school #}
+                                <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                    <i class="bi bi-shield-lock"></i>
+                                </a>
                             </td>
                         {% endif %}
                     </tr>
@@ -107,13 +117,12 @@
                         </td>
                         <td >{{ user.userName }} {{ user.userLastName }}</td>
                         <td >{{ user.email }}</td>
-                        <td >{{ trans['no_data'] }}</td>
-                        {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
-                        <td rowspan="{{ countRoles }}">
-                            {% for role in user.roll %}
-                                {{ role.roleLabel }}{% if not loop.last %}, {% endif %}
-                            {% else %}
-                                {{ trans['no_data'] }}
+                        <td colspan="4" class="text-center text-decoration-italic text-danger">
+                            {{ trans['no_data'] }}
+                        </td>
+                        <td>
+                            {%  for school in user.school %}
+                                <span class="badge bg-info">{{ school.code }} </span>{% if not loop.last %}, {% endif %}
                             {% endfor %}
                         </td>
                         <td>
@@ -132,6 +141,9 @@
                             {# call #}
                             <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                 <i class="bi bi-telephone-fill"></i>
+                            </a>
+                            <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                <i class="bi bi-shield-lock"></i>
                             </a>
                         </td>
                     </tr>
