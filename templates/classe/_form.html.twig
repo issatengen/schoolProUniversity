@@ -9,14 +9,6 @@
                 <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
                 {{ form_widget(form.classLabel, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class="mb-3 col-md-7">
-                <label for="school" class="form-label fw-bold">{{ trans['level'] }}</label>
-                {{ form_widget(form.schoolLevel, {'attr': {'class': 'form-control'}}) }}
-            </div>
-            <div class="mb-3 col-md-5">
-                <label for="school" class="form-label fw-bold">{{ trans['school'] }}</label>
-                {{ form_widget(form.school, {'attr': {'class': 'form-control'}}) }}
-            </div>
         </div>
         <button type="submit" class="btn btn-success btn-sm">{{ button_label|default('Save') }}</button>
         <button type="reset" class="btn btn-danger btn-sm">{{ button_label|default('Reset') }}</button>

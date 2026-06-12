@@ -33,7 +33,7 @@
                     </a>
                 </div>
                 <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
-                    <i class="bi bi-person-plus-fill"></i>
+                    <i class="bi bi-person-plus-fill"></i>{{ school.code }}
                 </a>
             </div>
         {% endif %}
@@ -42,28 +42,28 @@
     <hr>
 
     {% for classe in classes %}
-            <div class="shadow rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow" title="{{ classe.classLabel }}">
-                <div class="row pt-2">
-                    <div class="col-sm-9">
-                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
-                            <b>{{ classe.classLabel }}</b>
-                            <span class="badge bg-secondary">
-                                {{ classe.classCode }}
-                            </span>
+        <div class="shadow rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow" title="{{ classe.classLabel }}">
+            <div class="row pt-2">
+                <div class="col-sm-9">
+                    <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
+                        <b>{{ classe.classLabel }}</b>
+                        <span class="badge bg-secondary">
+                            {{ classe.classCode }}
+                        </span>
+                    </a>
+                </div>
+                {% if has_public_access %}
+                    <div class="col-sm-3 text-end">
+                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
+                            <i class="bi bi-eye-fill"></i>
+                        </a>
+                        <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class informations">
+                            <i class="bi bi-pencil-square"></i>
                         </a>
                     </div>
-                    {% if has_public_access %}
-                        <div class="col-sm-3 text-end">
-                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
-                                <i class="bi bi-eye-fill"></i>
-                            </a>
-                            <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class informations">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                        </div>
-                    {% endif %}
-                </div>
+                {% endif %}
             </div>
+        </div>
     {% else %}
         <li>{{ trans['no_data'] }}</li>
     {% endfor %}

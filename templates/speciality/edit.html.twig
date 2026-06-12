@@ -1,10 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixSP | {{ speciality.label }}{% endblock %}
+{% block title %}LogixSP | {{ speciality.specialityLabel }}{% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
-    <h1>{{ trans['edit'] }} {{ speciality.label }}</h1>
+    <div class="pagetitle">
+        <h1>{{ trans['edit'] }} {{ speciality.specialityLabel }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ speciality.specialityLabel }}</li>
+                <li class="breadcrumb-item active">{{ speciality.level.label }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     {{ include('speciality/_form.html.twig', {'button_label': 'Update'}) }}
 

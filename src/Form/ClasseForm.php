@@ -20,15 +20,7 @@ class ClasseForm extends AbstractType
     {
         $builder
             ->add('classCode')
-            ->add('classLabel')
-            ->add('schoolLevel', EntityType::class, [
-                'class' => SchoolLevel::class,
-                'choice_label' => 'label',
-            ])
-            ->add('school', EntityType::class, [
-                'class' => School::class,
-                'choice_label' => 'name',
-            ]);
+            ->add('classLabel');
     }
 
     public function configureOptions(OptionsResolver $resolver): void

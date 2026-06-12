@@ -40,4 +40,27 @@ class DeductionRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    public function thisSchoolThisYear($schoolId, $schoolYearId): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $sql = '
+            SELECT d.* 
+            FROM deduction d
+            JOIN deduction_registration dr ON dr.deduction_id = d.id
+            JOIN registration r ON r.id = dr.registration_id
+            JOIN student s ON s.id = r.student_id
+            JOIN classe c ON c.id = s.classe_id
+            JOIN school_year sy ON sy.id = r.school_year_id
+            WHERE c.school_id = :schoolId AND sy.id = :schoolYearId
+            ORDER BY d.id ASC
+        ';
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue('schoolId', $schoolId);
+        $stmt->bindValue('schoolYearId', $schoolYearId);
+        $result = $stmt->executeQuery();
+
+        return $result->fetchAllAssociative();
+    }
 }

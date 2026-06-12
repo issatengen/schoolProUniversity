@@ -9,8 +9,8 @@
             <h1>{{ student.studentName ~ ' ' ~ student.studentLastName }}</h1>
             <nav>
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ path('app_student_index') }} "></a> Students</li>
+                    <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_student_index') }} "></a> {{ trans['student'] }}s</li>
                     <li class="breadcrumb-item active">{{ student.studentName ~ ' ' ~ student.studentLastName }}</li>
                     <li class="breadcrumb-item active">{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityLabel }} </li>
                 </ol>
@@ -47,46 +47,46 @@
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Personal Information</h5>
+                        <h5 class="mb-0">Informations</h5>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>First Name:</strong></p>
+                                <p class="mb-2"><strong>{{ trans['name'] }}</strong></p>
                                 <p class="text-muted">{{ student.studentName }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Last Name:</strong></p>
+                                <p class="mb-2"><strong>{{ trans['last_name'] }}</strong></p>
                                 <p class="text-muted">{{ student.studentLastName }}</p>
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Date of Birth:</strong></p>
-                                <p class="text-muted">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</p>
+                                <p class="mb-2"><strong>{{ trans['dateOfBirth'] }}</strong></p>
+                                <p class="text-muted">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : trans['no_data'] }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Place of Birth:</strong></p>
-                                <p class="text-muted">{{ student.placeOfBirth ?: 'N/A' }}</p>
+                                <p class="mb-2"><strong>{{ trans['placeOfBirth'] }}</strong></p>
+                                <p class="text-muted">{{ student.placeOfBirth ?: trans['no_data'] }}</p>
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Sex:</strong></p>
+                                <p class="mb-2"><strong>{{ trans['sex'] }}</strong></p>
                                 <p class="text-muted">{{ student.sex|upper }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Language:</strong></p>
-                                <p class="text-muted">{{ student.language.label ?: 'N/A' }}</p>
+                                <p class="mb-2"><strong>{{ trans['language'] }}</strong></p>
+                                <p class="text-muted">{{ student.language.label ?: trans['no_data'] }}</p>
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-12">
-                                <p class="mb-2"><strong>Address:</strong></p>
-                                <p class="text-muted">{{ student.address ?: 'Not provided' }}</p>
+                                <p class="mb-2"><strong>{{ trans['address'] }}</strong></p>
+                                <p class="text-muted">{{ student.address ?: trans['no_data'] }}</p>
                             </div>
                         </div>
 
@@ -94,23 +94,23 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Class:</strong></p>
-                                <p class="text-muted">{{ student.classe.classLabel ?: 'N/A' }}</p>
+                                <p class="mb-2"><strong>{{ trans['class'] }}</strong></p>
+                                <p class="text-muted">{{ student.classe.classLabel ?: trans['no_data'] }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Speciality:</strong></p>
-                                <p class="text-muted">{{ student.speciality.specialityLabel ?: 'N/A' }}</p>
+                                <p class="mb-2"><strong>{{ trans['speciality'] }}</strong></p>
+                                <p class="text-muted">{{ student.speciality.specialityLabel ?: trans['no_data'] }}</p>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Parent Email:</strong></p>
-                                <p class="text-muted">{{ student.parentEmail ?: 'Not provided' }}</p>
+                                <p class="mb-2"><strong>Email:</strong></p>
+                                <p class="text-muted">{{ student.parentEmail ?: trans['no_data'] }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p class="mb-2"><strong>Parent Phone:</strong></p>
-                                <p class="text-muted">{{ student.parentPhone ?: 'Not provided' }}</p>
+                                <p class="mb-2"><strong>{{ trans['phone'] }}</strong></p>
+                                <p class="text-muted">{{ student.parentPhone ?: trans['no_data'] }}</p>
                             </div>
                         </div>
                         <div class="row">

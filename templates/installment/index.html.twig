@@ -53,13 +53,13 @@
                 </tr>
             </thead>
             <tbody>
-            {% for installment in installments %}
+            {% for installment in installments %} 
                 <tr>
                     <td>{{ installment.code }}</td>
                     <td>{{ installment.amount|number_format(0, ',', ' ') }} FCFA</td>
                     <td>{{ installment.label }}</td>
-                    <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
-                    <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+                    <td>{{ installment.start_date ? installment.start_date|date('d/m/Y') : '' }}</td>
+                    <td>{{ installment.end_date ? installment.end_date|date('d/m/Y') : '' }}</td>
                     <td>
                         <a href="{{ path('app_installment_show', {'id': installment.id}) }}" class="btn btn-info btn-sm">
                             <i class="bi bi-eye"></i>

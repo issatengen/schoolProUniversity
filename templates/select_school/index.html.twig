@@ -1,20 +1,149 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+        <title>LogixSP</title>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <!-- Favicons -->
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="icon"> 
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="apple-touch-icon">
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 
-{% block title %}Hello SelectSchoolController!{% endblock %}
+        <!-- Google Fonts -->
+        <link href="https://fonts.gstatic.com" rel="preconnect">
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+        <!-- Vendor CSS Files -->
+        <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+        <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>E:/composer inst/LogixSP/src/Controller/SelectSchoolController.php</code></li>
-        <li>Your template at <code>E:/composer inst/LogixSP/templates/select_school/index.html.twig</code></li>
-    </ul>
-</div>
-{% endblock %}
+        <!-- Template Main CSS File -->
+        <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5"> 
+        <!-- En-tête -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8 text-center">
+                <div class="bg-primary text-white rounded-4 p-5">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="bi bi-building"></i> 
+                        Bienvenue, {{ app.user.userName }} !
+                    </h1>
+                    <p class="lead mb-0">
+                        {% if schools|length > 1 %}
+                            Vous avez accès à <strong>{{ schools|length }} établissements</strong>. Sélectionnez celui dans lequel vous souhaitez travailler.
+                        {% else %}
+                            Vous avez accès à <strong>{{ schools|length }} établissement</strong>.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message d'information -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    {% if schools|length > 1 %}
+                        Cliquez sur l'établissement de votre choix pour accéder à son espace de travail.
+                    {% else %}
+                        Cliquez sur l'établissement ci-dessous pour accéder à votre espace de travail.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Grille des écoles -->
+        <div class="row g-4 justify-content-center">
+            {% for school in schools %}
+                <div class="col-12 col-sm-6 col-md-5 col-lg-3">
+                    <div class="card h-100 shadow-sm border-0 text-center" 
+                        style="cursor: pointer; transition: transform 0.2s;"
+                        onmouseover="this.style.transform='translateY(-5px)'"
+                        onmouseout="this.style.transform='translateY(0)'"
+                        onclick="window.location.href='{{ path('app_set_school_context', {'id': school.id}) }}'">
+                        
+                        {% if app.user.userSchoolAssignments|length > 1 %}
+                            <div class="position-absolute top-0 end-0 mt-2 me-2">
+                                <span class="badge bg-success rounded-pill">
+                                    <i class="bi bi-check-circle"></i> Actif
+                                </span>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body p-4">
+                            <!-- Logo -->
+                            <div class="mb-3">
+                                {% if school.logo %}
+                                    <img src="{{ asset('img/schools/' ~ school.logo) }}" 
+                                        alt="{{ school.name }}" 
+                                        class="img-fluid rounded-circle border border-3 border-primary"
+                                        style="width: 100px; height: 100px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center border border-3 border-primary"
+                                        style="width: 100px; height: 100px;">
+                                        <i class="bi bi-building fs-1 text-primary"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Nom de l'école -->
+                            <h3 class="h5 fw-bold mb-1">{{ school.name }}</h3>
+                            <p class="text-muted small mb-3">{{ school.code ?? 'Établissement' }}</p>
+                            
+                            <!-- Bouton d'accès -->
+                            <span class="badge bg-primary px-3 py-2 rounded-pill">
+                                <i class="bi bi-arrow-right-circle"></i> Accéder
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Message si aucune école -->
+        {% if schools is empty %}
+            <div class="row justify-content-center mt-5">
+                <div class="col-md-6">
+                    <div class="alert alert-warning text-center">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Aucun établissement n'est associé à votre compte.
+                        <hr>
+                        <a href="{{ path('app_logout') }}" class="alert-link">Se déconnecter</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Pied de page -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-6 text-center">
+                <a href="{{ path('app_logout') }}" class="text-muted text-decoration-none">
+                    <i class="bi bi-box-arrow-right"></i> Se déconnecter
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor JS Files -->
+    <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
+    <script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
+    <script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
+    <script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+    <script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+
+    <!-- Template Main JS File -->
+    <script src="{{ asset('js/main.js') }}"></script>
+</body>
+</html>

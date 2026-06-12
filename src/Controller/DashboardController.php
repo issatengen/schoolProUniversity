@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Classe;
+use App\Entity\School;
 use App\Entity\Student;
 use App\Entity\Subject;
 use App\Entity\Mark;
@@ -19,12 +20,20 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractController
 {
-    #[Route('/', name: 'app_dashboard')]
+    #[Route('/pedagogy', name: 'app_dashboard')]
     #[Route('/dashboard/term/{termId}', name: 'app_dashboard_with_term', requirements: ['termId' => '\d+'])]
     public function index(EntityManagerInterface $entityManager, Request $request, ?int $termId = null): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
+        }
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
         }
 
         // Récupérer l'utilisateur connecté
@@ -57,6 +66,8 @@ class DashboardController extends AbstractController
         $currentSchoolYear = null;
         if ($request) {
             $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
             $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
             $schoolYearId = $session->get('school_year_id');
             if ($schoolYearId) {
@@ -367,13 +378,22 @@ class DashboardController extends AbstractController
             'termSequencesCount' => count($termSequences),
             'has_public_access' => true,
             'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
-    private function teacherDashboard(EntityManagerInterface $entityManager): Response
+    private function teacherDashboard(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
 
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         // Récupérer les matières assignées à l'enseignant
         $assignedSubjects = $user->getSubjct();
 
@@ -421,8 +441,16 @@ class DashboardController extends AbstractController
     }
 
     #[Route('//class/{id}', name: 'app_dashboard_class')]
-    public function classDashboard(int $id, EntityManagerInterface $entityManager): Response
+    public function classDashboard(Request $request, int $id, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
@@ -509,6 +537,8 @@ class DashboardController extends AbstractController
             'classPassCount' => $classPassCount,
             'classMarkCount' => $classMarkCount,
             'subjects' => $subjects,
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 

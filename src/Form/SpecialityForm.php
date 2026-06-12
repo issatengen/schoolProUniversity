@@ -4,7 +4,9 @@ namespace App\Form;
 
 use App\Entity\Speciality;
 use App\Entity\Classe;
+use App\Entity\School;
 use App\Entity\Level;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -26,6 +28,21 @@ class SpecialityForm extends AbstractType
             ->add('level', EntityType::class, [
                 'class' => Level::class,
                 'choice_label' => 'label',
+                // 'query_builder' => function (EntityRepository $er) use ($options) {
+                //     $qb = $er->createQueryBuilder('l');
+                    
+                //     if (isset($options['school_id']) && $options['school_id']) {
+                //         // Filtrer les niveaux qui appartiennent aux classes de cette école
+                //         $qb->join('l.specialities', 's')
+                //            ->join('s.class', 'c')
+                //            ->join('c.school', 'sch')
+                //            ->where('sch.id = :schoolId')
+                //            ->setParameter('schoolId', $options['school_id'])
+                //            ->distinct();
+                //     }
+                    
+                //     return $qb->orderBy('l.code', 'ASC');
+                // },
             ]);
     }
 
@@ -33,6 +50,7 @@ class SpecialityForm extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Speciality::class,
+            'school_id' => null, // Option personnalisée
         ]);
     }
 }

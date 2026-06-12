@@ -44,47 +44,13 @@
         </div>
         <div class="col-md-2"></div>
         <div class="col-md-4" title="Exporter">
-            {# <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
                 {% if has_public_access %}
-                    <a href="{{ path('app_student_new', {'id' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
-                        <i class="bi bi-person-plus-fill h3"></i>
-                    </a>
-                    <a href="{{ path('app_school_id', {'id': classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="School ID card / Carte d'identité scolaire">
-                        <i class="bi bi-person-vcard h3"></i>
+                    <a href="{{ path('app_speciality_new') }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
+                        <i class="bi bi-database-add h3"></i>
                     </a>
                 {% endif %}
-                <a href="{{ path('app_student_attendance_new', {'classeId': classe.id}) }}" class="btn shadow-sm border border-bottom-1 btn-group-lg" title="{{ trans['attendance'] }}">
-                    <i class="bi bi-calendar2-check h3"></i>
-                </a>
-                <a href="{{ path('app_mark_classe_new', {'classeId' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
-                    <i class="bi bi-bookmark-plus h3"></i>
-                </a>
-                
-                {% if has_public_access and terms is not empty %}
-
-                    <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classe.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
-                        <i class="bi bi-file-earmark-text h3"></i>
-                    </a>
-                    
-                    <div class="dropdown f-flex">
-                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Class Report">
-                            <i class="bi bi-printer-fill h3"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            {% for term in terms %}
-                                <li>
-                                    <a class="dropdown-item" href="#" 
-                                        title="{{ trans['print'] ~ ' ' ~ term.termLabel }}" 
-                                        onclick="printPage('{{ path('app_report_class', {'classeId': classe.id, 'termId': term.id}) }}'); return false;"
-                                        >
-                                        {{ term.termLabel }} 
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-            </div> #}
+            </div>
         </div>
     </div>
     <hr>
@@ -92,7 +58,7 @@
     <div class="bg-white p-4 rounded shadow-sm">
         <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
-                <tr>
+                <tr> 
                     <th style="width: 5%" scope="col">#</th>
                     <th style="width: 10%" scope="col">{{ trans['code'] }} </th>
                     <th style="width: 20%" scope="col">{{ trans['label'] }}</th>

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Coefficient;
+use App\Entity\School;
 use App\Form\CoefficientForm;
 use App\Repository\CoefficientRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,16 +16,34 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CoefficientController extends AbstractController
 {
     #[Route(name: 'app_coefficient_index', methods: ['GET'])]
-    public function index(CoefficientRepository $coefficientRepository): Response
+    public function index(Request $request, CoefficientRepository $coefficientRepository): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         return $this->render('coefficient/index.html.twig', [
             'coefficients' => $coefficientRepository->findAll(),
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/new', name: 'app_coefficient_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         $coefficient = new Coefficient();
         $form = $this->createForm(CoefficientForm::class, $coefficient);
         $form->handleRequest($request);
@@ -39,20 +58,40 @@ final class CoefficientController extends AbstractController
         return $this->render('coefficient/new.html.twig', [
             'coefficient' => $coefficient,
             'form' => $form,
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}', name: 'app_coefficient_show', methods: ['GET'])]
-    public function show(Coefficient $coefficient): Response
+    public function show(Request $request, Coefficient $coefficient): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         return $this->render('coefficient/show.html.twig', [
             'coefficient' => $coefficient,
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_coefficient_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Coefficient $coefficient, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         $form = $this->createForm(CoefficientForm::class, $coefficient);
         $form->handleRequest($request);
 
@@ -65,6 +104,8 @@ final class CoefficientController extends AbstractController
         return $this->render('coefficient/edit.html.twig', [
             'coefficient' => $coefficient,
             'form' => $form,
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 

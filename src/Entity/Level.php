@@ -30,9 +30,16 @@ class Level
     #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'level')]
     private Collection $specialityClasses;
 
+    /**
+     * @var Collection<int, Speciality>
+     */
+    #[ORM\OneToMany(mappedBy: 'level', targetEntity: Speciality::class)]
+    private Collection $specialities;
+
     public function __construct()
     {
         $this->specialityClasses = new ArrayCollection();
+        $this->specialities = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -103,6 +110,33 @@ class Level
             }
         }
 
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Speciality>
+     */
+    public function getSpecialities(): Collection
+    {
+        return $this->specialities;
+    }
+
+    public function addSpeciality(Speciality $speciality): static
+    {
+        if (!$this->specialities->contains($speciality)) {
+            $this->specialities->add($speciality);
+            $speciality->setLevel($this);
+        }
+        return $this;
+    }
+
+    public function removeSpeciality(Speciality $speciality): static
+    {
+        if ($this->specialities->removeElement($speciality)) {
+            if ($speciality->getLevel() === $this) {
+                $speciality->setLevel(null);
+            }
+        }
         return $this;
     }
 }

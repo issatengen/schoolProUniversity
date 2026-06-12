@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Classe;
+use App\Entity\School;
 use App\Entity\Speciality;
 use App\Entity\Term;
 use App\Entity\SchoolYear;
@@ -27,13 +28,19 @@ class ClasseController extends AbstractController
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
         $currentSchoolYear = null;
-        if ($schoolYearId) {
+        if ($schoolYearId && $schoolId) {
             $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $school = $entityManager->getRepository(School::class)->find($schoolId);
+
         }
 
-        if ($currentSchoolYear) {
-            $classes = $entityManager->getRepository(Classe::class)->findBy(['shoolYear' => $currentSchoolYear]);
+        if ($currentSchoolYear && $schoolId) {
+            $classes = $entityManager->getRepository(Classe::class)->findBy([
+                'school' => $school,
+                'shoolYear' => $currentSchoolYear
+            ]);
             $classeCount = count($classes);
         } else {
             $classes = $classeRepository->findAll();
@@ -43,6 +50,7 @@ class ClasseController extends AbstractController
         return $this->render('classe/index.html.twig', [
             'classes' => $classes,
             'classeCount' => $classeCount,
+            'school' => $school,
         ]);
     }
 
@@ -55,12 +63,15 @@ class ClasseController extends AbstractController
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
         $currentSchoolYear = null;
         if ($schoolYearId) {
             $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
         }
-        if ($currentSchoolYear) {
+        if ($currentSchoolYear && $currentSchool) {
             $classe->setShoolYear($currentSchoolYear);
+            $classe->setSchool($currentSchool); 
         } else {
             // Fallback to last school year if none in session
             $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
@@ -84,12 +95,21 @@ class ClasseController extends AbstractController
         return $this->render('classe/new.html.twig', [
             'classe' => $classe,
             'form' => $form,
+            'schoolInfo' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}', name: 'app_classe_show', methods: ['GET'])]
-    public function show($id, Classe $classe, EntityManagerInterface $entityManager): Response
+    public function show(Request $request, $id, Classe $classe, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+
+        if (!$currentSchool) {
+            $this->addFlash('error', 'The school you are trying to access does not exist.');
+        }
         $classId = $entityManager->getRepository(Classe::class)->find($id);
         if (!$classId) {
             $this->addFlash('error', 'The class you are trying to access does not exist.');
@@ -107,12 +127,20 @@ class ClasseController extends AbstractController
             'classe' => $classe,
             'specialities' => $specialities,
             'terms' => $terms,
+            'schoolInfo' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_classe_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Classe $classe, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        if ($schoolId) {
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);    
+        }
         $form = $this->createForm(ClasseForm::class, $classe);
         $form->handleRequest($request);
 
@@ -130,6 +158,7 @@ class ClasseController extends AbstractController
         return $this->render('classe/edit.html.twig', [
             'classe' => $classe,
             'form' => $form,
+            'schoolInfo' => $currentSchool,
         ]);
     }
 

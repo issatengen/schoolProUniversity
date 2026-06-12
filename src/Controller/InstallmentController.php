@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Installment;
+use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Form\InstallmentForm;
 use App\Repository\InstallmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,16 +17,41 @@ use Symfony\Component\Routing\Attribute\Route;
 final class InstallmentController extends AbstractController
 {
     #[Route(name: 'app_installment_index', methods: ['GET'])]
-    public function index(InstallmentRepository $installmentRepository): Response
+    public function index(Request $request, InstallmentRepository $installmentRepository, EntityManagerInterface $entityManager): Response
     {
+         // Get current school year from session
+        $currentSchoolYearLabel = 'N/A';
+        $currentSchoolYear = null;
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         return $this->render('installment/index.html.twig', [
-            'installments' => $installmentRepository->findAll(),
+            'installments' => $installmentRepository->getSchoolInstallments($schoolId, $schoolYearId),
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/new', name: 'app_installment_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $installment = new Installment();
         $form = $this->createForm(InstallmentForm::class, $installment);
         $form->handleRequest($request);
@@ -39,14 +66,28 @@ final class InstallmentController extends AbstractController
         return $this->render('installment/new.html.twig', [
             'installment' => $installment,
             'form' => $form,
+            'current_school' => $currentSchool,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 
     #[Route('/{id}', name: 'app_installment_show', methods: ['GET'])]
-    public function show(Installment $installment): Response
+    public function show(Request $request, Installment $installment, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         return $this->render('installment/show.html.twig', [
             'installment' => $installment,
+            'current_school' => $currentSchool,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 

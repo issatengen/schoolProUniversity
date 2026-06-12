@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Repository\DeductionRepository;
 use App\Repository\InstallmentRepository;
 use App\Repository\PaymentRepository;
@@ -36,18 +37,25 @@ final class ManagementController extends AbstractController
         // ✅ Récupération sécurisée de l'année scolaire
         $currentSchoolYearLabel = 'N/A';
         $totalStudents = 0;
-        
+
+        $currentSchool = 'N/A';
+                
         if ($request) {
             $session = $request->getSession();
             $schoolYearId = $session->get('school_year_id');
+            $schoolId = $session->get('current_school_id');
             
-            if ($schoolYearId) {
+            if ($schoolYearId && $schoolId) {
                 $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+                $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
                 
-                if ($currentSchoolYear) {
+                if ($currentSchoolYear && $currentSchool) {
                     $currentSchoolYearLabel = $currentSchoolYear->getSchoolYearLabel();
-                    $totalStudents = $studentRepository->countStudent($currentSchoolYear->getId());
-                    $totalRegistrations = $registrationRepository->countRegistrations($currentSchoolYear->getId());
+                    $totalStudents = $studentRepository->countStudent($currentSchoolYear->getId(), $currentSchool->getId());
+                
+                    $totalRegistrations = $registrationRepository->countRegistrations($currentSchoolYear->getId(), $currentSchool->getId());
+                    $schoolFees = $specialityClasseRepository->getForSchoolAndSchoolYear($schoolId, $schoolYearId);
+                    $totalGeneralFees = $specialityClasseRepository->getTotalGeneralFeesForSchoolAndSchoolYear($schoolId, $schoolYearId); 
                 }
             }
         }
@@ -66,13 +74,11 @@ final class ManagementController extends AbstractController
             }
         }
         
-        $schoolFees = $specialityClasseRepository->findAll();
         $payments = $paymentRepository->findAll();
-        $deductions = $deductionRepository->findAll();
+        $deductions = $deductionRepository->findAll(); 
         $installments = $installmentRepository->findAll();
-        $totalGeneralFees = $specialityClasseRepository->getTotalGeneralFees(); 
 
-        $schoolFeesTotal = array_sum(array_map(static fn($item) => $item->getFees() ?? 0, $schoolFees));
+        // $schoolFeesTotal = array_sum(array_map(static fn($item) => $item->getFees() ?? 0, $schoolFees));
         $paymentsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $payments));
         $deductionsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $deductions));
         $recentPayments = $paymentRepository->findBy([], ['date' => 'DESC'], 5);
@@ -81,7 +87,7 @@ final class ManagementController extends AbstractController
         return $this->render('management/index.html.twig', [
             'controller_name' => 'ManagementController',
             'schoolFeesCount' => count($schoolFees), 
-            'schoolFeesTotal' => $schoolFeesTotal,
+            // 'schoolFeesTotal' => $schoolFeesTotal,
             'paymentsCount' => count($payments),
             'paymentsTotal' => $paymentsTotal,
             'deductionsCount' => count($deductions),
@@ -93,6 +99,7 @@ final class ManagementController extends AbstractController
             'totalStudents' => $totalStudents,
             'currentSchoolYearLabel' => $currentSchoolYearLabel,
             'totalRegistrations' => $totalRegistrations,
+            'current_school' => $currentSchool,
         ]);
     }
 }

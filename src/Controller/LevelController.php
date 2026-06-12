@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Level;
 use App\Form\LevelForm;
+use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Repository\LevelRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,16 +17,57 @@ use Symfony\Component\Routing\Attribute\Route;
 final class LevelController extends AbstractController
 {
     #[Route(name: 'app_level_index', methods: ['GET'])]
-    public function index(LevelRepository $levelRepository): Response
+    public function index(Request $request, LevelRepository $levelRepository, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
+        $session = $request->getSession();
+        $schoolId = $session->get('current_school_id'); // ✅ Point-virgule ajouté
+
+        // Filtrer les niveaux qui appartiennent aux classes de cette école
+        $qb = $levelRepository->createQueryBuilder('l'); // ✅ Ajouter l'alias 'l'
+        
+        if ($schoolId) {
+            $qb->join('l.specialities', 's')
+            ->join('s.class', 'c')
+            ->join('c.school', 'sch')
+            ->where('sch.id = :schoolId')
+            ->setParameter('schoolId', $schoolId)
+            ->distinct();
+        }
+        
+        $levels = $qb->orderBy('l.code', 'ASC')
+            ->getQuery()
+            ->getResult();
+
         return $this->render('level/index.html.twig', [
-            'levels' => $levelRepository->findAll(),
+            'levels' => $levels,
+            'current_school' => $currentSchool,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 
     #[Route('/new', name: 'app_level_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $level = new Level();
         $form = $this->createForm(LevelForm::class, $level);
         $form->handleRequest($request);
@@ -39,6 +82,8 @@ final class LevelController extends AbstractController
         return $this->render('level/new.html.twig', [
             'level' => $level,
             'form' => $form,
+            'current_school' => $currentSchool,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 
@@ -53,6 +98,16 @@ final class LevelController extends AbstractController
     #[Route('/{id}/edit', name: 'app_level_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Level $level, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $form = $this->createForm(LevelForm::class, $level);
         $form->handleRequest($request);
 
@@ -65,6 +120,8 @@ final class LevelController extends AbstractController
         return $this->render('level/edit.html.twig', [
             'level' => $level,
             'form' => $form,
+             'current_school' => $currentSchool,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 

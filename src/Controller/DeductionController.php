@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Deduction;
+use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Entity\Registration;
 use App\Form\DeductionForm;
 use App\Repository\DeductionRepository;
@@ -16,16 +18,34 @@ use Symfony\Component\Routing\Attribute\Route;
 final class DeductionController extends AbstractController
 {
     #[Route(name: 'app_deduction_index', methods: ['GET'])]
-    public function index(DeductionRepository $deductionRepository): Response
+    public function index(Request $request, DeductionRepository $deductionRepository, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         return $this->render('deduction/index.html.twig', [
-            'deductions' => $deductionRepository->findAll(),
+            'deductions' => $deductionRepository->thisSchoolThisYear($schoolId, $schoolYearId),
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/new', name: 'app_deduction_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         $deduction = new Deduction();
         $form = $this->createForm(DeductionForm::class, $deduction);
         $form->handleRequest($request);
@@ -49,20 +69,40 @@ final class DeductionController extends AbstractController
             'deduction' => $deduction,
             'form' => $form,
             'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}', name: 'app_deduction_show', methods: ['GET'])]
-    public function show(Deduction $deduction): Response
+    public function show(Request $request, Deduction $deduction): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         return $this->render('deduction/show.html.twig', [
             'deduction' => $deduction,
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_deduction_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Deduction $deduction, EntityManagerInterface $entityManager): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         $form = $this->createForm(DeductionForm::class, $deduction);
         $form->handleRequest($request);
         $checkedRegistrations = $request->request->get('deduction')['registration'] ?? [];
@@ -85,6 +125,8 @@ final class DeductionController extends AbstractController
             'deduction' => $deduction,
             'form' => $form,
             'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 

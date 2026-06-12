@@ -1,4 +1,8 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white mb-0 sticky-top col-10 ms-2">
+    {% set availableRoutes = ['app_dashboard','app_level_index','app_level_new','app_level_show','app_level_edit'] %}
+    {% if app.request.attributes.get('_route')  in availableRoutes %}
+        <span class=" badge bg-danger ms-1">{{ current_school.code }}</span>
+    {% endif %}
     <div class="container-fluid px-3">
 {#        <a class="navbar-brand fw-bold d-none d-lg-block text-primary-emphasis" href="{{ path('app_management') }}">#}
 {#            <i class="bi bi-mortarboard me-1 h3"></i>#}
@@ -72,7 +76,7 @@
                 </li>
                 {% if '15' in accesses %}
                     <li class="nav-item ms-2">
-                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_level' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_level_index') }}" title="{{ trans['levels'] }}">
                             <i class="bi bi-bar-chart-steps"></i>
                             <span style="font-size:0.8rem">{{ trans['levels'] }}</span>

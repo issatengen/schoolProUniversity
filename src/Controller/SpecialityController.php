@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Speciality;
 use App\Entity\Classe;
+use App\Entity\School;
 use App\Entity\Term;
 use App\Entity\Student;
 use App\Entity\Level;
@@ -20,7 +21,7 @@ final class SpecialityController extends AbstractController
 {
 
     #[Route(name: 'app_speciality_index', methods: ['GET'])]
-    public function index(SpecialityRepository $specialityRepository): Response
+    public function index(Request $request, EntityManagerInterface $entityManager, SpecialityRepository $specialityRepository): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
@@ -33,11 +34,15 @@ final class SpecialityController extends AbstractController
     #[Route('/new', name: 'app_speciality_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if ($this->getUser() == null) {
-            return $this->redirectToRoute('app_login');
-        }
         $speciality = new Speciality();
-        $form = $this->createForm(SpecialityForm::class, $speciality);
+        
+        $session = $request->getSession();
+        $schoolId = $session->get('current_school_id');
+        
+        $form = $this->createForm(SpecialityForm::class, $speciality, [
+            'school_id' => $schoolId
+        ]);
+        
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -53,6 +58,30 @@ final class SpecialityController extends AbstractController
         ]);
     }
 
+    // ✅ EDIT : doit être AVANT la route show
+    #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        } 
+        
+        $form = $this->createForm(SpecialityForm::class, $speciality);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('speciality/edit.html.twig', [
+            'speciality' => $speciality,
+            'form' => $form,
+        ]);
+    }
+
+    // ✅ SHOW : doit être APRÈS edit
     #[Route('/{id}/{levelId}', name: 'app_speciality_show', methods: ['GET'])]
     public function show($id, $levelId, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
@@ -77,27 +106,6 @@ final class SpecialityController extends AbstractController
             'terms' => $terms,
             'class' => $class,
             'levelId' => $levelId,
-        ]);
-    }
-
-    #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->getUser() == null) {
-            return $this->redirectToRoute('app_login');
-        }
-        $form = $this->createForm(SpecialityForm::class, $speciality);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('speciality/edit.html.twig', [
-            'speciality' => $speciality,
-            'form' => $form,
         ]);
     }
 

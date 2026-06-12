@@ -124,12 +124,22 @@
                     <td colspan="5">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
+            
             <tr>
                 <th><strong>Total</strong></th>
                 <th><strong>{{ payments|reduce((carry, payment) => carry + (payment.amount * (payment.registration|length > 0 ? payment.registration|length : 1)), 0)|number_format(0, ',', ' ') }} FCFA</strong></th>
                 <th>{{ trans['number'] }}: {{ payments|length }}</th>
+                {% set countPayments = 0 %}
+                {% if payments|length > 0 %}
+                    {% for payment in payments %}
+                        {% set countPayments = countPayments + 1 %}
+                    {% endfor %}
+                    {% set avg = amount / countPayments %}
+                {% else %}
+                    {% set avg = 0 %}
+                {% endif %}
                 {% set amount = payments|reduce((carry, payment) => carry + (payment.amount * (payment.registration|length > 0 ? payment.registration|length : 1)), 0) %}
-                <th colspan="2">{{ trans['average'] }}: {{ (amount / payments|length)|number_format(0, ',', ' ') }}</th>
+                <th colspan="2">{{ trans['average'] }}: {{ avg|number_format(0, ',', ' ') }} FCFA</th>
             </tr>
             </tbody>
         </table>
