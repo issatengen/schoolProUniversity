@@ -344,22 +344,26 @@
                 'teachers': 'Teachers',
             } %}
         {% endif %}
-        {% set public_user=['ADMIN', 'SUPERADMIN'] %}
-        {% set has_access = false %}
-        {% for role in app.user.roll %}
-            {% if role.roleCode in public_user %}
-                {% set has_access = true %}
-            {% endif %}
-        {% endfor %}
+        {% set public_user = ['ADMIN', 'SUPERADMIN'] %}
         {# set accesses according to permisions related to the user roles knowing that a role can have multiple permissions and a user can
         have multiple roles #}
         {% set accesses = [] %}
-        {% for role in app.user.roll %}
-            {% for permission in role.permissions %}
-                {% if permission.level not in accesses %}
-                    {% set accesses = accesses|merge([permission.level]) %}
-                {% endif %}
-            {% endfor %}
+        {% set has_access = false %}
+        {% set currentSchoolId = app.session.get('current_school_id') %}
+
+        {% for schoolAssigned in app.user.userSchoolAssignments %}
+            {% if schoolAssigned.school.id == currentSchoolId %}
+                {% for role in schoolAssigned.role %}
+                    {% for permission in role.permissions %}
+                        {% if permission.level not in accesses %}
+                            {% set accesses = accesses|merge([permission.level]) %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if role.roleCode in public_user %}
+                        {% set has_access = true %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
         {% endfor %}
         <meta charset="UTF-8">
         <title>{% block title %} LogixSP{{ trans['welcome'] }}!{% endblock %}</title>

@@ -40,4 +40,20 @@ class PaymentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    public function getpaymentsForSchoolAndYear($schoolId, $schoolYearId): array
+    {
+        return $this->createQueryBuilder('p')
+            ->join('p.registration', 'r')
+            ->join('r.student', 's')
+            ->join('s.classe', 'c')
+            ->join('c.school', 'sc')
+            ->join('r.schoolYear', 'sy')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->orderBy('p.date', 'DESC')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
+            ->getQuery()
+            ->getResult();
+    }
 }

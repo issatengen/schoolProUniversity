@@ -12,6 +12,7 @@ use App\Entity\Term;
 use App\Entity\User;
 use App\Entity\Speciality;
 use App\Entity\SchoolYear;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,12 @@ class DashboardController extends AbstractController
 {
     #[Route('/pedagogy', name: 'app_dashboard')]
     #[Route('/dashboard/term/{termId}', name: 'app_dashboard_with_term', requirements: ['termId' => '\d+'])]
-    public function index(EntityManagerInterface $entityManager, Request $request, ?int $termId = null): Response
+    public function index(
+        EntityManagerInterface $entityManager, 
+        Request $request, 
+        ?int $termId = null,
+        UserRepository $userRepository
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
@@ -38,24 +44,28 @@ class DashboardController extends AbstractController
 
         // Récupérer l'utilisateur connecté
         $user = $this->getUser();
+        $userId = $this->getUser()->getId();
 
-        // Vérifier les rôles de l'utilisateur
-        $hasPublicAccess = false;
-        foreach ($user->getRoll() as $role) {
-            if (in_array($role->getRoleCode(), ['ADMIN', 'DIRECTOR', 'HEAD_TEACHER', 'SUPERADMIN'])) {
-                $hasPublicAccess = true;
-                break;
-            }
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_select_school');
         }
 
-        if ($hasPublicAccess) {
+        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+
+
+        if ($hasAccess) {
             // Vue administrateur/directeur
             // Priorité : paramètre de route, puis paramètre GET
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
             return $this->adminDashboard($entityManager, $selectedTermId, $request);
         } else {
             // Vue enseignant
-            return $this->teacherDashboard($entityManager);
+            return $this->teacherDashboard($request, $entityManager);
         }
     }
 

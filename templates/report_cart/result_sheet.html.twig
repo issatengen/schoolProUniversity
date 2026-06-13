@@ -19,31 +19,34 @@
     {% endif %} #}
 </head>
 <body>
+{% set currentSchoolId = app.session.get('current_school_id') %}
 {% for school in app.user.school %}
-    {% if school.logo %}
-        {% set school_logo = school.logo %}
+    {% if school.id == currentSchoolId %}
+        {% if school.logo %}
+            {% set school_logo = school.logo %}
+        {% endif %}
+        <div class="row" style="font-weight: bold; display: flex; margin-bottom: 20px; text-align: center;">
+            <div class="col-4 text-center">
+                    RÉPUBLIQUE DU CAMEROUN <br>
+                    <i>Paix – Travail – Patrie</i><br>
+                    ******************* <br>
+                    MINISTERE DE L'ENSEIGNEMENT SUPERIEUR <br>
+                    ******************** <br>
+                    {{ school.name }}
+            </div>
+            <div class="col-4 text-center mt-5 "> 
+                <img src="{{ asset('img/schools/' ~ school_logo) }}" width="200" alt="Logo">
+            </div>
+            <div class="col-4 text-center" >
+                    REPUBLIC OF CAMEROON  <br>
+                    <i>Peace-Work-Fatherland</i> <br>
+                    ******************** <br>
+                    MINISTRY OF HIGHER EDUCATION <br>
+                    ******************** <br>
+                    {{ school.name }}
+            </div>
+        </div>
     {% endif %}
-    <div class="row" style="font-weight: bold; display: flex; margin-bottom: 20px; text-align: center;">
-        <div class="col-4 text-center">
-                RÉPUBLIQUE DU CAMEROUN <br>
-                <i>Paix – Travail – Patrie</i><br>
-                ******************* <br>
-                MINISTERE DE L'ENSEIGNEMENT SUPERIEUR <br>
-                ******************** <br>
-                {{ school.name }}
-        </div>
-        <div class="col-4 text-center mt-5 "> 
-            <img src="{{ asset('img/schools/' ~ school_logo) }}" width="200" alt="Logo">
-        </div>
-        <div class="col-4 text-center" >
-                REPUBLIC OF CAMEROON  <br>
-                <i>Peace-Work-Fatherland</i> <br>
-                ******************** <br>
-                MINISTRY OF HIGHER EDUCATION <br>
-                ******************** <br>
-                {{ school.name }}
-        </div>
-    </div>
 {% endfor %}
 <div style="background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('{{ asset('img/schools/' ~ school.logo) }}'); background-size: 80% auto; background-repeat: no-repeat; background-position: center; background-color: rgba(255, 255, 255, 0.6); ">
     <h3 style="text-align:center">

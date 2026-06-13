@@ -87,4 +87,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $result = $stmt->fetchAll();
         return $result;
     }
+
+    // src/Repository/UserRepository.php
+    public function getRolesForSchool($userId, $schoolId): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('r.roleCode')
+            ->join('u.userSchoolAssignments', 'usa')
+            ->join('usa.role', 'r')
+            ->where('u.id = :userId')
+            ->andWhere('usa.school = :schoolId')
+            ->setParameter('userId', $userId)
+            ->setParameter('schoolId', $schoolId);
+
+        $results = $qb->getQuery()->getResult();
+        
+        // Extraire les roleCode en tableau simple
+        return array_column($results, 'roleCode');
+    }
 }

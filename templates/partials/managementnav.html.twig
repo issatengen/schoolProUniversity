@@ -2,13 +2,20 @@
     {% set availableRoutes = [
         'app_management',
         'app_deduction_index',
+        'app_deduction_new',
+        'app_deduction_edit',
         'app_installment_index',
         'app_installment_new',
         'app_installment_show',
         'app_speciality_classe_index',
         'app_speciality_classe_new',
         'app_speciality_classe_show',
-        'app_speciality_classe_edit'
+        'app_speciality_classe_edit',
+        'app_payment_index',
+        'app_payment_new',
+        'app_payment_show',
+        'app_payment_edit',
+        'app_student_index'
         ] 
     %}
     {% if app.request.attributes.get('_route')  in availableRoutes %}

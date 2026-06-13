@@ -1,5 +1,13 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white mb-0 sticky-top col-10 ms-2">
-    {% set availableRoutes = ['app_dashboard','app_level_index','app_level_new','app_level_show','app_level_edit'] %}
+    {% set availableRoutes = [
+        'app_dashboard',
+        'app_level_index',
+        'app_level_new',
+        'app_level_show',
+        'app_level_edit',
+        'app_speciality_index'
+        ] 
+    %}
     {% if app.request.attributes.get('_route')  in availableRoutes %}
         <span class=" badge bg-danger ms-1">{{ current_school.code }}</span>
     {% endif %}

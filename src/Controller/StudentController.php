@@ -11,6 +11,7 @@ use App\Entity\Classe;
 use App\Entity\Level;
 use App\Entity\Registration;
 use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Form\StudentForm;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,31 +34,41 @@ final class StudentController extends AbstractController
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
         $currentSchoolYear = null;
         if ($schoolYearId) {
             $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
         }
 
-        if ($currentSchoolYear) {
+        if ($currentSchoolYear && $schoolId) {
             // Filter students by current school year via registrations
             $qb = $entityManager->createQueryBuilder();
-            $students = $qb->select('s')
+            $students = $qb->addSelect('s')
                 ->from(Student::class, 's')
                 ->join('s.registrations', 'r')
-                ->where('r.schoolYear = :schoolYear')
-                ->setParameter('schoolYear', $currentSchoolYear)
-                ->getQuery()->getResult();
+                ->join('s.classe', 'c')
+                ->join('c.school', 'sc')
+                ->join('r.schoolYear', 'sy')
+                ->where('sy.id = :schoolYearId')
+                ->andWhere('sc.id = :schoolId')
+                ->setParameter('schoolId', $schoolId)
+                ->setParameter('schoolYearId', $schoolYearId)
+                ->getQuery()
+                ->getResult();
 
             // Filter classes by current school year
-            $classes = $entityManager->getRepository(Classe::class)->findBy(['shoolYear' => $currentSchoolYear]);
-        } else {
-            $students = $studentRepository->findAll();
-            $classes = $entityManager->getRepository(Classe::class)->findAll();
+            $classes = $entityManager->getRepository(Classe::class)->findBy([
+                'shoolYear' => $currentSchoolYear,
+                'school' => $schoolId
+            ]);
         }
 
         return $this->render('student/index.html.twig', [
             'students' => $students,
             'classes' => $classes,
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 

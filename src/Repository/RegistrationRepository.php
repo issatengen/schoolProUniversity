@@ -60,4 +60,23 @@ class RegistrationRepository extends ServiceEntityRepository
         
         return $result ? (int) $result->fetchOne() : 0;
     }
+
+    public function findRegistrationsForSchoolAndYear($schoolId, $schoolYearId): array
+    {
+        return $this->createQueryBuilder('r')
+            ->join('r.student', 's')
+            ->join('s.classe', 'c')
+            ->join('c.school', 'sc')
+            ->join('r.schoolYear', 'sy')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->orderBy('s.studentName', 'ASC')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
+            ->getQuery()
+            ->getResult()
+        ;
+
+            
+    }
 }

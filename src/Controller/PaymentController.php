@@ -4,8 +4,11 @@ namespace App\Controller;
 
 use App\Repository\SpecialityClasseRepository;
 use App\Repository\InstallmentRepository;
+use App\Repository\RegistrationRepository;
 use App\Entity\PaymentReason;
 use App\Entity\Payment;
+use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Form\PaymentForm;
 use App\Repository\PaymentRepository;
 use App\Entity\Registration;
@@ -24,6 +27,16 @@ final class PaymentController extends AbstractController
     #[Route(name: 'app_payment_index', methods: ['GET', 'POST'])]
     public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository, Request $request): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
         if($startDate > $endDate){
@@ -36,14 +49,23 @@ final class PaymentController extends AbstractController
         if ($startDate && $endDate) {
             // ✅ Utiliser QueryBuilder pour un intervalle de dates
             $payments = $paymentRepository->createQueryBuilder('p')
-                ->where('p.date BETWEEN :start AND :end')
+                ->join('p.registration', 'r')
+                ->join('r.student', 's')
+                ->join('s.classe', 'c')
+                ->join('c.school', 'sc')
+                ->join('r.schoolYear', 'sy')
+                ->where('sc.id = :schoolId')
+                ->andWhere('sy.id = :schoolYearId')
+                ->andWhere('p.date BETWEEN :start AND :end')
+                ->setParameter('schoolId', $schoolId)
+                ->setParameter('schoolYearId', $schoolYearId)
                 ->setParameter('start', new \DateTime($startDate))
                 ->setParameter('end', new \DateTime($endDate))
                 ->orderBy('p.date', 'DESC')
                 ->getQuery()
                 ->getResult();
         } else {
-            $payments = $paymentRepository->findBy([], ['date' => 'DESC']);
+            $payments = $paymentRepository->getpaymentsForSchoolAndYear($schoolId, $schoolYearId);
         }
 
         return $this->render('payment/index.html.twig', [
@@ -51,12 +73,28 @@ final class PaymentController extends AbstractController
             'classes' => $entityManager->getRepository(Classe::class)->findAll(),
             'start_date' => $startDate,  // ✅ Pour conserver la valeur dans le formulaire
             'end_date' => $endDate,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/new', name: 'app_payment_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        RegistrationRepository $registrationRepository
+    ): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $payment = new Payment();
         $form = $this->createForm(PaymentForm::class, $payment);
         $form->handleRequest($request);
@@ -79,21 +117,50 @@ final class PaymentController extends AbstractController
         return $this->render('payment/new.html.twig', [
             'payment' => $payment,
             'form' => $form,
-            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+            'registrations' => $registrationRepository->findRegistrationsForSchoolAndYear($schoolId, $schoolYearId),
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}', name: 'app_payment_show', methods: ['GET'])]
-    public function show(Payment $payment): Response
+    public function show(Payment $payment, Request $request, EntityManagerInterface $entityManager,): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         return $this->render('payment/show.html.twig', [
             'payment' => $payment,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_payment_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Payment $payment, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request, 
+        Payment $payment, 
+        EntityManagerInterface $entityManager,
+        RegistrationRepository $registrationRepository
+        ): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $form = $this->createForm(PaymentForm::class, $payment);
         $form->handleRequest($request);
 
@@ -106,7 +173,9 @@ final class PaymentController extends AbstractController
         return $this->render('payment/edit.html.twig', [
             'payment' => $payment,
             'form' => $form,
-            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
+            'registrations' => $registrationRepository->findRegistrationsForSchoolAndYear($schoolId, $schoolYearId),
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
@@ -180,8 +249,12 @@ final class PaymentController extends AbstractController
             'level' => $levelId,
             'speciality' => $specialityId 
         ]);
-
-        $installments = $installmentRepository->getInstallments($specialityClasse->getId());
+        if (!$specialityClasse) {
+            // Aucune combinaison trouvée
+            $installments = [];
+        } else {
+            $installments = $installmentRepository->getInstallments($specialityClasse->getId());
+        }
 
 
         // Financial calculations

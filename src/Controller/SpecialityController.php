@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Speciality;
 use App\Entity\Classe;
 use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Entity\Term;
 use App\Entity\Student;
 use App\Entity\Level;
@@ -26,8 +27,21 @@ final class SpecialityController extends AbstractController
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        $specialities = $specialityRepository->getSpecialitiesForSchoolAndYear($schoolId, $schoolYearId);
+
         return $this->render('speciality/index.html.twig', [
-            'specialities' => $specialityRepository->findAll(),
+            'specialities' => $specialities,
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 

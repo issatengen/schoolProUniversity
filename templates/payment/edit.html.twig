@@ -5,7 +5,12 @@
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>{{ trans['edit'] }} {{ trans['payment'] }} </h1> 
+        {% for registration in payment.registration %}
+            <h1>{{ trans['edit'] }} {{ trans['payment'] }} {{ trans['of'] }} {{ registration.student.studentName }} {{ registration.student.studentLastName }} </h1>
+        {% else %}
+            <h1>{{ trans['edit'] }} {{ trans['payment'] }}</h1>
+        {% endfor %}
+        
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_management') }}">{{ trans['home'] }}</a></li>

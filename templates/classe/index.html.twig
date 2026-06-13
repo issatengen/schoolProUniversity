@@ -3,16 +3,10 @@
 {% block title %} LogixSP | {{ trans['classes'] }}{% endblock %}
 
 {% block body %}
-    {% set has_public_access = false %}
-    {% for role in app.user.roll %}
-        {% if role.roleCode in public_user %}
-            {% set has_public_access = true %}
-        {% endif %}
-    {% endfor %}
     <div class="pagetitle">
-        {% if has_public_access %}
+        {# {% if has_public_access %} #}
             {% include 'partials/pedagogynav.html.twig' %}
-        {% endif %}
+        {# {% endif %} #}
         <h1>{{ trans['classes'] }}</h1>
         <nav>
             <ol class="breadcrumb">
@@ -22,7 +16,7 @@
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        {% if has_public_access %}
+        {# {% if has_public_access %} #}
             <div class="col-md-3" title="Exporter">
                 <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
                     <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
@@ -32,11 +26,11 @@
                         <i class="bi bi-file-excel"></i>
                     </a>
                 </div>
-                <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                <a href="{{ path('app_classe_new') }}" class="btn btn-danger btn-group-sm" title="Add class / Ajouter une classe">
                     <i class="bi bi-person-plus-fill"></i>{{ school.code }}
                 </a>
             </div>
-        {% endif %}
+        {# {% endif %} #}
 
     </div>
     <hr>
@@ -52,7 +46,7 @@
                         </span>
                     </a>
                 </div>
-                {% if has_public_access %}
+                {# {% if has_public_access %} #}
                     <div class="col-sm-3 text-end">
                         <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
                             <i class="bi bi-eye-fill"></i>
@@ -61,17 +55,17 @@
                             <i class="bi bi-pencil-square"></i>
                         </a>
                     </div>
-                {% endif %}
+                {# {% endif %} #}
             </div>
         </div>
     {% else %}
         <li>{{ trans['no_data'] }}</li>
     {% endfor %}
 
-    {% if has_public_access %}
+    {# {% if has_public_access %} #}
         <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
             <i class="bi bi-database-add"></i>
             {{ trans['add'] ~ ' ' ~ trans['class'] }}
         </a>
-    {% endif %}
+    {# {% endif %} #}
 {% endblock %}

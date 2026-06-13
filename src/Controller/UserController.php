@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\UserForm;
+use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,35 +19,45 @@ final class UserController extends AbstractController
 {
 
     #[Route(name: 'app_user_index', methods: ['GET'])]
-    public function index(UserRepository $userRepository): Response
+    public function index(Request $request, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
-        // Determine current user's roles in a safe way. The User entity exposes getRoles()
-        $currentUser = $this->getUser();
-        $roles = [];
-        if (method_exists($currentUser, 'getRoles')) {
-            $roles = $currentUser->getRoles();
-        }
 
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        
+        $userId = $this->getUser()->getId();
+
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_select_school');
+        }
+        
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool)array_intersect($roles, $allowed);
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+        
         if (!$hasAccess) {
             $this->addFlash('error', 'You do not have permission to access this page.');
             return $this->redirectToRoute('app_dashboard');
         }
-        $userSchool = $this->getUser()->getSchool()->first();
-        if (!$userSchool) {
-            return $this->render('user/index.html.twig', [
-                'users' => [], // No school? No users to show.
-            ]);
-        }
+        
 
-        // 3. Use the custom repository method
+        // Utiliser le repository pour trouver les utilisateurs de cette école
         return $this->render('user/index.html.twig', [
-            'users' => $userRepository->findBySchool($userSchool)
+            'users' => $userRepository->findBySchool($currentSchool),
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
@@ -69,10 +81,36 @@ final class UserController extends AbstractController
         Request $request, 
         EntityManagerInterface $entityManager,
         #[Autowire('img/users')] string $location,
-        // include password during create
-
+        UserRepository $userRepository
         ): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        
+        $userId = $this->getUser()->getId();
+
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_select_school');
+        }
+        
+        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+        
+        if (!$hasAccess) {
+            $this->addFlash('error', 'You do not have permission to access this page.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $user = new User();
         $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
