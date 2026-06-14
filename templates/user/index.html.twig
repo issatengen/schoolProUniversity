@@ -66,11 +66,6 @@
                                 <a href="{{ path('app_user_show', {'id': user.id}) }}">
                                     <img src="{{ asset('img/users/' ~ user.picture) }}" class=" rounded-circle " width="50" height="50">
                                 </a>
-                                {% for role in user.roll %}
-                                    <span class="badge bg-info">{{ role.roleLabel }}</span>{% if not loop.last %}, {% endif %}
-                                {% else %}
-                                    {{ trans['no_data'] }}
-                                {% endfor %}
                             </td>
                             <td rowspan="{{ rowcount }}">{{ user.userName }} {{ user.userLastName }}</td>
                             <td rowspan="{{ rowcount }}">{{ user.email }}</td>

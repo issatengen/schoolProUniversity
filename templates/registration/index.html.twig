@@ -60,9 +60,12 @@
                         <a href="{{ path('app_registration_edit', {'id': registration.id}) }}" class="btn btn-primary btn-sm">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        <a href="{{ path('app_payment_view',{'id': registration.id})}}" class="btn btn-primary btn-sm">
-                            <i class="bi bi-cash"></i>
-                        </a>
+                        {% if has_access or '9' in accesses %}
+                            <a href="{{ path('app_payment_view',{'id': registration.id})}}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-cash"></i> 
+                            </a>
+                        {% endif %}
+
                     </td>
                 </tr>
             {% else %}

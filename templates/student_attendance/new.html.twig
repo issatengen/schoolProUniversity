@@ -3,12 +3,7 @@
 {% block title %} LogixSP | {{ trans['add'] ~ ' ' ~ trans['student_attendance'] }}{% endblock %}
 
 {% block body %}
-    {% set has_public_access = false %}
-    {% for role in app.user.roll %}
-        {% if role.roleCode in public_user %}
-            {% set has_public_access = true %}
-        {% endif %}
-    {% endfor %}
+
     <div class="pagetitle">
         <h1>{{ trans['add'] ~ ' ' ~ trans['attendance'] ~ ' ' ~ speciality.specialityLabel }}</h1>
         <nav>
@@ -29,7 +24,7 @@
             <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3">
-           {% if has_public_access %}
+           {% if '40' in accesses or '10' in accesses %} 
                 <a href="{{ path('app_student_attendance_index') }}" class="btn border border-bottom-1" title="{{ trans['show'] ~ ' ' ~ trans['student_attendance'] }}">
                     <i class="bi bi-calendar3 h3"></i>
                 </a>

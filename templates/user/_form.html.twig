@@ -41,10 +41,10 @@
             <label for="password" class="form-label fw-bold">{{ trans['status'] }}</label>
             {{ form_widget(form.status) }}
         </div>
-        <div class="col-md-10 mb-3 me-1">
+        {# <div class="col-md-10 mb-3 me-1">
             <label for="roles" class="form-label fw-bold">{{ trans['role'] }}(s)</label>
             {{ form_widget(form.roll, {'attr': {'multiple': 'multiple'}}) }}
-        </div>
+        </div> #}
         <div class="col-md-10 mb-3 me-1">
             <label for="roles" class="form-label fw-bold">School(s)</label>
             {{ form_widget(form.school, {'attr': {'multiple': 'multiple'}}) }}

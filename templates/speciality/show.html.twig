@@ -54,7 +54,7 @@
         </div>
         <div class="col-md-4" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                {% if '37' in accesses %}
+                {% if '37' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
                         <i class="bi bi-person-plus-fill h3"></i>
                     </a>
@@ -62,17 +62,17 @@
                         <i class="bi bi-person-vcard h3"></i>
                     </a>
                 {% endif %}
-                {% if '36' in accesses %}
+                {% if '36' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}" class="btn shadow-sm border border-bottom-1 btn-group-lg" title="{{ trans['attendance'] }}">
                         <i class="bi bi-calendar2-check h3"></i>
                     </a>
                 {% endif %}
-                {% if '1' in accesses %}
+                {% if '1' in accesses or '10' in accesses %}
                     <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
                         <i class="bi bi-bookmark-plus h3"></i>
                     </a>
                 {% endif %}
-                {% if '38' in accesses %}
+                {% if '38' in accesses or '10' in accesses %}
 
                     {# <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classId}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
                         <i class="bi bi-file-earmark-text h3"></i>
@@ -165,7 +165,7 @@
                                 <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="Add grade(Marks)">
                                     <i class="bi bi-bookmark-plus h5" title="{{ trans['new_score'] }}"></i>
                                 </a>
-                                {% if has_public_access %}
+                                {# {% if has_public_access %} #}
                                     <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="View / Afficher">
                                         <i class="bi bi-eye h5"></i>
                                     </a>
@@ -196,7 +196,7 @@
                                             {% endif %}
                                         </ul>
                                     </div>
-                                {% endif %}
+                                {# {% endif %} #}
                             </div>
                         </td>
                     </tr>

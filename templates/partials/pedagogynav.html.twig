@@ -39,7 +39,7 @@
                         </a>
                     </li>
                 {% endif %}
-                {% if '34' in accesses %}
+                {% if '34' in accesses or '10' in accesses %}
                     <li class="nav-item ms-2">
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_subject_index') }}" title="{{ trans['subject'] }}s">
@@ -48,7 +48,7 @@
                         </a>
                     </li>
                 {% endif %}
-                {% if '35' in accesses %}
+                {% if '35' in accesses or '10' in accesses %}
                     <li class="nav-item ms-2">
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_speciality' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_speciality_index') }}" title="{{ trans['speciality'] }}s">
@@ -57,7 +57,7 @@
                         </a>
                     </li>
                 {% endif %}
-                {% if '24' in accesses %}
+                {% if '24' in accesses or '10' in accesses %}
                     <li class="nav-item ms-2">
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_coefficient_index' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_coefficient_index') }}" title="{{ trans['coefficient'] }}s">
@@ -66,7 +66,7 @@
                         </a>
                     </li>
                 {% endif %}
-                {% if '26' in accesses %}
+                {% if '26' in accesses or '10' in accesses %}
                     <li class="nav-item ms-2">
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_classe_index') }}" title="{{ trans['classes'] }}s">
@@ -74,15 +74,15 @@
                             <span style="font-size:0.8rem">{{ trans['classes'] }}</span>
                         </a>
                     </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_subject_group_index') }}" title="{{ trans['group'] }} {{ trans['subjects'] }}">
+                            <i class="bi bi-highlights"></i>
+                            <span style="font-size:0.8rem">{{ trans['group'] }}s</span>
+                        </a>
+                    </li>
                 {% endif %}
-                <li class="nav-item ms-2">
-                    <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_subject_group' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_subject_group_index') }}" title="{{ trans['group'] }} {{ trans['subjects'] }}">
-                        <i class="bi bi-highlights"></i>
-                        <span style="font-size:0.8rem">{{ trans['group'] }}s</span>
-                    </a>
-                </li>
-                {% if '15' in accesses %}
+                {% if '15' in accesses or '10' in accesses %}
                     <li class="nav-item ms-2">
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_level' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_level_index') }}" title="{{ trans['levels'] }}">

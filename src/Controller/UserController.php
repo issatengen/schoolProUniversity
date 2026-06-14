@@ -44,7 +44,7 @@ final class UserController extends AbstractController
         }
         
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO'];
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
         $hasAccess = (bool) array_intersect($roles, $allowed);
         
         if (!$hasAccess) {

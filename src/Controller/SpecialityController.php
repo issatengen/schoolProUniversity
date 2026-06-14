@@ -63,6 +63,8 @@ final class SpecialityController extends AbstractController
             $entityManager->persist($speciality);
             $entityManager->flush();
 
+            $this->addFlash('success','Specialité créée avec succès');
+
             return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -85,6 +87,7 @@ final class SpecialityController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
+            $this->addFlash('success','Specialité modifiée avec succès');
 
             return $this->redirectToRoute('app_speciality_index', [], Response::HTTP_SEE_OTHER);
         }

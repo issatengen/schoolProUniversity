@@ -4,9 +4,12 @@ namespace App\Controller;
 
 use App\Entity\StudentAttendance;
 use App\Entity\Classe;
+use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Entity\Student;
 use App\Entity\Speciality;
 use App\Entity\Registration;
+use App\Repository\UserRepository;
 use App\Form\StudentAttendanceForm;
 use App\Repository\StudentAttendanceRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,17 +22,33 @@ use Symfony\Component\Routing\Attribute\Route;
 final class StudentAttendanceController extends AbstractController
 {
     #[Route(name: 'app_student_attendance_index', methods: ['GET'])]
-    public function index(StudentAttendanceRepository $studentAttendanceRepository, EntityManagerInterface $entityManager): Response
+    public function index(Request $request, StudentAttendanceRepository $studentAttendanceRepository, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
     {
-        $currentUser = $this->getUser();
-        $roles = [];
-        if (method_exists($currentUser, 'getRoles')) {
-            $roles = $currentUser->getRoles();
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
         }
 
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        
+        $userId = $this->getUser()->getId();
+
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool)array_intersect($roles, $allowed);
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
 
         if (!$hasAccess) {
             $this->addFlash('error', 'Accès non autorisé.');
@@ -54,10 +73,16 @@ final class StudentAttendanceController extends AbstractController
             JOIN sa.user u
             JOIN r.student s
             LEFT JOIN s.classe c
+            -- JOIN c.school sc
+            -- JOIN r.school_year sy
             LEFT JOIN s.speciality sp
+            -- WHERE sc.id =: schoolId
+            -- AND sy.id =: schoolYearId
             GROUP BY s.id, c.id, sp.id
             ORDER BY s.studentLastName, s.studentName
         ');
+        // $query->setParameters('schoolId', $schoolId);
+        // $query->setParameters('schoolYearId', $schoolYearId);
 
         $studentStats = $query->getResult();
 
