@@ -19,49 +19,61 @@
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        <div class="col-md-4">
-            <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
-        </div>
-        {# <div class="col-md-8" title="Filtrer par classe, date et heure">
-            <form method="post" action="{{ path('app_student_attendance_export') }}" id="filterForm" data-turbo="false">
-                <fieldset class="border p-2">
-                    <legend><h4>{{ trans['filter'] }}</h4></legend>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <select name="classe_id" class="datatable-input form-control" id="classeSelect">
-                                <option value="">Toutes les classes</option>
-                                {% for class in classes %}
-                                    <option value="{{ class.id }}" 
-                                        {{ selected_classe is defined and selected_classe == class.id ? 'selected' : '' }}>
-                                        {{ class.classCode }} - {{ class.classLabel }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <input type="date" name="date_start" id="date_start" 
-                                value="{{ selected_date_start is defined ? selected_date_start : '' }}"
-                                class="datatable-input form-control" placeholder="Date début">
-                        </div>
-                        <div class="col-md-3">
-                            <input type="date" name="date_end" id="date_end"
-                                value="{{ selected_date_end is defined ? selected_date_end : '' }}"
-                                class="datatable-input form-control" placeholder="Date fin">
-                        </div>
-                        <div class="col-md-3">
-                            <button class="btn btn-primary" type="submit" id="submitBtn">
-                                <i class="bi bi-funnel-fill"></i> {{ trans['filter'] }}
-                            </button>
-                        </div>
+        <div class="col-md-10 border" title="Search in an interval">
+            <form action="{{ path('app_student_attendance_index') }}" method="get">
+                <div class="row mt-2">
+                    <div class="col-md-3 " title="Entrer le matricule de l'étudiant">
+                        <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="matricule de l'étudiant." aria-label="Search in table" name="matricule">
                     </div>
-                </fieldset>
+                    <div class="col-md-3">
+                        <select name="speciality" class="datatable-input form-control" id="classeSelect">
+                            <option value="">Toutes les specialités</option>
+                            {% for speciality in specialities %}
+                                <option value="{{ speciality.id }}" 
+                                        {{ selected_speciality is defined and selected_speciality == speciality.id ? 'selected' : '' }}>
+                                    {{ speciality.specialityCode }} - {{ speciality.specialityLabel }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input class="form-control" type="date" name="start_date"
+                               value="{{ start_date|default('') }}"
+                               placeholder="{{ trans['start'] }}">
+                    </div>
+                    <div class="col-md-2">
+                        <input class="form-control" type="date" name="end_date"
+                               value="{{ end_date|default('') }}"
+                               placeholder="{{ trans['end'] }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn" title="{{ trans['filter'] }}">
+                            <i class="bi bi-funnel h3"></i>
+                        </button>
+                        {# Bouton pour réinitialiser le filtre #}
+                        {% if start_date or end_date %}
+                            <a href="{{ path('app_student_attendance_index') }}" class="btn" title="{{ trans['show'] }} {{ trans['all'] }}">
+                                <i class="bi bi-x-circle h3"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </form>
-        </div> #}
+        </div>
+        <div class="col-md-2 border">
+            <div class="btn-group mt-2" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+
     </div>
     <hr>
 
-    {# SUPPRIMEZ TOUTE LA SECTION DE CALCUL TWIG #}
-    {# Vous avez déjà les stats depuis le contrôleur #}
 
     <div class="bg-white p-4 rounded shadow-sm">
         <table class="table datatable table-bordered table-hover table-sm" id="table" style="font-size:0.8rem">
@@ -69,7 +81,6 @@
                 <tr>
                     <th style="width: 15%">{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
                     <th style="width: 20%">{{ trans['student'] }}</th>
-                    <th style="width: 15%">Mois</th>
                     <th style="width: 15%">Date /{{ trans['time'] }}</th>
                     <th style="width: 10%">{{ trans['present'] }}</th>
                     <th style="width: 10%">{{ trans['absent'] }}</th>
@@ -85,23 +96,7 @@
                         {{ stat['recordedBy'] }}
                     </td>
                     <td>
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <a href="{{ path('app_student_attendances_show', {'id': stat['studentId']}) }}" 
-                                class="text-decoration-none text-primary-emphasis ps-2  bg-white fw-bold" >
-                                    {{ stat['studentName'] }}
-                                </a>
-                            </div>
-                            <span class="badge bg-secondary ms-2">
-                                {{ stat['className'] }} 
-                                {% if stat['specialityName'] %}
-                                    - {{ stat['specialityName'] }}
-                                {% endif %}
-                            </span>
-                        </div>
-                    </td>
-                    <td>
-                        {{ stat['dateRecorded']|date('m/Y') }}
+                        {{ stat['studentName'] }} - {{ stat['matricule'] }}
                     </td>
                     <td>
                         {{ stat['dateRecorded']|date('d/m/Y') }} {{ stat['timeRecorded']|date('H:i') }}
@@ -136,31 +131,99 @@
             </tbody>
         </table>
     </div>
+    <hr>
+    {# contact parents #}
+    <div class="bg-white rounded shadow-sm">
+        {% if student and start_date and end_date %}
+            <div class="card-footer">
+                <a href="{{ path('app_student_attendance_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour à la liste
+                </a>
+                {# Invite parent through WhatsApp #}
+                <a href="https://wa.me/{{ student.parentPhone }}?text={{ 'Invitation ' ~ student.classe.school.name ~' concernant ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ ' pour indiscipline dans trois jours. Veuillez contacter l\'administration pour plus de détails.'|url_encode }}" 
+                    target="_blank" class="btn btn-success">
+                    <i class="bi bi-whatsapp"></i> Inviter le parent
+                </a>
+                {# Invite through email #}
+                <a href="mailto:{{ student.parentEmail }}?subject={{ 'Invitation au ' ~ student.classe.school.name ~' concernant ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ ' pour indiscipline dans trois jours'|url_encode }}&body={{ 'Bonjour, nous vous invitons à une réunion concernant votre enfant ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ '. Veuillez contacter l\'administration pour plus de détails.'|url_encode }}" 
+                    class="btn btn-info">
+                    <i class="bi bi-envelope"></i> Inviter par email
+                </a>
+            </div>
+        {% endif %}
+    </div>
 
-    <script>
-        console.log("Page chargée - Formulaire de filtrage");
+    {# PRINT #}
+    <div id="printArea" class="d-none">
+        {% include 'partials/printHeader.html.twig' %}
 
-        // Écouter la soumission
-        document.getElementById('filterForm').addEventListener('submit', function(e) {
-            console.log("=== FORM SUBMIT ===");
-            console.log("Form action:", this.action);
-            console.log("Form method:", this.method);
-            console.log("Classe:", document.getElementById('classeSelect').value);
-            console.log("Date début:", document.getElementById('date_start').value);
-            console.log("Date fin:", document.getElementById('date_end').value);
-        });
-
-        // Initialiser DataTable si nécessaire
-        document.addEventListener('DOMContentLoaded', function() {
-            if ($.fn.DataTable) {
-                $('#table').DataTable({
-                    "pageLength": 25,
-                    "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/French.json"
-                    }
-                });
-            }
-        });
-    </script>
+        {% if student and start_date and end_date %}
+            <h3>
+                RAPPORT D'ASSIDUITE DE L'ETUDIANT {{ student.studentName }} {{ student.studentLastName }}
+                <br>
+                {{ start_date|date('d/m/Y') }} - {{ end_date|date('d/m/Y') }}
+            </h3>
+        {% elseif start_date and end_date and selected %}
+            <h3>
+                RAPPORT D'ASSIDUITE {{ selected.specialityCode }} {{ selected.specialityLabel }}
+                <br>
+                {{ start_date|date('d/m/Y') }} - {{ end_date|date('d/m/Y') }}
+            </h3>
+        {% else %}
+            <h3>
+                RAPPORT D'ASSIDUITE GENERAL
+            </h3>
+        {% endif %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 15%">{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
+                    <th style="width: 20%">{{ trans['student'] }}</th>
+                    <th style="width: 15%">Date /{{ trans['time'] }}</th>
+                    <th style="width: 10%">{{ trans['present'] }}</th>
+                    <th style="width: 10%">{{ trans['absent'] }}</th>
+                    <th style="width: 10%">{{ trans['total'] }}</th>
+                    <th style="width: 20%">{{ trans['rate'] }} %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {# Utilisez student_stats (venant du contrôleur) au lieu de recalculer #}
+                {% for stat in student_stats %}
+                    <tr>
+                        <td>
+                            {{ stat['recordedBy'] }}
+                        </td>
+                        <td>
+                            {{ stat['studentName'] }}
+                        </td>
+                        <td>
+                            {{ stat['dateRecorded']|date('d/m/Y') }} {{ stat['timeRecorded']|date('H:i') }}
+                            </td>
+                        <td><span class="badge bg-success">{{ stat['presentCount'] }}</span></td>
+                        <td><span class="badge bg-danger">{{ stat['absentCount'] }}</span></td>
+                        <td><span class="badge bg-info">{{ stat['totalCount'] }}</span></td>
+                        <td>
+                            {% set total = stat['presentCount'] + stat['absentCount'] %}
+                            {% if total > 0 %}
+                                {% set presenceRate = (stat['presentCount'] / total * 100)|round(1) %}
+                                <div class="progress" style="height: 20px;">
+                                    <div>
+                                        {{ presenceRate }}%
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/printScript.html.twig' %}
 
 {% endblock %}

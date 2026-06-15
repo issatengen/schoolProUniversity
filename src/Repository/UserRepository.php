@@ -62,8 +62,11 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function findBySchool(School $school)
     {
         return $this->createQueryBuilder('u')
-            ->innerJoin('u.school', 's') // 'school' matches your property name
+            ->innerJoin('u.school', 's')
+            ->join('u.userSchoolAssignments', 'usa')
+            ->join('usa.role', 'r')
             ->where('s.id = :schoolId')
+            ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ADMIN', 'ETUDIANT', 'STUDENT', 'PROMO')")
             ->setParameter('schoolId', $school->getId())
             ->orderBy('u.userName', 'ASC') // Order by userName in ascending order
             ->getQuery()
@@ -85,7 +88,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ':schoolId' => $school->getId()
         ]);
         $result = $stmt->fetchAll();
-        return $result;
+        return $result; 
     }
 
     // src/Repository/UserRepository.php

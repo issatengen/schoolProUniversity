@@ -74,6 +74,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $userSchoolAssignments;
 
+    #[ORM\OneToOne(mappedBy: 'userAccount', cascade: ['persist', 'remove'])]
+    private ?Student $student = null;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -142,7 +145,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getLanguage(): ?Language { return $this->language; }
     public function setLanguage(?Language $language): static { $this->language = $language; return $this; }
 
-    public function getSchool(): Collection { return $this->school; }
+    public function getSchool(): Collection { return $this->school; } 
     public function addSchool(School $school): static { if (!$this->school->contains($school)) $this->school->add($school); return $this; }
     public function removeSchool(School $school): static { $this->school->removeElement($school); return $this; }
 
@@ -176,6 +179,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $userSchoolAssignment->setUser(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getStudent(): ?Student
+    {
+        return $this->student;
+    }
+
+    public function setStudent(?Student $student): static
+    {
+        // unset the owning side of the relation if necessary
+        if ($student === null && $this->student !== null) {
+            $this->student->setUserAccount(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if ($student !== null && $student->getUserAccount() !== $this) {
+            $student->setUserAccount($this);
+        }
+
+        $this->student = $student;
 
         return $this;
     }

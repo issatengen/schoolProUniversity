@@ -73,6 +73,9 @@ class Student
     #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'student', cascade: ['persist'])]
     private Collection $registrations;
 
+    #[ORM\OneToOne(inversedBy: 'student', cascade: ['persist', 'remove'])]
+    private ?User $userAccount = null;
+
     public function __construct()
     {
         $this->registrations = new ArrayCollection();
@@ -306,6 +309,18 @@ class Student
                 $registration->setStudent(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getUserAccount(): ?User
+    {
+        return $this->userAccount;
+    }
+
+    public function setUserAccount(?User $userAccount): static
+    {
+        $this->userAccount = $userAccount;
 
         return $this;
     }

@@ -40,4 +40,18 @@ class UserSchoolAssignmentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function findBySchool($school)
+    {
+        return $this->createQueryBuilder('usa')
+            ->join('usa.role', 'r')
+            ->join('usa.user','u')
+            ->join('usa.school','s')
+            ->where('s.id = :schoolId')
+            ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ADMIN', 'ETUDIANT', 'STUDENT', 'PROMO')")
+            ->setParameter('schoolId', $school->getId())
+            ->orderBy('u.userName', 'ASC') // Order by userName in ascending order
+            ->getQuery()
+            ->getResult();
+    }
 }

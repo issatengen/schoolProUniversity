@@ -62,13 +62,13 @@
               <i class="bi bi-circle"></i><span>{{ trans['classes'] }}</span>
             </a>
           </li>
-            {% if has_access or '26' in accesses %}
-              <li>
-                <a href="{{ path('app_classe_new') }}">
-                  <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
-                </a>
-              </li>
-            {% endif %}
+          {% if has_access or '26' in accesses %}
+            <li>
+              <a href="{{ path('app_classe_new') }}">
+                <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
+              </a>
+            </li>
+          {% endif %}
         </ul>
       </li><!-- End Charts Nav -->
 
@@ -93,15 +93,14 @@
       <!-- End Icons Nav -->
 
       <li class="nav-heading">Pages</li>
-
-    {#      <li class="nav-item">#}
-    {#        <a class="nav-link collapsed" href="users-profile.html">#}
-    {#          <i class="bi bi-person"></i>#}
-    {#          <span>Profile</span>#}
-    {#        </a>#}
-    {#      </li>#}
-          <!-- End Profile Page Nav -->
-
+        {% if '40' in accesses or '10' in accesses %} 
+            <li class="nav-item">
+              <a href="{{ path('app_student_attendance_index') }}" class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_student_attendance' %} fw-bold bg-light text-primary border border-1 {% endif %}">
+                  <i class="bi bi-calendar3 h3"></i>
+                  <span>{{ trans['student_attendance'] }}</span>
+              </a>
+            </li>
+          {% endif %} 
         {% if has_access or '14' in accesses %}
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_sequence' %} fw-bold bg-light text-primary border border-1 {% endif %}" href="{{ path('app_sequence_index') }}">

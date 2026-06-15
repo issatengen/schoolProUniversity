@@ -126,7 +126,7 @@ final class UserController extends AbstractController
             $password = $user->getUserName(). '0000';
             $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
             $entityManager->persist($user);
-            if ($entityManager->flush() === null) {
+            if ($entityManager->flush() === null) { 
                 $this->addFlash('success', 'The user has been created successfully.');
 
                 return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);

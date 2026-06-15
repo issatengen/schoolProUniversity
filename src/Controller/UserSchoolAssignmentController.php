@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Entity\UserSchoolAssignment;
 use App\Form\UserSchoolAssignmentForm;
 use App\Repository\UserSchoolAssignmentRepository;
@@ -16,10 +18,18 @@ use Symfony\Component\Routing\Attribute\Route;
 final class UserSchoolAssignmentController extends AbstractController
 { 
     #[Route(name: 'app_user_school_assignment_index', methods: ['GET'])]
-    public function index(UserSchoolAssignmentRepository $userSchoolAssignmentRepository): Response
+    public function index(Request $request, EntityManagerInterface $entityManager, UserSchoolAssignmentRepository $userSchoolAssignmentRepository): Response
     {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         return $this->render('user_school_assignment/index.html.twig', [
-            'user_school_assignments' => $userSchoolAssignmentRepository->findAll(),
+            'user_school_assignments' => $userSchoolAssignmentRepository->findBySchool($currentSchool),
         ]);
     }
 

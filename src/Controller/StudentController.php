@@ -4,14 +4,17 @@ namespace App\Controller;
 
 use App\Entity\Student;
 use App\Entity\Subject;
+use App\Entity\User;
 use App\Entity\Sequence;
 use App\Entity\Speciality;
 use App\Entity\Mark;
 use App\Entity\Classe;
 use App\Entity\Level;
+use App\Entity\Role;
 use App\Entity\Registration;
 use App\Entity\SchoolYear;
 use App\Entity\School;
+use App\Entity\UserSchoolAssignment;
 use App\Form\StudentForm;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -85,11 +88,25 @@ final class StudentController extends AbstractController
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+
         $student = new Student();
         $registration = new Registration();
         $form = $this->createForm(StudentForm::class, $student);
         $form->handleRequest($request);
         $image = $form->get('stdentPicture')->getData();
+        $matricule = $form->get('matricule')->getData();
+        $newUniqueMatricule = $matricule.date('Y').date('is');
+        $student->setMatricule($newUniqueMatricule);
         if($image){
             $newFileName = uniqid() . '.' . $image->guessExtension();
             $image->move($location, $newFileName);
@@ -135,9 +152,49 @@ final class StudentController extends AbstractController
             $student->setUser($user);
             $student->setSpeciality($specialityId);
             $student->setClasse($classeId);
+
+            $user = new User();
+            $user->setUserName($student->getStudentName());
+            $user->setUserLastName($student->getStudentLastName());
+            $user->setEmail($student->getMatricule());
+            $user->setPassword(password_hash($student->getMatricule(), PASSWORD_DEFAULT));
+            $user->setStatus('A');
+            $user->setLanguage($student->getLanguage());
+            $user->addSchool($currentSchool);
+            $user->setPhone($student->getParentPhone());
+            $user->setAddress($student->getAddress());
+            
+            $studentSchoolAssignment = new UserSchoolAssignment();
+            $studentSchoolAssignment->setUser($user);
+            $studentSchoolAssignment->setSchool($currentSchool);
+            $studentSchoolAssignment->setAssignedDate(new \DateTime(date('Y-m-d H:i:s')));
+            $studentSchoolAssignment->setStatus('A');
+
+            $lastId = $entityManager->getRepository(UserSchoolAssignment::class)->findOneBy([], ['id' => 'DESC']);
+            if ($lastId) {
+                $studentSchoolAssignment->setCode('STD'.$lastId->getId() + 1);
+            } else {
+                $studentSchoolAssignment->setId('STD1');
+            }
+
+            $roleEtudiant = $entityManager->getRepository(Role::class)->findOneBy(['roleCode' => 'ETUDIANT']);
+            if ($roleEtudiant) {
+                $studentSchoolAssignment->addRole($roleEtudiant);
+            }
+
+            $entityManager->persist($studentSchoolAssignment);
+
+            // Lier l'assignation à l'utilisateur
+            $user->addUserSchoolAssignment($studentSchoolAssignment);
+
+            // Lier le user à l'étudiant
+            $user->setStudent($student); 
+
+            $entityManager->persist($user);
             $entityManager->persist($student);
             $entityManager->flush();
-            $this->addFlash('success', 'The student has been created successfully.');
+
+            $this->addFlash('success', 'Étudiant créé avec succès. Mot de passe: ' . $student->getMatricule());
 
             return $this->redirectToRoute('app_student_index', [], Response::HTTP_SEE_OTHER);
         }

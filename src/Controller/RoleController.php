@@ -42,8 +42,6 @@ final class RoleController extends AbstractController
             $this->addFlash('success', 'The role has been created successfully.');
 
             return $this->redirectToRoute('app_role_index', [], Response::HTTP_SEE_OTHER);
-        } else {
-            $this->addFlash('error', 'There was an error creating the role. Please try again.');
         }
 
         return $this->render('role/new.html.twig', [
