@@ -1,0 +1,401 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} LogixSP | {{ trans['dashboard'] }} {% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        body { 
+            font-family: 'Times New Roman', 'Georgia', 'Cambria', serif; 
+            background-color: #f4f7f6; 
+            font-size: 11pt;
+            line-height: 1.4;
+        }
+        .report-card {
+            background: white;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1000px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            border: 2px solid #333;
+        }
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            opacity: 0.3;
+            width: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .content-wrap { position: relative; z-index: 1; }
+        .header-top { font-weight: bold; text-transform: uppercase; font-size: 0.85rem; }
+        .bulletin-title { 
+            background-color: rgba(255, 255, 255, 0.6); 
+            font-weight: 800;
+        }
+        table { 
+            border: 1px solid #000 !important;
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+        th, td { 
+            border: 1px solid #000 !important; vertical-align: middle; 
+        }
+        .bg-grey { background-color: #f2f2f2; }
+        
+        /* Styles pour le QR Code */
+        .qr-container {
+            text-align: center;
+        }
+        
+        .qr-container small {
+            display: block;
+            color: #666;
+            font-size: 8pt;
+        }
+        
+        .qr-wrapper {
+            display: inline-block;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .report-card { 
+                margin: 0; 
+                box-shadow: none; 
+                border: none; 
+                padding: 20px;
+            }
+            @page { 
+                size: A4; 
+                margin: 10mm; 
+            }
+            .report-card {
+                page-break-after: always;
+            }
+            .report-card:last-child {
+                page-break-after: avoid;
+            }
+        }
+        
+        .download-area {
+            background: white;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    
+    <!-- Boutons d'action (non imprimables) -->
+    <div class="container no-print mt-3 text-center">
+        <button class="btn btn-primary" onclick="printArea()">
+            <i class="bi bi-printer"></i> Imprimer
+        </button>
+    </div>
+
+    <!-- Zone à télécharger -->
+    <div id="report-cart">
+        {% for data in studentsData %}
+        <div class="report-card" id="report-card-{{ loop.index }}">
+            {% if school.logo %}
+                <img src="{{ asset('img/schools/' ~ school.logo) }}" class="watermark" alt="Logo">
+            {% endif %}
+
+            <div class="content-wrap">
+                <!-- School Header -->
+                <div class="row header-top text-center">
+                    <div class="col-4">
+                        RÉPUBLIQUE DU CAMEROUN<br>
+                        Paix – Travail – Patrie
+                        <br>------------<br>
+                        {{ school.ministry|default('Ministry of Education') }}
+                        <br>------------<br>
+                        {{ school.name }}
+                    </div>
+                    <div class="col-4 mt-5">
+                        {% if school.logo %}
+                            <img src="{{ asset('img/schools/' ~ school.logo) }}" height="80" alt="Logo">
+                        {% endif %}
+                    </div>
+                    <div class="col-4">
+                        REPUBLIC OF CAMEROON<br>
+                        Peace – Work – Fatherland
+                        <br>------------<br>
+                        {{ school.ministry|default('Ministère de l\'éducation')}}
+                        <br>------------<br>
+                        {{ school.name }}
+                    </div>
+                </div>
+
+                <div class="text-center bulletin-title">
+                    <h4 class="mb-0">RELEVE DE NOTES {{ term.termLabel|upper }}</h4>
+                    <div class="small">ANNEE ACADEMIQUE {{ schoolYear.schoolYearLabel|default('Academic Year') }}</div>
+
+                </div>
+
+                <!-- Student Info -->
+                <div class="row mb-4">
+                    <!-- QR Code Section -->
+                    <div class="col-2 qr-container">
+                        <span class="qr-wrapper">
+                            <span id="qrcode-{{ loop.index }}"></span>
+                        </span>
+                    </div>
+                    <div class="col-6">
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <td class="bg-grey" width="30%">{{ trans['name'] }}:</td>
+                                <td class="fw-bold">{{ data.student.studentName }} {{ data.student.studentLastName }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-grey">Matricule:</td>
+                                <td>{{ data.student.matricule }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-grey">Né(e) le :</td>
+                                <td>{{ data.student.dateOfBirth ? data.student.dateOfBirth|date('d/m/Y') : '-' }} {{ trans['at'] }} {{ data.student.placeOfBirth }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-4 text-center">
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <td class="bg-grey">{{ trans['speciality'] }}:</td>
+                                <td class="fw-bold">{{ speciality.specialityLabel }} {{ level.code }}</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-grey">{{ trans['sex'] }}:</td>
+                                <td>{{ data.student.sex }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Marks Table -->
+                <table class="table table-bordered table-sm text-center">
+                    <thead class="bg-grey">
+                        <tr>
+                            <th class="text-start" rowspan="2">{{ trans['subject'] }}s</th>
+                            <th colspan="{{ sequenceCodes|length }}">EVALUATIONS</th>
+                            <th rowspan="2">Total</th>
+                            {% if school.type == 'HIGHER' %}
+                                <th rowspan="2">{{ trans['coefficient'] }}s</th>
+                            {% endif %}
+                            <th rowspan="2">{{ trans['grade'] }}s</th>
+                        </tr>
+                        <tr>
+                            {% for code in sequenceCodes %}
+                                <th>{{ code }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mData in data.marksData %}
+                            {% set subAvg = 0 %}
+                            {% set count = 0 %}
+                            <tr>
+                                <td class="text-start fw-bold">{{ mData.subject.subjectLabel }}</td>
+                                {% for code in sequenceCodes %}
+                                    {% set markVal = mData.marksBySequence[code].value|default(null) %}
+                                    <td>{{ markVal is not null ? markVal|number_format(1) : '-' }}</td>
+                                    {% if markVal is not null %}
+                                        {% set subAvg = subAvg + markVal %}
+                                        {% set count = count + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% set total = subAvg %}
+                                <td class="fw-bold {% if total < 50 %}text-danger{% endif %}">
+                                    {{ total|number_format(2) }}
+                                </td>
+                                {% if school.type == 'HIGHER' %}
+                                    <td>{{ mData.credit }}</td>
+                                {% endif %}
+                                <td>
+                                    {% if total >= 90 %}A
+                                    {% elseif total >= 80 %}B+
+                                    {% elseif total >= 70 %}B
+                                    {% elseif total >= 60 %}C+
+                                    {% elseif total >= 50 %}C
+                                    {% elseif total >= 40 %}D+
+                                    {% elseif total >= 30 %}D
+                                    {% else %}E
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if printAccess %}
+                    <!-- Summary Footer -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <table class="table table-bordered border-black text-center">
+                                <thead class="bg-grey">
+                                    <tr>
+                                        <th colspan="4">TRAVAIL DE L'ETUDIANT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Calcul du total général -->
+                                    {% set grandTotal = 0 %}
+                                    {% set totalCredits = 0 %}
+                                    {% set subjectCount = 0 %}
+                                    {% set totalCount = 0 %}
+                                    
+                                    {% for mData in data.marksData %}
+                                        {% set subAvg = 0 %}
+                                        {% set count = 0 %}
+                                        {% for code in sequenceCodes %}
+                                            {% set markVal = mData.marksBySequence[code].value|default(null) %}
+                                            {% if markVal is not null %}
+                                                {% set subAvg = subAvg + markVal %}
+                                                {% set count = count + 1 %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% set totalCount = totalCount + count %}
+                                        {% set total = subAvg %}
+                                        {% set grandTotal = grandTotal + total %}
+                                        {% set totalCredits = totalCredits + mData.credit|default(0) %}
+                                        {% set subjectCount = subjectCount + 1 %}
+                                    {% endfor %}
+                                    
+                                    {% set moyenne = subjectCount > 0 ? (grandTotal / subjectCount) / totalCount : 0 %}
+                                    
+                                    <tr>
+                                        <td class="fw-bold">TOTAL GENERAL</td>
+                                        <td class="fw-bold">{{ grandTotal|number_format(2) }}</td>
+                                        <td class="fw-bold">MOYENNE</td>
+                                        <td class="fw-bold {% if moyenne < 10 %}text-white bg-danger{% endif %}">
+                                            {{ moyenne|number_format(2) }} / 20
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">NOMBRE TOTAL DE CREDITS</td>
+                                        <td class="fw-bold">{{ totalCredits }}</td>
+                                        <td class="fw-bold">COTE</td>
+                                        <td class="fw-bold">
+                                            {% if moyenne >= 18 %}A
+                                            {% elseif moyenne >= 16 %}B+
+                                            {% elseif moyenne >= 14 %}B
+                                            {% elseif moyenne >= 12 %}C+
+                                            {% elseif moyenne >= 10 %}C
+                                            {% elseif moyenne >= 8 %}D+
+                                            {% elseif moyenne >= 6 %}D
+                                            {% else %}E
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2">
+                                            LE COORDONATEUR
+                                            <br><br><br><br><br><br><br>
+                                        </td>
+                                        <td colspan="2">
+                                            LE PROMOTEUR
+                                            <br><br><br><br><br><br><br>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>                    
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% if printAccess == false  %}
+            <div class="col-12 text-center">
+                <div class="row text-center fst-italic mt-3">
+                    NB: Ce document n'est pas un document officiel pouvant être utilisé.
+                </div>
+            </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- QRCode.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    {# print function with JS #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            {% for data in studentsData %}
+                var qrContainer = document.getElementById('qrcode-{{ loop.index }}');
+                if (qrContainer) {
+                    // URL de vérification
+                    var verificationUrl = '{{ absolute_url(path('app_dashboard')) }}';
+                    
+                    new QRCode(qrContainer, {
+                        text: verificationUrl,
+                        width: 70,
+                        height: 70,
+                        colorDark: "#1e5799",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                }
+            {% endfor %}
+        });
+
+        function printArea() {
+            const area = document.getElementById('report-cart');
+            
+            if (!area) {
+                console.error('Element #report-cart not found');
+                alert('Erreur : Zone d\'impression introuvable');
+                return;
+            }
+            
+            // 1. Récupérer le contenu
+            const content = area.innerHTML;
+            
+            // 2. Ouvrir une nouvelle fenêtre
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            
+            // 3. Écrire le contenu HTML
+            printWindow.document.write('<!DOCTYPE html>');
+            printWindow.document.write('<html><head>');
+            printWindow.document.write('<meta charset="UTF-8">');
+            printWindow.document.write('<title>Impression - LogixSP</title>');
+            
+            // 4. Copier les styles
+            const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
+            styles.forEach(function(style) {
+                if (style.tagName === 'STYLE') {
+                    printWindow.document.write(style.outerHTML);
+                } else if (style.tagName === 'LINK') {
+                    printWindow.document.write(style.outerHTML);
+                }
+            });
+            
+            // 5. Ajouter des styles d'impression
+            printWindow.document.write('<style>');
+            printWindow.document.write('body { margin: 0; padding: 20px; background: white; }');
+            printWindow.document.write('.no-print { display: none !important; }');
+            printWindow.document.write('.report-card { margin: 0; box-shadow: none; border: none; }');
+            printWindow.document.write('@media print { .page-break { page-break-after: always; } }');
+            printWindow.document.write('</style>');
+            
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(content);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            
+            // 6. Attendre le chargement puis imprimer
+            printWindow.onload = function() {
+                printWindow.focus();
+                printWindow.print();
+                printWindow.onafterprint = function() {
+                    printWindow.close();
+                };
+            };
+        }
+    </script>
+    
+{% endblock %}

@@ -15,9 +15,12 @@ use App\Entity\EvaluatedCompetence;
 use App\Entity\SchoolYear;
 use App\Entity\School;
 use App\Entity\SubjectGroup;
+use App\Repository\UserRepository;
+use App\Service\CurrentUserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ReportCartController extends AbstractController
@@ -412,6 +415,16 @@ final class ReportCartController extends AbstractController
 
             foreach ($students as $student) {
                 // Build marks data for this student
+                // ✅ Définir $studentSpecialityLocal ICI (dans la boucle)
+                $studentSpecialityLocal = $student->getSpeciality();
+                
+                // ✅ Utiliser $studentSpecialityLocal ICI (dans la boucle)
+                $specForSort = $studentSpecialityLocal ? $studentSpecialityLocal : $speciality;
+                
+                if (!$studentSpecialityLocal) {
+                    $this->addFlash('error', 'An error occured: student has no speciality');
+                    return $this->redirectToRoute('app_dashboard');
+                }
                 $marksDataForRender = [];
                 $studentRegistrations = $student->getRegistrations()->toArray();
 
@@ -472,9 +485,6 @@ final class ReportCartController extends AbstractController
                         ];
                     }
                 }
-
-                // Sort marksDataForRender by the SubjectGroup relevant to the current speciality (falls back to first group)
-                $specForSort = $studentSpecialityLocal;
                 usort($marksDataForRender, function ($a, $b) use ($specForSort) {
                     $getGroupId = function ($entry) use ($specForSort) {
                         $groups = $entry['subject']->getSubjectGroups();
@@ -1520,6 +1530,171 @@ final class ReportCartController extends AbstractController
             'schoolYear' => $sequences[0]?->getSchoolYear(),
             // get school from the class
             'school' => $classe->getSchool()
+        ]);
+    }
+
+    #[Route('/student_report/results-sheet/{studentId}/term/{termId}', name: 'app_student_result', methods: ['GET'])]
+    public function student_result(
+        int $studentId, 
+        int $termId, 
+        EntityManagerInterface $entityManager,
+        UserRepository $userRepository,
+        CurrentUserService $currentUserService,
+        Request $request,
+    ): Response 
+    {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $printAccess = true;
+        if (!$currentUserService->hasAdminAccess()) {
+            $printAccess = false;
+        }
+
+        $student = $entityManager->getRepository(Student::class)->find($studentId);
+        $term = $entityManager->getRepository(Term::class)->find($termId);
+
+        if (!$student || !$term) {
+            throw $this->createNotFoundException('Student or Term not found');
+        }
+
+        // Derive related entities from the student
+        $classe = $student->getClasse();
+        $speciality = $student->getSpeciality();
+        // Level is usually linked through Speciality or Classe in your schema
+        $level = $speciality ? $speciality->getLevel() : null;
+
+        // ✅ 1. Séquences (comme dans le bulletin)
+        $sequences = $entityManager->getRepository(Sequence::class)->findBy(
+            ['term' => $term],
+            ['sequenceCode' => 'ASC']
+        );
+        $sequenceCodes = array_map(fn($s) => $s->getSequenceCode(), $sequences);
+
+        // ✅ 3. Matières (comme dans le bulletin)
+        $activeSubjectsMap = [];
+        $studentRegistrations = $student->getRegistrations()->toArray();
+        
+        if (!empty($studentRegistrations)) {
+            $marks = $entityManager->getRepository(Mark::class)->findBy([
+                'registration' => $studentRegistrations,
+                'sequence' => $sequences
+            ]);
+
+            foreach ($marks as $mark) {
+                $activeSubjectsMap[$mark->getSubject()->getId()] = $mark->getSubject();
+            }
+        }
+        $subjects = array_values($activeSubjectsMap);
+
+        // Sort subjects logic from classReport to ensure consistent columns
+        usort($subjects, function ($a, $b) use ($speciality) {
+            $getGroupId = function ($subject) use ($speciality) {
+                $groups = $subject->getSubjectGroups();
+                if ($groups && !$groups->isEmpty()) {
+                    foreach ($groups as $group) {
+                        if ($group->getSpeciality() && $speciality && $group->getSpeciality()->contains($speciality)) {
+                            return $group->getId();
+                        }
+                    }
+                    foreach ($groups as $group) {
+                        if (!$group->getSpeciality() || $group->getSpeciality()->isEmpty()) {
+                            return $group->getId();
+                        }
+                    }
+                    return $groups->first()->getId();
+                }
+                return PHP_INT_MAX;
+            };
+            $ai = $getGroupId($a);
+            $bi = $getGroupId($b);
+            if ($ai === $bi) return strcmp($a->getSubjectLabel(), $b->getSubjectLabel());
+            return $ai <=> $bi;
+        });
+
+        $studentsData = [];
+
+        $studentsList = [$student];
+        foreach ($studentsList as $student) {
+            // ✅ Logic from classReport: use all student registrations to ensure marks are found
+            $studentRegistrations = $student->getRegistrations()->toArray();
+            if (empty($studentRegistrations)) {
+                continue;
+            }
+
+            $marksDataForStudent = [];
+            $totalMxCoef = 0;
+            $ttCoef = 0;
+
+            foreach ($subjects as $subject) {
+                // ✅ Notes filtrées par toutes les inscriptions de l'étudiant
+                $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                    'registration' => $studentRegistrations,
+                    'subject' => $subject,
+                    'sequence' => $sequences
+                ]);
+
+                $marksBySequence = [];
+                foreach ($subjectMarks as $mark) {
+                    $marksBySequence[$mark->getSequence()->getSequenceCode()] = $mark;
+                }
+
+                // Calculate average based on sequence dictionary (logic from classReport)
+                $markValues = [];
+                foreach ($marksBySequence as $sm) {
+                    $markValues[] = $sm->getValue();
+                }
+
+                // Determine numeric coefficient (logic from classReport)
+                $credit = null;
+                $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                    'subject' => $subject,
+                    'speciality' => $speciality
+                ]);
+                if ($coefEntity) {
+                    $credit = $coefEntity->getValue();
+                }
+                if ($credit === null) {
+                    $credit = $subject->getCoefficient() ?? 0;
+                }
+
+                if (!empty($markValues)) {
+                    $avg = array_sum($markValues) / count($markValues);
+                    $totalMxCoef += ($credit * $avg);
+                    $ttCoef += $credit;
+                }
+
+                // ✅ On garde la matière même sans note (pour tableau)
+                $marksDataForStudent[] = [
+                    'subject' => $subject,
+                    'marksBySequence' => $marksBySequence,
+                    'sequenceCodes' => $sequenceCodes,
+                    'credit' => $credit
+                ];
+            }
+
+            $moyenne = $ttCoef > 0 ? $totalMxCoef / $ttCoef : 0;
+
+            $studentsData[] = [
+                'student' => $student,
+                'marksData' => $marksDataForStudent,
+                'moyenne' => $moyenne
+            ];
+        }
+
+        return $this->render('report_cart/student_result.html.twig', [
+            'classe' => $classe,
+            'term' => $term,
+            'speciality' => $speciality,
+            'level' => $level,
+            'studentsData' => $studentsData,
+            'sequenceCodes' => $sequenceCodes,
+            'subjects' => $subjects,
+            'schoolYear' => !empty($sequences) ? $sequences[0]->getSchoolYear() : null,
+            // get school from the class
+            'school' => $classe ? $classe->getSchool() : null,
+            'printAccess' => $printAccess
         ]);
     }
 }

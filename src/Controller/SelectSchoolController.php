@@ -62,10 +62,12 @@ final class SelectSchoolController extends AbstractController
             // ['school' => $school],
             ['id' => 'DESC']
         );
+
         
         if ($currentSchoolYear) {
             $request->getSession()->set('current_school_year_id', $currentSchoolYear->getId());
         }
+
         
         $this->addFlash('success', 'Vous travaillez maintenant ');
         

@@ -11,6 +11,7 @@ use App\Entity\Student;
 use App\Entity\Level;
 use App\Form\SpecialityForm;
 use App\Repository\SpecialityRepository;
+use App\Repository\TermRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +39,7 @@ final class SpecialityController extends AbstractController
         }
         $specialities = $specialityRepository->getSpecialitiesForSchoolAndYear($schoolId, $schoolYearId);
 
-        return $this->render('speciality/index.html.twig', [
+        return $this->render('speciality/index.html.twig', [ 
             'specialities' => $specialities,
             'currentSchoolYear' => $currentSchoolYear,
             'current_school' => $currentSchool,
@@ -100,11 +101,28 @@ final class SpecialityController extends AbstractController
 
     // ✅ SHOW : doit être APRÈS edit
     #[Route('/{id}/{levelId}', name: 'app_speciality_show', methods: ['GET'])]
-    public function show($id, $levelId, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    public function show(
+        $id, 
+        $levelId, 
+        Speciality $speciality, 
+        EntityManagerInterface $entityManager,
+        Request $request,
+        TermRepository $termRepository
+    ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+
         $specialityId = $entityManager->getRepository(Speciality::class)->find($id);
         $level = $entityManager->getRepository(Level::class)->find($levelId);
         $class = $entityManager->getRepository(Speciality::class)->find($id)->getClass();
@@ -116,7 +134,8 @@ final class SpecialityController extends AbstractController
         if (count($students) === 0) {
             $this->addFlash('info', 'No students are enrolled in this class yet.');
         }
-        $terms = $entityManager->getRepository(Term::class)->findAll();
+        $terms = $termRepository->getTermsForSchoolAndYear($schoolId, $schoolYearId);
+
         return $this->render('speciality/show.html.twig', [
             'speciality' => $speciality,
             'students' => $students,

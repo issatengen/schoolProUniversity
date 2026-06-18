@@ -24,7 +24,7 @@ class ClasseController extends AbstractController
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
-        }
+        } 
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');

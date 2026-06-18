@@ -40,4 +40,19 @@ class TermRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function getTermsForSchoolAndYear($schoolId, $schoolYearId): array
+    {
+        return $this->createQueryBuilder('t')
+            ->addSelect('sy', 'c')
+            ->join('t.schoolYear', 'sy')
+            ->leftJoin('sy.classes', 'c')  // ← LEFT JOIN pour garder les années sans classes
+            ->Join('c.school', 's')    // ← LEFT JOIN pour garder les classes sans écoles
+            ->where('s.id = :schoolId OR s.id IS NULL')
+            ->andWhere('sy.id = :schoolYearId')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
+            ->getQuery()
+            ->getResult();
+    }
 }

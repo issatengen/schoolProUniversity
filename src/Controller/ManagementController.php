@@ -51,9 +51,12 @@ final class ManagementController extends AbstractController
                 
                 if ($currentSchoolYear && $currentSchool) {
                     $currentSchoolYearLabel = $currentSchoolYear->getSchoolYearLabel();
+
+                    //okay
                     $totalStudents = $studentRepository->countStudent($currentSchoolYear->getId(), $currentSchool->getId());
-                
                     $totalRegistrations = $registrationRepository->countRegistrations($currentSchoolYear->getId(), $currentSchool->getId());
+                    //okay
+
                     $schoolFees = $specialityClasseRepository->getForSchoolAndSchoolYear($schoolId, $schoolYearId);
                     $totalGeneralFees = $specialityClasseRepository->getTotalGeneralFeesForSchoolAndSchoolYear($schoolId, $schoolYearId); 
                 }
@@ -74,7 +77,7 @@ final class ManagementController extends AbstractController
             }
         }
         
-        $payments = $paymentRepository->findAll();
+        $payments = $paymentRepository->getpaymentsForSchoolAndYear($schoolId, $schoolYearId);
         $deductions = $deductionRepository->findAll(); 
         $installments = $installmentRepository->findAll();
 

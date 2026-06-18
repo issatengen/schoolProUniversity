@@ -85,9 +85,11 @@
                                 <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
-                                <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+                                {% if '12' in accesses or '13' in accesses %}
+                                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                {% endif %}
                                 {# whatsapp #}
                                 <a href="https://wa.me/+237{{ user.phone }}" class="btn btn-sm btn-success" title="WhatsApp">
                                     <i class="bi bi-whatsapp"></i>
@@ -96,10 +98,11 @@
                                 <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                     <i class="bi bi-telephone-fill"></i>
                                 </a>
-                                {# give roles in a school #}
-                                <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
-                                    <i class="bi bi-shield-lock"></i>
-                                </a>
+                                {% if '41' in accesses %}
+                                    <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </a>
+                                {% endif %}
                             </td>
                         {% endif %}
                     </tr>
@@ -137,9 +140,11 @@
                             <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                 <i class="bi bi-telephone-fill"></i>
                             </a>
-                            <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
-                                <i class="bi bi-shield-lock"></i>
-                            </a>
+                            {% if '41' in accesses %}
+                                <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                    <i class="bi bi-shield-lock"></i>
+                                </a>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}

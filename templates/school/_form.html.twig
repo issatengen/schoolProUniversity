@@ -27,13 +27,23 @@
                 {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class=" col-md-4 ">
-                <label for="phone" class="form-label fw-bold">Phone</label>
+                <label for="phone" class="form-label fw-bold">{{ trans['phone'] }}</label>
                 {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class=" col-md-4 ">
-                <label for="website" class="form-label fw-bold">Website</label>
+                <label for="website" class="form-label fw-bold">{{ trans['website'] }}</label>
                 {{ form_widget(form.website, {'attr': {'class': 'form-control'}}) }}
             </div>
+
+            <div class=" col-md-4 ">
+                <label for="phone" class="form-label fw-bold">Type</label>
+                {{ form_widget(form.type, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="website" class="form-label fw-bold">{{ trans['ministry'] }}</label>
+                {{ form_widget(form.ministry, {'attr': {'class': 'form-control'}}) }}
+            </div>
+
            <div class=" col-md-4 ">
                <label for="logo" class="form-label fw-bold">Logo</label>
                {% if school.logo %}

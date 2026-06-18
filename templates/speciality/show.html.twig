@@ -182,9 +182,9 @@
                                         <ul class="dropdown-menu">
                                             {% if terms is not empty %}
                                                 {% for term in terms %}
-                                                    <li>
-                                                        <a class="dropdown-item" href="#" onclick="printPage('{{ path('app_report_cart_term', {'studentId': student.id, 'termId': term.id}) }}'); return false;" title="{{ trans['print'] ~ ' ' ~ term.termLabel }}">
-                                                            {{ term.termLabel }}
+                                                    <li class="dropdown-item"> 
+                                                        <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
+                                                            {{ term.termCode }}
                                                             <i class="bi bi-printer-fill"></i>
                                                         </a>
                                                     </li>

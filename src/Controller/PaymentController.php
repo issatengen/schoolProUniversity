@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\CurrentUserService;
 use App\Repository\SpecialityClasseRepository;
 use App\Repository\InstallmentRepository;
 use App\Repository\RegistrationRepository;
@@ -25,8 +26,17 @@ use Symfony\Component\Routing\Attribute\Route;
 final class PaymentController extends AbstractController
 {
     #[Route(name: 'app_payment_index', methods: ['GET', 'POST'])]
-    public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository, Request $request): Response
+    public function index(
+        EntityManagerInterface $entityManager, 
+        PaymentRepository $paymentRepository, 
+        Request $request,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         if ($request) {
             $session = $request->getSession();
             $schoolId = $session->get('current_school_id');
@@ -82,9 +92,15 @@ final class PaymentController extends AbstractController
     public function new(
         Request $request, 
         EntityManagerInterface $entityManager, 
-        RegistrationRepository $registrationRepository
+        RegistrationRepository $registrationRepository,
+        CurrentUserService $currentUserService
     ): Response
     {
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         if ($request) {
             $session = $request->getSession();
             $schoolId = $session->get('current_school_id');
@@ -148,9 +164,14 @@ final class PaymentController extends AbstractController
         Request $request, 
         Payment $payment, 
         EntityManagerInterface $entityManager,
-        RegistrationRepository $registrationRepository
+        RegistrationRepository $registrationRepository,
+        CurrentUserService $currentUserService
         ): Response
     {
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         if ($request) {
             $session = $request->getSession();
             $schoolId = $session->get('current_school_id');
@@ -195,9 +216,14 @@ final class PaymentController extends AbstractController
         EntityManagerInterface $entityManager, 
         Request $request,
         InstallmentRepository $installmentRepository,
-        SpecialityClasseRepository $specialityClasseRepository
+        SpecialityClasseRepository $specialityClasseRepository,
+        CurrentUserService $currentUserService
         ): Response
     {
+        // if (!$currentUserService->hasAccountantAccess()) {
+        //     $this->addFlash('error', 'Accès non autorisé.');
+        //     return $this->redirectToRoute('app_dashboard');
+        // }
         $registration = $entityManager->getRepository(Registration::class)->find($id);
         
         if (!$registration) {
@@ -276,8 +302,17 @@ final class PaymentController extends AbstractController
         ]);
     }
     #[Route('/new/{id}', name: 'app_payment_newPayment', methods: ['GET', 'POST'])]
-    public function newPayment(Request $request, EntityManagerInterface $entityManager, $id): Response
+    public function newPayment(
+        $id,
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $registration = $entityManager->getRepository(Registration::class)->find($id);
 
         if (!$registration) {
@@ -305,8 +340,17 @@ final class PaymentController extends AbstractController
 
     }
     #[Route('/viewbyclass/{classCode}', name: 'app_payment_by_class', methods: ['POST', 'GET'])]
-    public function viewByClass(Request $request, EntityManagerInterface $entityManager, $classCode): Response
+    public function viewByClass(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        $classCode,
+        CurrentUserService $currentUserService
+        ): Response
     {   
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $classId = $entityManager->getRepository(Classe::class)->findOneBy(['classCode' => $classCode]);     
         if (!$classId) {
             throw $this->createNotFoundException('Class Code not provided');
@@ -352,8 +396,18 @@ final class PaymentController extends AbstractController
         ]);
     }
     #[Route('/printPayment/{id}/{registrationId}', name: 'app_print_payment', methods: ['GET', 'POST'])]
-    public function printPayment(Request $request, EntityManagerInterface $entityManager, int $id, int $registrationId): Response
+    public function printPayment(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        int $id, 
+        int $registrationId,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if (!$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $payment = $entityManager->getRepository(Payment::class)->find($id);
         
         if (!$payment) {

@@ -54,7 +54,7 @@
                                     <tr>
                                         <td>{{ payment.date ? payment.date|date('d/m/Y') : 'N/A' }}</td>
                                         <td>{{ payment.amount|default(0)|number_format(0, ',', ' ') }} FCFA</td>
-                                        <td>{{ payment.paymentReason.label ?? '-' }}</td>
+                                        <td>{{ payment.paymentReason.label ?? trans['school_fees']  }}</td>
                                         <td>
                                             <a href="{{ path('app_print_payment', {'id': payment.id, 'registrationId': registration.id}) }}" id="print" class="btn btn-sm btn-danger" target="_blank">
                                                 <i class="bi bi-printer"></i>
@@ -173,14 +173,14 @@
             {% for payment in payments %}
                 <tr>
                     <td>{{ payment.date ? payment.date|date('d/m/Y') : 'N/A' }}</td>
-                    <td>{{ payment.paymentReason.label ?? '-' }}</td>
+                    <td>{{ payment.paymentReason.label ?? trans['school_fees'] }}</td>
                     <td>{{ payment.author ?? '-' }}</td>
                     <td>{{ payment.amount|default(0)|number_format(0, ',', ' ') }} FCFA</td>
                 </tr>
             {% endfor %}
                 {# total #}
                 <tr>
-                    <th>Tolal</th>
+                    <th>Tolal Payé</th>
                     <th colspan="3" style="text-align:right">{{ totalPaid|default(0)|number_format(0, ',', ' ') }} FCFA</th>
                 </tr>
         {% else %}
@@ -199,6 +199,32 @@
             <td>{{ trans['remaining']|default('Reste') }}</td>
             <td colspan="3" style="text-align:right; color: orangered">{{ balance|default(0)|number_format(0, ',', ' ') }} FCFA</td>
         </tr>
+    </table>
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>{{ trans['label'] }}</th>
+                <th>{{ trans['start'] }}</th>
+                <th>{{ trans['end'] }}</th>
+                <th>{{ trans['amount'] }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if installments is not empty %}
+                {% for installment in installments %}
+                    <tr>
+                        <td>{{ installment.label }}</td>
+                        <td>{{ installment.start_date }}</td>
+                        <td>{{ installment.end_date }}</td>
+                        <td>{{ installment.amount|number_format(0, ',', ' ') }} FCFA</td>
+                    </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endif %}
+        </tbody>
     </table>
     {# signature #}
 

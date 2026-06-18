@@ -66,6 +66,12 @@ class School
     #[ORM\OneToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'school', orphanRemoval: true)]
     private Collection $userSchoolAssignments;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $ministry = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $type = null;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
@@ -293,6 +299,30 @@ class School
                 $userSchoolAssignment->setSchool(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getMinistry(): ?string
+    {
+        return $this->ministry;
+    }
+
+    public function setMinistry(?string $ministry): static
+    {
+        $this->ministry = $ministry;
+
+        return $this;
+    }
+
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    public function setType(?string $type): static
+    {
+        $this->type = $type;
 
         return $this;
     }

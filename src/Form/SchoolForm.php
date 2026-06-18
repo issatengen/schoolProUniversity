@@ -24,6 +24,18 @@ class SchoolForm extends AbstractType
             ->add('website')
             ->add('email')
             ->add('phone')
+            ->add('ministry')
+            ->add('type', ChoiceType::class, [
+                'choices' => [
+                    'PRIMARY' => 'PRIMARY',
+                    'SECONDARY' => 'SECONDARY',
+                    'HIGHER' => 'HIGHER',
+                    'PROFESSIONAL' => 'PROFESSIONAL',
+                ],
+                'expanded' => true,
+                'multiple' => false,
+                'required' => true,
+            ])
             ->add('logo', FileType::class, [
                 'constraints' => [
                     new \Symfony\Component\Validator\Constraints\File([

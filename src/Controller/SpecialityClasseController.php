@@ -92,6 +92,16 @@ final class SpecialityClasseController extends AbstractController
     #[Route('/{id}/edit', name: 'app_speciality_classe_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SpecialityClasse $specialityClasse, EntityManagerInterface $entityManager): Response
     {
+        if ($request) {
+            $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         $form = $this->createForm(SpecialityClasseForm::class, $specialityClasse);
         $form->handleRequest($request);
 
@@ -104,6 +114,8 @@ final class SpecialityClasseController extends AbstractController
         return $this->render('speciality_classe/edit.html.twig', [
             'speciality_classe' => $specialityClasse,
             'form' => $form,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 

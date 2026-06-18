@@ -55,6 +55,9 @@ class Speciality
     #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'speciality')]
     private Collection $specialityClasses;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $courseLink = null;
+
     public function __construct()
     {
         $this->class = new ArrayCollection();
@@ -242,6 +245,18 @@ class Speciality
                 $specialityClass->setSpeciality(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getCourseLink(): ?string
+    {
+        return $this->courseLink;
+    }
+
+    public function setCourseLink(?string $courseLink): static
+    {
+        $this->courseLink = $courseLink;
 
         return $this;
     }

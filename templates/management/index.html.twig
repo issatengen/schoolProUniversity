@@ -13,12 +13,12 @@
                     <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
                 </li>
                 <li class="breadcrumb-item active">
-                    <a title="{{ trans['print'] }}" id="printButton">
+                    <a title="{{ trans['print'] }}">
                         {{ trans['school_year'] }} :  {{ currentSchoolYearLabel }}
                     </a>
                 </li>
                 <li class="breadcrumb-item active">
-                    <a title="{{ trans['print'] }}" id="printButton">
+                    <a title="{{ trans['print'] }}"  id="printButton">
                         <i class="bi bi-printer h5"></i>
                     </a>
                 </li>
@@ -81,7 +81,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> 
         </a>
         <div class="col-sm-6 col-md-4">
             <div class="card shadow" style="border-left: 5px solid #51517e;">
@@ -215,14 +215,7 @@
         <tbody>
             <tr>
                 <th>Total {{ trans['students'] }}</th>
-                <td>{{ totalStudents }} </td>
-                <td>
-                    {% if totalStudents != 0 %}
-                        <b>
-                            {{ (((totalStudents - totalRegistrations) / totalStudents) * 100 )|number_format(2, ',', ' ') }}%
-                        </b>
-                    {% endif %}
-                </td>
+                <td colspan="2">{{ totalStudents }} </td>
             </tr>
             <tr>
                 <th>Total {{ trans['registered'] }} {{ trans['students'] }}</th>

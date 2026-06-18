@@ -19,6 +19,7 @@ class SpecialityForm extends AbstractType
         $builder
             ->add('specialityCode')
             ->add('specialityLabel')
+            ->add('courseLink')
             ->add('class', EntityType::class, [
                 'class' => Classe::class,
                 'choice_label' => 'classCode',

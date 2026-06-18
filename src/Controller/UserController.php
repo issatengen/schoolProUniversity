@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\CurrentUserService; 
 use App\Entity\User;
 use App\Form\UserForm;
 use App\Entity\SchoolYear;
@@ -19,37 +20,61 @@ final class UserController extends AbstractController
 {
 
     #[Route(name: 'app_user_index', methods: ['GET'])]
-    public function index(Request $request, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
+    public function index(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        UserRepository $userRepository,
+        CurrentUserService $currentUserService
+        ): Response
     {
-        if ($this->getUser() == null) {
-            return $this->redirectToRoute('app_login');
-        }
+        // if ($this->getUser() == null) {
+        //     return $this->redirectToRoute('app_login');
+        // }
 
-        $session = $request->getSession();
-        $schoolYearId = $session->get('school_year_id');
-        $schoolId = $session->get('current_school_id');
+        // $session = $request->getSession();
+        // $schoolYearId = $session->get('school_year_id');
+        // $schoolId = $session->get('current_school_id');
         
-        if ($schoolYearId && $schoolId) {
-            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
-            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
-        }
+        // if ($schoolYearId && $schoolId) {
+        //     $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+        //     $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        // }
         
-        $userId = $this->getUser()->getId();
+        // $userId = $this->getUser()->getId();
 
-        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+        // $roles = $userRepository->getRolesForSchool($userId, $schoolId);
 
-        if (empty($roles)) {
-            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
-            return $this->redirectToRoute('app_select_school');
-        }
+        // if (empty($roles)) {
+        //     $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+        //     return $this->redirectToRoute('app_select_school');
+        // }
         
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
-        $hasAccess = (bool) array_intersect($roles, $allowed);
+        // $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
+        // $hasAccess = (bool) array_intersect($roles, $allowed);
         
-        if (!$hasAccess) {
-            $this->addFlash('error', 'You do not have permission to access this page.');
+        // if (!$hasAccess) {
+        //     $this->addFlash('error', 'You do not have permission to access this page.');
+        //     return $this->redirectToRoute('app_dashboard');
+        // }
+
+        if (!$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
+        }
+
+        // 2. Récupérer le contexte
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+        $currentUserId = $currentUserService->getCurrentUserId();
+
+        // 3. Récupérer les rôles (si besoin)
+        $roles = $currentUserService->getCurrentUserRoles();
+
+        // 4. Vérifier des conditions spécifiques
+        if ($currentUserService->hasRole('PROMO')) {
+            // Action spécifique pour les promoteurs
         }
         
 

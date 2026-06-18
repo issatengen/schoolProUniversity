@@ -44,8 +44,7 @@ class SpecialityRepository extends ServiceEntityRepository
     public function getSpecialitiesForSchoolAndYear($schoolId, $schoolYearId): array
     {
         return $this->createQueryBuilder('sp')
-            ->join('sp.students', 'st')
-            ->join('st.classe', 'c')
+            ->join('sp.class', 'c')
             ->join('c.school', 's')
             ->join('c.shoolYear', 'sy')  // ← shoolYear (avec la faute)
             ->where('s.id = :schoolId')

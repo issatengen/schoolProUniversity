@@ -2,8 +2,8 @@
     <title> LogixSP | {{termLabel ~ ' ' ~ student.classe.classLabel  }} </title>
 
     <!-- Favicons -->
-    <link href="{{ asset('img/CreateTech.png') }}" rel="icon">
-    <link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="icon">
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="apple-touch-icon">
     <link href="https://fonts.gstatic.com" rel="preconnect">
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
 
@@ -30,20 +30,20 @@
     </style>
     <div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('{{ asset('img/schools/' ~ student.classe.school.logo) }}'); background-size: 80% auto; background-repeat: no-repeat; background-position: center; background-color: rgba(255, 255, 255, 0.6); ">
         <div id="target-content" style="padding: 12px;">
-            <div class="row" style="font-size: 2rem; font-weight: bold">
+            <div class="row" style="font-size: 1.7rem; font-weight: bold">
                 <div class="col-4 text-center">
-                    {% if hasEnglishSubject %}
+                    {% if hasEnglishSubject %} 
                         REPUBLIC OF CAMEROON <br>
                         <i>Peace – Work – Fatherland</i><br>
                         ******************* <br>
-                        MINISTRY OF HIGHER EDUCATION <br>
+                        {{ student.classe.school.ministry }} <br>
                         ******************** <br>
                         {{ student.classe.school.name }} <br>
                     {% else %}
                         RÉPUBLIQUE DU CAMEROUN <br>
                         <i>Paix – Travail – Patrie</i><br>
                         ******************* <br>
-                        MINISTERE DE L'ENSEIGNEMENT SUPERIEUR <br>
+                        {{ student.classe.school.ministry }} <br>
                         ******************** <br>
                         {{ student.classe.school.name }}
                     {% endif %}
@@ -57,14 +57,14 @@
                         RÉPUBLIQUE DU CAMEROUN <br>
                         <i>Paix – Travail – Patrie</i><br>
                         ******************* <br>
-                        MINISTERE DE L'ENSEIGNEMENT SUPERIEUR <br>
+                        {{ student.classe.school.ministry }} <br>
                         ******************** <br>
                         {{ student.classe.school.name }}
                     {% else %}
                         REPUBLIC OF CAMEROON  <br>
                         <i>Peace-Work-Fatherland</i> <br>
                         ******************** <br>
-                        MINISTRY OF HIGHER EDUCATION <br>
+                        {{ student.classe.school.ministry }} <br>
                         ******************** <br>
                         {{ student.classe.school.name }}
                     {% endif %}
@@ -232,9 +232,6 @@
                             <td>
                                 <span class="fs-1">{{ mark.subject.subjectLabel }}</span>
                             </td>
-    {#                        <td class="competency-cell">-</td>#}
-
-                            {# Afficher les notes pour les 2 CC/SNs de CE Semestre #}
                             <td class="text-center fs-3">
                                 {# Récupérer toutes les notes #}
                                 {% set marks = [] %}
@@ -274,7 +271,7 @@
 
                             <td class="text-center fw-bold fs-3 {% if avg < 50 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
                             <td class="text-center fs-3">{{ coef }}</td>
-                            <td class="text-center">{{ cote }}</td>
+                            <td class="text-center">{{ cote|default(0) }}</td>
                         </tr>
                     {% else %}
                         {# Avec compétences évaluées #}
