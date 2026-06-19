@@ -1,6 +1,10 @@
 <div class="border p-1 bg-white rounded shadow-sm">
     {{ form_start(form) }}
         <div class="row">
+            <div class="col-8 mb-2">
+                <label class="form-label fw-bold">{{ trans['subject'] }}</label> <br>
+                {{ form_widget(form.subject, {'attr': {'class': 'form-control'}}) }}
+            </div>
             <div class="col-md-12">
                 <label class="form-label fw-bold">{{ trans['student'] }}</label>
                 

@@ -85,6 +85,12 @@ class Subject
     #[ORM\Column(nullable: true)]
     private ?int $hourlyRate = null;
 
+    /**
+     * @var Collection<int, StudentAttendance>
+     */
+    #[ORM\OneToMany(targetEntity: StudentAttendance::class, mappedBy: 'subject')]
+    private Collection $studentAttendances;
+
     public function __construct()
     {
         $this->marks = new ArrayCollection();
@@ -94,6 +100,7 @@ class Subject
         $this->evaluatedCompetences = new ArrayCollection();
         $this->coefficients = new ArrayCollection();
         $this->subjectGroups = new ArrayCollection();
+        $this->studentAttendances = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -381,6 +388,36 @@ class Subject
     public function setHourlyRate(?int $hourlyRate): static
     {
         $this->hourlyRate = $hourlyRate;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, StudentAttendance>
+     */
+    public function getStudentAttendances(): Collection
+    {
+        return $this->studentAttendances;
+    }
+
+    public function addStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if (!$this->studentAttendances->contains($studentAttendance)) {
+            $this->studentAttendances->add($studentAttendance);
+            $studentAttendance->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if ($this->studentAttendances->removeElement($studentAttendance)) {
+            // set the owning side to null (unless already changed)
+            if ($studentAttendance->getSubject() === $this) {
+                $studentAttendance->setSubject(null);
+            }
+        }
 
         return $this;
     }

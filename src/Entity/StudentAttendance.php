@@ -34,6 +34,9 @@ class StudentAttendance
     #[ORM\Column]
     private ?int $status = null;
 
+    #[ORM\ManyToOne(inversedBy: 'studentAttendances')]
+    private ?Subject $subject = null;
+
     public function __construct()
     {
         $this->registration = new ArrayCollection();
@@ -112,6 +115,18 @@ class StudentAttendance
     public function setStatus(int $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getSubject(): ?Subject
+    {
+        return $this->subject;
+    }
+
+    public function setSubject(?Subject $subject): static
+    {
+        $this->subject = $subject;
 
         return $this;
     }

@@ -17,9 +17,13 @@
                 <label for="Level" class="form-label fw-bold">{{ trans['level'] }}</label>
                 {{ form_widget(form.level, {'attr': {'class': 'form-select'}}) }}
             </div>
-             <div class=" col-md-8">
+            <div class=" col-md-8">
                 <label for="Level" class="form-label fw-bold">{{ trans['link'] }}</label>
                 {{ form_widget(form.courseLink, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-12">
+                <label for="Level" class="form-label fw-bold">Agenda</label>
+                {{ form_widget(form.agenda, {'attr': {'class': 'form-control'}}) }}
             </div>
         </div>
         <hr>

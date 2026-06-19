@@ -20,6 +20,7 @@ class SpecialityForm extends AbstractType
             ->add('specialityCode')
             ->add('specialityLabel')
             ->add('courseLink')
+            ->add('agenda')
             ->add('class', EntityType::class, [
                 'class' => Classe::class,
                 'choice_label' => 'classCode',

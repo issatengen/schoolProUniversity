@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SpecialityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SpecialityRepository::class)]
@@ -57,6 +58,9 @@ class Speciality
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $courseLink = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $agenda = null;
 
     public function __construct()
     {
@@ -257,6 +261,18 @@ class Speciality
     public function setCourseLink(?string $courseLink): static
     {
         $this->courseLink = $courseLink;
+
+        return $this;
+    }
+
+    public function getAgenda(): ?string
+    {
+        return $this->agenda;
+    }
+
+    public function setAgenda(?string $agenda): static
+    {
+        $this->agenda = $agenda;
 
         return $this;
     }

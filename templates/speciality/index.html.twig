@@ -63,7 +63,12 @@
                     <td>{{ speciality.level.label }}</td>
                     <td>
                         {% if speciality.courseLink %}
-                            <a href="{{ speciality.courseLink }}" class="text-primary" title="Open" target="_blank">
+                            <a href="{{ speciality.courseLink }}" class="text-primary" title="ClassRoom" target="_blank">
+                                <i class="bi bi-link-45deg h1"></i>
+                            </a>
+                        {% endif %}
+                        {% if speciality.agenda %}
+                            <a href="{{ speciality.agenda }}" class="text-primary" title="Emploi de temps" target="_blank">
                                 <i class="bi bi-link-45deg h1"></i>
                             </a>
                         {% endif %}
