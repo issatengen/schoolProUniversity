@@ -25,7 +25,7 @@ class BulkMarksFormType extends AbstractType
                 'choice_label' => 'sequenceLabel',
                 'required' => true,
                 'query_builder' => function (SequenceRepository $er) {
-                    return $er->createQueryBuilder('seq')
+                    return $er->createQueryBuilder('seq') 
                         ->where('seq.status = :status')
                         ->setParameter('status', '1')
                         ->orderBy('seq.sequenceLabel', 'ASC');
@@ -34,7 +34,8 @@ class BulkMarksFormType extends AbstractType
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',
-                'required' => true,
+                'required' => false,
+                'placeholder' => '-- Choisir une matière --',  // ✅ Ajoute une option vide
                 'query_builder' => function (SubjectRepository $er) use ($user, $showAll) {
                     $qb = $er->createQueryBuilder('s');
                     if ($showAll || $user === null) {
@@ -44,14 +45,8 @@ class BulkMarksFormType extends AbstractType
                         ->andWhere('u.id = :uid')
                         ->setParameter('uid', $user->getId())
                         ->orderBy('s.subjectLabel', 'ASC');
-                }
+                } 
             ]);
-
-        // $builder->add('evaluated_competence', EntityType::class, [
-        //     'class' => EvaluatedCompetence::class,
-        //     'choice_label' => 'code',
-        //     'required' => false,
-        // ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

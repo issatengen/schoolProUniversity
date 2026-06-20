@@ -43,16 +43,23 @@ class TermRepository extends ServiceEntityRepository
 
     public function getTermsForSchoolAndYear($schoolId, $schoolYearId): array
     {
-        return $this->createQueryBuilder('t')
-            ->addSelect('sy', 'c')
-            ->join('t.schoolYear', 'sy')
-            ->leftJoin('sy.classes', 'c')  // ← LEFT JOIN pour garder les années sans classes
-            ->Join('c.school', 's')    // ← LEFT JOIN pour garder les classes sans écoles
-            ->where('s.id = :schoolId OR s.id IS NULL')
-            ->andWhere('sy.id = :schoolYearId')
-            ->setParameter('schoolId', $schoolId)
-            ->setParameter('schoolYearId', $schoolYearId)
-            ->getQuery()
-            ->getResult();
+        $conn = $this->getEntityManager()->getConnection();
+        
+        $sql = '
+            SELECT * 
+            FROM term t 
+            INNER JOIN school_year sy ON sy.id=t.school_year_id 
+            LEFT JOIN classe c ON c.id=c.shool_year_id 
+            LEFT JOIN school sc ON sc.id=c.school_id 
+            WHERE school_id = :schoolId
+            AND school_year_id = :schoolYearId
+        ';
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue('schoolId', $schoolId, \PDO::PARAM_INT);
+        $stmt->bindValue('schoolYearId', $schoolYearId, \PDO::PARAM_INT);
+        $result = $stmt->executeQuery();
+        
+        return $result->fetchAllAssociative();
     }
 }

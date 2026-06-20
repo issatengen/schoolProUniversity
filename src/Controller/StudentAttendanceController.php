@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
+use App\Service\CurrentUserService;
 use App\Entity\StudentAttendance;
 use App\Entity\Classe;
 use App\Entity\SchoolYear;
 use App\Entity\School;
+use App\Entity\Subject;
 use App\Entity\Student;
 use App\Entity\Speciality;
 use App\Repository\SpecialityRepository;
@@ -107,9 +109,11 @@ final class StudentAttendanceController extends AbstractController
                     COUNT(sa.id) as totalCount,
                     sa.date as dateRecorded,
                     sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
                     CONCAT(u.userName, \' \', u.userLastName) as recordedBy
                 FROM App\Entity\StudentAttendance sa
                 JOIN sa.registration r
+                JOIN sa.subject sb
                 JOIN sa.user u
                 JOIN r.student s
                 LEFT JOIN s.classe c
@@ -142,9 +146,11 @@ final class StudentAttendanceController extends AbstractController
                     COUNT(sa.id) as totalCount,
                     sa.date as dateRecorded,
                     sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
                     CONCAT(u.userName, \' \', u.userLastName) as recordedBy
                 FROM App\Entity\StudentAttendance sa
                 JOIN sa.registration r
+                JOIN sa.subject sb
                 JOIN sa.user u
                 JOIN r.student s
                 LEFT JOIN s.classe c
@@ -177,9 +183,11 @@ final class StudentAttendanceController extends AbstractController
                     COUNT(sa.id) as totalCount,
                     sa.date as dateRecorded,
                     sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
                     CONCAT(u.userName, \' \', u.userLastName) as recordedBy
                 FROM App\Entity\StudentAttendance sa
                 JOIN sa.registration r
+                JOIN sa.subject sb
                 JOIN sa.user u
                 JOIN r.student s
                 LEFT JOIN s.classe c
@@ -256,9 +264,11 @@ final class StudentAttendanceController extends AbstractController
                 COUNT(sa.id) as totalCount,
                 sa.date as dateRecorded,
                 sa.time as timeRecorded,
+                sb.subjectLabel as subject,
                 CONCAT(u.userName, \' \', u.userLastName) as recordedBy
             FROM App\Entity\StudentAttendance sa
             JOIN sa.registration r
+            JOIN sa.subject sb
             JOIN sa.user u
             JOIN r.student s
             WHERE (:classeId IS NULL OR s.classe = :classeId)
@@ -284,7 +294,12 @@ final class StudentAttendanceController extends AbstractController
 
 
     #[Route('/new/{specialityId}', name: 'app_student_attendance_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, int $specialityId): Response
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        int $specialityId,
+        CurrentUserService $currentUserService,
+        ): Response
     {
         $currentUser = $this->getUser();
         $roles = [];
@@ -303,12 +318,13 @@ final class StudentAttendanceController extends AbstractController
         }
         $hasAccess = (bool) array_intersect($roles, $allowed);
  
-
         $studentAttendance = new StudentAttendance();
-        $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
+        $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance, [
+            'user' => $this->getUser(),
+        ]);
         $form->handleRequest($request);
 
-        // Récupérer la specialite
+        // Récupérer la specialite 
         $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
         if (!$speciality) {
             throw $this->createNotFoundException('Speciality not found');
@@ -330,6 +346,7 @@ final class StudentAttendanceController extends AbstractController
             ->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $subject = $form->get('subject')->getData();
             foreach ($registrations as $registration) {
                 if (in_array($registration->getId(), $present)) {
                     $status = 1; // Présent
@@ -343,6 +360,7 @@ final class StudentAttendanceController extends AbstractController
                 $studentAttendance->addRegistration($registration);
                 $studentAttendance->setUser($this->getUser());
                 $studentAttendance->setStatus($status);
+                $studentAttendance->setSubject($subject);
                 $entityManager->persist($studentAttendance);
             }
             $entityManager->flush();
@@ -355,6 +373,9 @@ final class StudentAttendanceController extends AbstractController
                 return $this->redirectToRoute('app_dashboard', [], Response::HTTP_SEE_OTHER);
             }
         }
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $user = $this->getUser();
 
         return $this->render('student_attendance/new.html.twig', [
             'student_attendance' => $studentAttendance,

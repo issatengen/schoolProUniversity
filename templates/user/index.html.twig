@@ -76,7 +76,7 @@
                         <td> {{(subject.hours * subject.hourlyRate)|number_format(0, ',', ' ')}} F</td>
                         {% if loop.first %}
                             {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
-                            <td rowspan="{{ countRoles }}">
+                            <td rowspan="{{ rowcount }}">
                                 {%  for school in user.school %}
                                     <span class="badge bg-info">{{ school.code }} </span>{% if not loop.last %}, {% endif %}
                                 {% endfor %}

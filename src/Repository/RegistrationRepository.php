@@ -66,7 +66,7 @@ class RegistrationRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('r')
             ->join('r.student', 's')
             ->join('s.classe', 'c')
-            ->join('c.school', 'sc')
+            ->join('c.school', 'sc') 
             ->join('r.schoolYear', 'sy')
             ->where('sc.id = :schoolId')
             ->andWhere('sy.id = :schoolYearId')

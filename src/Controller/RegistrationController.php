@@ -11,15 +11,32 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService;
 
 #[Route('/registration')]
 final class RegistrationController extends AbstractController
 {
     #[Route(name: 'app_registration_index', methods: ['GET'])]
-    public function index(RegistrationRepository $registrationRepository): Response
-    {
+    public function index(
+        RegistrationRepository $registrationRepository,
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        CurrentUserService $currentUserService
+        ): Response
+    { 
+        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+
+        $schoolId = $currentSchool->getId();
+        $schoolYearId = $currentSchoolYear->getId();
+
         return $this->render('registration/index.html.twig', [
-            'registrations' => $registrationRepository->findAll(),
+            'registrations' => $registrationRepository->findRegistrationsForSchoolAndYear($schoolId, $schoolYearId),
         ]);
     }
 

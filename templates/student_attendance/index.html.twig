@@ -30,8 +30,8 @@
                             <option value="">Toutes les specialités</option>
                             {% for speciality in specialities %}
                                 <option value="{{ speciality.id }}" 
-                                        {{ selected_speciality is defined and selected_speciality == speciality.id ? 'selected' : '' }}>
-                                    {{ speciality.specialityCode }} - {{ speciality.specialityLabel }}
+                                    {{ selected_speciality is defined and selected_speciality == speciality.id ? 'selected' : '' }}>
+                                    {{ speciality.specialityLabel }} - {{ speciality.level.code }}
                                 </option>
                             {% endfor %}
                         </select>
@@ -79,7 +79,7 @@
         <table class="table datatable table-bordered table-hover table-sm" id="table" style="font-size:0.8rem">
             <thead>
                 <tr>
-                    <th style="width: 15%">{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
+                    <th style="width: 15%">{{ trans['teacher'] }}/{{ trans['subject'] }}</th>
                     <th style="width: 20%">{{ trans['student'] }}</th>
                     <th style="width: 15%">Date /{{ trans['time'] }}</th>
                     <th style="width: 10%">{{ trans['present'] }}</th>
@@ -93,7 +93,7 @@
             {% for stat in student_stats %}
                 <tr>
                     <td>
-                        {{ stat['recordedBy'] }}
+                        {{ stat['recordedBy'] }} / {{ stat['subject'] }}
                     </td>
                     <td>
                         {{ stat['studentName'] }} - {{ stat['matricule'] }}

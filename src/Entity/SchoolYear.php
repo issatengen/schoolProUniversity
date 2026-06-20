@@ -57,6 +57,9 @@ class SchoolYear
     #[ORM\OneToMany(targetEntity: SchoolLevel::class, mappedBy: 'schoolYear')]
     private Collection $schoolLevels;
 
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $status = null;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
@@ -241,6 +244,18 @@ class SchoolYear
                 $schoolLevel->setSchoolYear(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }

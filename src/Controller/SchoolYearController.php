@@ -11,18 +11,34 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Attribute\Route; 
+use App\Service\CurrentUserService;
 
 #[Route('/school/year')]
 final class SchoolYearController extends AbstractController
 {
 
     #[Route(name: 'app_school_year_index', methods: ['GET'])]
-    public function index(SchoolYearRepository $schoolYearRepository): Response
+    public function index(
+        SchoolYearRepository $schoolYearRepository,
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        CurrentUserService $currentUserService
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+        if (!$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
+        // 2. Récupérer le contexte
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+
         return $this->render('school_year/index.html.twig', [
             'school_years' => $schoolYearRepository->findAll(),
         ]);

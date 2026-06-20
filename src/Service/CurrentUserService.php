@@ -125,13 +125,18 @@ class CurrentUserService
 
     public function isAdmin(): bool
     {
-        $allowedRoles = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN', 'PROMO', 'ROLE_PROMO', 'CORDO'];
+        $allowedRoles = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN', 'PROMO','PROMOTEUR', 'ROLE_PROMO'];
         return $this->hasRole($allowedRoles);
+    }
+
+    public function isDean(): bool
+    {
+        return $this->hasRole(['DEAN', 'CORDO', 'COORDO', 'CORDONATEUR', 'COORDONATEUR']);
     }
 
     public function isTeacher(): bool
     {
-        return $this->hasRole(['TEACHER', 'ROLE_TEACHER']);
+        return $this->hasRole(['TEACHER', 'ROLE_TEACHER', 'ENSEIGNANT']);
     }
 
     public function isStudent(): bool
@@ -140,7 +145,7 @@ class CurrentUserService
     }
     public function isAccountant(): bool
     {
-        return $this->hasRole(['ACCOUNTANT', 'ROLE_ACOUNTANT','COMPTABLE']);
+        return $this->hasRole(['ACCOUNTANT', 'ROLE_ACOUNTANT', 'COMPTABLE', 'BURSAR', 'INTENDANT']);
     }
 
     public function hasValidRole(): bool
@@ -162,6 +167,20 @@ class CurrentUserService
         return $this->isAdmin();
     }
 
+    public function hasDeanAccess(): bool
+    {
+        if (!$this->getCurrentUser()) {
+            return false;
+        }
+
+        $context = $this->getContext();
+        if (!$context['schoolId']) {
+            return false;
+        }
+
+        return $this->isDean();
+    }
+
     public function hasAccountantAccess(): bool
     {
         if (!$this->getCurrentUser()) {
@@ -173,7 +192,7 @@ class CurrentUserService
             return false;
         }
 
-        return $this->isAdmin();
+        return $this->isAccountant();
     }
 
     public function hasStudentAccess(): bool
@@ -222,6 +241,8 @@ class CurrentUserService
         return array_merge($context, [
             'roles' => $roles,
             'isAdmin' => $this->isAdmin(),
+            'isAccountant' => $this->isAccountant(),
+            'isDean' => $this->isDean(),
             'isTeacher' => $this->isTeacher(),
             'isStudent' => $this->isStudent(),
             'hasRoles' => !empty($roles),

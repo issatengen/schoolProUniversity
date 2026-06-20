@@ -24,39 +24,9 @@ final class UserController extends AbstractController
         Request $request, 
         EntityManagerInterface $entityManager, 
         UserRepository $userRepository,
-        CurrentUserService $currentUserService
+        CurrentUserService $currentUserService,
         ): Response
     {
-        // if ($this->getUser() == null) {
-        //     return $this->redirectToRoute('app_login');
-        // }
-
-        // $session = $request->getSession();
-        // $schoolYearId = $session->get('school_year_id');
-        // $schoolId = $session->get('current_school_id');
-        
-        // if ($schoolYearId && $schoolId) {
-        //     $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
-        //     $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
-        // }
-        
-        // $userId = $this->getUser()->getId();
-
-        // $roles = $userRepository->getRolesForSchool($userId, $schoolId);
-
-        // if (empty($roles)) {
-        //     $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
-        //     return $this->redirectToRoute('app_select_school');
-        // }
-        
-        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        // $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
-        // $hasAccess = (bool) array_intersect($roles, $allowed);
-        
-        // if (!$hasAccess) {
-        //     $this->addFlash('error', 'You do not have permission to access this page.');
-        //     return $this->redirectToRoute('app_dashboard');
-        // }
 
         if (!$currentUserService->hasAdminAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');

@@ -66,7 +66,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->join('u.userSchoolAssignments', 'usa')
             ->join('usa.role', 'r')
             ->where('s.id = :schoolId')
-            ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ADMIN', 'ETUDIANT', 'STUDENT', 'PROMO')")
+            ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ETUDIANT', 'STUDENT')")
             ->setParameter('schoolId', $school->getId())
             ->orderBy('u.userName', 'ASC') // Order by userName in ascending order
             ->getQuery()

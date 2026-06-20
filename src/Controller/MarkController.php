@@ -18,23 +18,43 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService;
 
 #[Route('/mark')]
 final class MarkController extends AbstractController
 {
 
     #[Route(name: 'app_mark_index', methods: ['GET'])]
-    public function index(MarkRepository $markRepository, EntityManagerInterface $entityManager): Response
+    public function index(
+        MarkRepository $markRepository, 
+        EntityManagerInterface $entityManager,
+        Request $request, 
+        CurrentUserService $currentUserService
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $context = $currentUserService->getContext();
+        $schoolId = $context['school'];
+        $schoolYearId = $context['schoolYear'];
 
         // Get all marks with their registrations
         $marks = $markRepository->createQueryBuilder('m')
             ->leftJoin('m.registration', 'r')
             ->leftJoin('r.student', 's')
             ->leftJoin('s.classe', 'c')
+            ->join('c.schoolYear', 'sy')
+            ->join('c.school', 'sc')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
             ->addSelect('r', 's', 'c')
             ->orderBy('m.date', 'DESC')
             ->getQuery()
@@ -47,8 +67,21 @@ final class MarkController extends AbstractController
     }
 
     #[Route('/new/{student}', name: 'app_mark_new', methods: ['GET', 'POST'])]
-    public function new($student, Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        $student, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess() || !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $stud = $entityManager->getRepository(Student::class)->find($student);
         if (!$stud) {
             throw $this->createNotFoundException('No student found for id ' . $student);
@@ -110,12 +143,21 @@ final class MarkController extends AbstractController
     }
 
     #[Route('/newMarks/{specialityId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
-    public function newMarks($specialityId, Request $request, EntityManagerInterface $entityManager): Response
+    public function newMarks(
+        $specialityId, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
         // ✅ Vérifier l'authentification
         $user = $this->getUser();
         if (!$user) {
             return $this->redirectToRoute('app_login');
+        }
+        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess() || !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         $form = $this->createForm(BulkMarksFormType::class, null, [
@@ -172,7 +214,7 @@ final class MarkController extends AbstractController
             $postedMarks = $request->request->all()['marks'] ?? [];
 
             $sequence = $form->get('sequence')->getData();
-            $subject = $form->get('subject')->getData();
+            $subject = $form->get('subject')->getData(); 
             $user = $this->getUser();
             $markDate = new \DateTime();
 

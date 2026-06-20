@@ -48,7 +48,7 @@ class UserSchoolAssignmentRepository extends ServiceEntityRepository
             ->join('usa.user','u')
             ->join('usa.school','s')
             ->where('s.id = :schoolId')
-            ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ADMIN', 'ETUDIANT', 'STUDENT', 'PROMO')")
+            ->andWhere("r.roleCode NOT IN ('SUPERADMIN','ETUDIANT', 'STUDENT')")
             ->setParameter('schoolId', $school->getId())
             ->orderBy('u.userName', 'ASC') // Order by userName in ascending order
             ->getQuery()

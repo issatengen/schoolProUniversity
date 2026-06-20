@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService; 
 
 final class ManagementController extends AbstractController
 {
@@ -27,11 +28,16 @@ final class ManagementController extends AbstractController
         StudentRepository $studentRepository,
         RegistrationRepository $registrationRepository,
         EntityManagerInterface $entityManager,
-        Request $request = null
+        Request $request = null,
+        CurrentUserService $currentUserService
     ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
+        }
+        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         // ✅ Récupération sécurisée de l'année scolaire
@@ -63,32 +69,17 @@ final class ManagementController extends AbstractController
             }
         }
         
-        // ✅ Si aucune année scolaire en session, prendre la plus récente
-        if ($totalStudents === 0) {
-            $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)
-                ->findOneBy([], ['id' => 'DESC']);
-            
-            if ($lastSchoolYear) {
-                $currentSchoolYearLabel = $lastSchoolYear->getSchoolYearLabel();
-                $totalStudents = $studentRepository->countStudent($lastSchoolYear->getId());
-            } else {
-                // ✅ Dernier recours : compter tous les étudiants
-                $totalStudents = $studentRepository->count([]);
-            }
-        }
-        
         $payments = $paymentRepository->getpaymentsForSchoolAndYear($schoolId, $schoolYearId);
-        $deductions = $deductionRepository->findAll(); 
-        $installments = $installmentRepository->findAll();
+        $deductions = $deductionRepository->thisSchoolThisYear($schoolId, $schoolYearId); 
+        $installments = $installmentRepository->getSchoolInstallments($schoolId, $schoolYearId);
 
         // $schoolFeesTotal = array_sum(array_map(static fn($item) => $item->getFees() ?? 0, $schoolFees));
         $paymentsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $payments));
         $deductionsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $deductions));
-        $recentPayments = $paymentRepository->findBy([], ['date' => 'DESC'], 5);
+        $recentPayments = $paymentRepository->getRecentpaymentsForSchoolAndYear($schoolId, $schoolYearId);
         $recentDeductions = $deductionRepository->findBy([], ['date' => 'DESC'], 5);
 
         return $this->render('management/index.html.twig', [
-            'controller_name' => 'ManagementController',
             'schoolFeesCount' => count($schoolFees), 
             // 'schoolFeesTotal' => $schoolFeesTotal,
             'paymentsCount' => count($payments),

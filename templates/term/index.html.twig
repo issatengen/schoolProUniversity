@@ -39,14 +39,16 @@
                 <tr>
                     <th>{{ trans['code'] }}</th>
                     <th>{{ trans['label'] }}</th>
+                    <th>{{ trans['status'] }}</th>
                     <th>actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for term in terms %} 
                 <tr>
-                    <td>{{ term.termCode }}</td>
-                    <td>{{ term.termLabel }}</td>
+                    <td>{{ term['term_code'] }}</td>
+                    <td>{{ term['term_label'] }}</td>
+                    <td>{{ term['status'] }}</td>
                     <td>
                         <a href="{{ path('app_term_show', {'id': term.id}) }}" class="btn btn-sm btn-info" title="Show term to edit or delete">
                             <i class="bi bi-eye-fill"></i>

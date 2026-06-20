@@ -56,4 +56,22 @@ class PaymentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function getRecentpaymentsForSchoolAndYear($schoolId, $schoolYearId): array
+    {
+        return $this->createQueryBuilder('p')
+            ->join('p.registration', 'r')
+            ->join('r.student', 's')
+            ->join('s.classe', 'c')
+            ->join('c.school', 'sc')
+            ->join('r.schoolYear', 'sy')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->orderBy('p.date', 'DESC')
+            ->setMaxResults(5)  //  Limite à 5 résultats
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
+            ->getQuery()
+            ->getResult();
+    }
 }

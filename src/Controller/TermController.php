@@ -10,19 +10,38 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService; 
 
 #[Route('/term')]
 final class TermController extends AbstractController
 {
 
     #[Route(name: 'app_term_index', methods: ['GET'])]
-    public function index(TermRepository $termRepository): Response
+    public function index(
+        TermRepository $termRepository,
+        CurrentUserService $currentUserService,
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+        if (!$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
+        // 2. Récupérer le contexte
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+        $currentUserId = $currentUserService->getCurrentUserId();
+        $schoolId = $currentSchool->getId();
+        $schoolYearId = $currentSchoolYear->getId();
+
         return $this->render('term/index.html.twig', [
-            'terms' => $termRepository->findAll(),
+            'terms' => $termRepository->getTermsForSchoolAndYear($schoolId, $schoolYearId),
         ]);
     }
 
