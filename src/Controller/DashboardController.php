@@ -604,6 +604,12 @@ class DashboardController extends AbstractController
             'schoolYear' => $currentSchoolYear
         ]);
 
+        if (!$registrationForThisYear) {
+            $this->addFlash('error', 'Pas d\'inscription pour cette année');
+            return $this->redirectToRoute('app_logout');
+        }
+
+
         return $this->render('dashboard/student.html.twig', [
             'student' => $student,
             'marksData' => $marksData,
