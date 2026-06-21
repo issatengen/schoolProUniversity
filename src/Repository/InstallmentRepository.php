@@ -40,18 +40,26 @@ class InstallmentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
-    public function getInstallments($specialityId): array
+    public function getInstallments($specialityId, $schoolId, $schoolYearId): array
     {
         $conn = $this->getEntityManager()->getConnection();
         $sql = '
         SELECT i.label, i.start_date, i.end_date, i.amount 
         FROM installment_speciality_classe isc 
         JOIN installment i ON i.id=isc.installment_id 
+        JOIN schoolFees sf ON sf.id=isc.speciality_classe_id
+        JOIN classe c ON c.id=sf.classe_id
+        JOIN school sc ON sc.id=c.school_id
+        JOIN school_Year sy ON sy.id=c.shool_year_id
         WHERE isc.speciality_classe_id = :specialityId
+        AND sc.id= :schoolId
+        AND sY.id= :schoolYearId
         ORDER BY i.start_date
         ';
         $stmt = $conn->prepare($sql);
         $stmt->bindValue('specialityId', (int) $specialityId, \PDO::PARAM_INT);
+        $stmt->bindValue('schoolId', (int) $schoolId, \PDO::PARAM_INT);
+        $stmt->bindValue('schoolYearId', (int) $schoolYearId, \PDO::PARAM_INT);
         $result = $stmt->executeQuery();
         return $result->fetchAllAssociative();
     }

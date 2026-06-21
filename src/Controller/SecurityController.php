@@ -31,7 +31,7 @@ class SecurityController extends AbstractController
         ]);
         // fisrt connection, create admin user
          return $this->redirectToRoute('app_login');
-    }
+    } 
 
     #[Route(path: '/logout', name: 'app_logout')]
     public function logout(): void

@@ -42,18 +42,21 @@
                     let year = date.getFullYear();
                     printWindow.document.write('<!DOCTYPE html>');
                     printWindow.document.write('<meta charset="UTF-8">');
-                    printWindow.document.write('<title> Report '+ year +'</title>')
+                    printWindow.document.write('<title> Rapport '+ year +'</title>')
                     printWindow.document.write('<style>');
                     printWindow.document.write(`
                         @page {
                             size: A4;
-                            margin: 2cm;
+                            margin: 1cm;
                         }
                         body {
-                            font-family: Arial, sans-serif;
+                            font-family: 'Times New Roman', 'Georgia', 'Cambria', serif;
                             margin: 0;
-                            padding: 10px;
-                            font-size: 12pt;
+                            padding: 10mm;
+                            font-size: 11pt;
+                            line-height: 1.4;
+                            background: white;
+                            color: #1a1a1a;
                         }
                         h3 {
                             text-align: center;

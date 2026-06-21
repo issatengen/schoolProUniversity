@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Coefficient;
 use App\Entity\School;
+use App\Entity\SchoolYear;
 use App\Form\CoefficientForm;
 use App\Repository\CoefficientRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CoefficientController extends AbstractController
 {
     #[Route(name: 'app_coefficient_index', methods: ['GET'])]
-    public function index(Request $request, CoefficientRepository $coefficientRepository): Response
+    public function index(Request $request, CoefficientRepository $coefficientRepository, EntityManagerInterface $entityManager ): Response
     {
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');

@@ -50,7 +50,7 @@ class SpecialityClasseRepository extends ServiceEntityRepository
         return (float) $result->fetchOne();
     }
     // this function is called in the PaymentController to get the fees for a student when we view his payment details
-    public function getStudentSpecialityFees($specialityId, $levelId): float
+    public function getStudentSpecialityFees($specialityId, $levelId, $school, $schoolYear): float
     {
         $conn = $this->getEntityManager()->getConnection();
         
@@ -58,14 +58,21 @@ class SpecialityClasseRepository extends ServiceEntityRepository
             SELECT sc.fees
             FROM schoolFees sc
             JOIN speciality sp ON sp.id=sc.speciality_id
+            JOIN classe c ON c.id=sc.classe_id
+            JOIN school s ON s.id = c.school_id
+            JOIN school_year sy ON sy.id=c.shool_year_id
             JOIN level l ON l.id=sc.level_id 
             WHERE sc.speciality_id=:specialityId
             AND sc.level_id=:levelId
+            AND s.id = :school
+            AND sy.id = :schoolYear
         ';
         
         $stmt = $conn->prepare($sql);
         $stmt->bindValue('specialityId', (int) $specialityId, \PDO::PARAM_INT);
         $stmt->bindValue('levelId', (int) $levelId, \PDO::PARAM_INT);
+        $stmt->bindValue('school', (int) $school, \PDO::PARAM_INT);
+        $stmt->bindValue('schoolYear', (int) $schoolYear, \PDO::PARAM_INT);
         $result = $stmt->executeQuery()->fetchOne();
         
         return $result ? (float)$result : 0.0;

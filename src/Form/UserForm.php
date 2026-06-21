@@ -42,13 +42,13 @@ class UserForm extends AbstractType
                         ->orderBy('s.subjectLabel', 'ASC');
                 },
             ])
-            // ->add('roll', EntityType::class, [
-            //     'class' => Role::class,
-            //     'choice_label' => 'roleLabel',
-            //     'expanded' => true,
-            //     'multiple' => true,
-            //     'required' => false,
-            // ])
+            ->add('roll', EntityType::class, [
+                'class' => Role::class,
+                'choice_label' => 'roleLabel',
+                'expanded' => true,
+                'multiple' => true,
+                'required' => false,
+            ])
             // ->add('accessLevel', EntityType::class, [
             //     'class' => AccessLevel::class,
             //     'choice_label' => 'value',

@@ -94,7 +94,7 @@
                     <td>
                         {% if payment.registration %}
                             {% for registration in payment.registration %}
-                                <a href="{{ path('app_payment_by_class', {'classCode': registration.student.classe.classCode}) }}" class="badge bg-light text-primary-emphasis" title="View payment details">
+                                <a href="{{ path('app_payment_by_class', {'specialityCode': registration.student.speciality.specialityCode, 'levelId': registration.student.speciality.level.id}) }}" class="badge bg-light text-primary-emphasis" title="View payment details">
                                     {{ registration.student.speciality.specialityLabel ~ ' ' ~ registration.student.speciality.level.code }}
                                 </a>
                             {% endfor %}
@@ -109,11 +109,14 @@
                         <a href="{{ path('app_payment_edit', {'id': payment.id}) }}" class="btn btn-primary btn-sm">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        {% for p in payment.registration %}
-                            <a href="{{ path('app_payment_view', {'id': p.id}) }}" class="btn btn-warning btn-sm" title="View payment details">
+                        {% for r in payment.registration %}
+                            <a href="{{ path('app_payment_view', {'id': r.id}) }}" class="btn btn-warning btn-sm" title="View payment details">
                                 <i class="bi bi-list"></i>
                             </a>
-                            <a href="{{ path('app_payment_newPayment', {'id': p.id}) }}" class="btn btn-secondary btn-sm">
+                            <a href="{{ path('app_payment_newPayment', {'id': r.id}) }}" class="btn btn-secondary btn-sm">
+                                <i class="bi bi-plus"></i>
+                            </a>
+                            <a href="{{ path('app_payment_history', {'studentId': r.student.id}) }}" class="btn btn-secondary btn-sm">
                                 <i class="bi bi-plus"></i>
                             </a>
                         {% endfor %}

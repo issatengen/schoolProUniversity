@@ -35,7 +35,7 @@ final class ManagementController extends AbstractController
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
-        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasAccountantAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }

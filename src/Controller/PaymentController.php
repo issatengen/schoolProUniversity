@@ -8,7 +8,9 @@ use App\Repository\InstallmentRepository;
 use App\Repository\RegistrationRepository;
 use App\Entity\PaymentReason;
 use App\Entity\Payment;
+use App\Entity\Speciality;
 use App\Entity\School;
+use App\Entity\Level;
 use App\Entity\SchoolYear;
 use App\Form\PaymentForm;
 use App\Repository\PaymentRepository;
@@ -33,7 +35,7 @@ final class PaymentController extends AbstractController
         CurrentUserService $currentUserService
         ): Response
     {
-        if (!$currentUserService->hasAccountantAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -96,7 +98,7 @@ final class PaymentController extends AbstractController
         CurrentUserService $currentUserService
     ): Response
     {
-        if (!$currentUserService->hasAccountantAccess()) {
+       if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -140,7 +142,11 @@ final class PaymentController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_payment_show', methods: ['GET'])]
-    public function show(Payment $payment, Request $request, EntityManagerInterface $entityManager,): Response
+    public function show(
+        Payment $payment, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        ): Response
     {
         if ($request) {
             $session = $request->getSession();
@@ -201,8 +207,17 @@ final class PaymentController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_payment_delete', methods: ['POST'])]
-    public function delete(Request $request, Payment $payment, EntityManagerInterface $entityManager): Response
+    public function delete(
+        Request $request, 
+        Payment $payment, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if (!$currentUserService->hasAccountantAccess() && !$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         if ($this->isCsrfTokenValid('delete'.$payment->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($payment);
             $entityManager->flush();
@@ -217,13 +232,9 @@ final class PaymentController extends AbstractController
         Request $request,
         InstallmentRepository $installmentRepository,
         SpecialityClasseRepository $specialityClasseRepository,
-        CurrentUserService $currentUserService
+        CurrentUserService $currentUserService,
         ): Response
     {
-        // if (!$currentUserService->hasAccountantAccess()) {
-        //     $this->addFlash('error', 'Accès non autorisé.');
-        //     return $this->redirectToRoute('app_dashboard');
-        // }
         $registration = $entityManager->getRepository(Registration::class)->find($id);
         
         if (!$registration) {
@@ -231,23 +242,46 @@ final class PaymentController extends AbstractController
         }
 
         $registrationId = $registration->getId();
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        $school = $entityManager->getRepository(School::class)->find($schoolId);
+        $schoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
 
         // All payments for this registration
         $payments = $entityManager->createQuery('
             SELECT p FROM App\Entity\Payment p 
             JOIN p.registration r 
+            JOIN r.student st
+            JOIN st.classe c
+            JOIN r.schoolYear sy
+            JOIN c.school sc
             WHERE r.id = :regId
+            AND sc.id = :school
+            AND sy.id = :schoolYear
         ')
             ->setParameter('regId', $registrationId)
+            ->setParameter('school', $school)
+            ->setParameter('schoolYear', $schoolYear)
             ->getResult();
 
+        
         // All deductions for this registration
         $deductions = $entityManager->createQuery('
             SELECT d FROM App\Entity\Deduction d 
             JOIN d.registration r 
+            JOIN r.student st
+            JOIN st.classe c
+            JOIN r.schoolYear sy
+            JOIN c.school sc
             WHERE r.id = :regId
+            AND sc.id = :school
+            AND sy.id = :schoolYear
         ')
             ->setParameter('regId', $registrationId)
+            ->setParameter('school', $school)
+            ->setParameter('schoolYear', $schoolYear)
             ->getResult();
 
         // Total paid for this registration
@@ -255,10 +289,18 @@ final class PaymentController extends AbstractController
             SELECT SUM(p.amount) 
             FROM App\Entity\Payment p 
             JOIN p.registration r 
+            JOIN r.student st
+            JOIN st.classe c
+            JOIN r.schoolYear sy
+            JOIN c.school sc
             WHERE r.id = :regId
+            AND sc.id = :school
+            AND sy.id = :schoolYear
         ')
             ->setParameter('regId', $registrationId)
-            ->getSingleScalarResult();
+            ->setParameter('school', $school)
+            ->setParameter('schoolYear', $schoolYear)
+            ->getResult();
 
         $student = $registration->getStudent();
         $classe = $student->getClasse();
@@ -268,7 +310,7 @@ final class PaymentController extends AbstractController
         $levelId = $level->getId();
         
 
-        $fees = $specialityClasseRepository->getStudentSpecialityFees($specialityId,$levelId);
+        $fees = $specialityClasseRepository->getStudentSpecialityFees($specialityId,$levelId,$school->getId(),$schoolYear->getId());
         
         // Find the specific fee record for this student's speciality and level
         $specialityClasse = $entityManager->getRepository(SpecialityClasse::class)->findOneBy([
@@ -279,7 +321,7 @@ final class PaymentController extends AbstractController
             // Aucune combinaison trouvée
             $installments = [];
         } else {
-            $installments = $installmentRepository->getInstallments($specialityClasse->getId());
+            $installments = $installmentRepository->getInstallments($specialityClasse->getId(), $school->getId(), $schoolYear->getId());
         }
 
 
@@ -309,7 +351,7 @@ final class PaymentController extends AbstractController
         CurrentUserService $currentUserService
         ): Response
     {
-        if (!$currentUserService->hasAccountantAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -339,21 +381,26 @@ final class PaymentController extends AbstractController
         ]);
 
     }
-    #[Route('/viewbyclass/{classCode}', name: 'app_payment_by_class', methods: ['POST', 'GET'])]
+    #[Route('/viewbyclass/{specialityCode}/{levelId}', name: 'app_payment_by_class', methods: ['POST', 'GET'])]
     public function viewByClass(
         Request $request, 
         EntityManagerInterface $entityManager, 
-        $classCode,
+        $specialityCode,
+        $levelId,
         CurrentUserService $currentUserService
         ): Response
     {   
-        if (!$currentUserService->hasAccountantAccess()) {
+        if (!$currentUserService->hasAccountantAccess() && !$currentUserService->hasAdminAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
-        $classId = $entityManager->getRepository(Classe::class)->findOneBy(['classCode' => $classCode]);     
-        if (!$classId) {
-            throw $this->createNotFoundException('Class Code not provided');
+        $context = $currentUserService->getContext();
+        $school = $context['school'];
+        $schoolYear = $context['schoolYear'];
+        $specialityId = $entityManager->getRepository(Speciality::class)->findOneBy(['specialityCode' => $specialityCode]);  
+        $level = $entityManager->getRepository(Level::class)->find($levelId);
+        if (!$specialityId && !$level) {
+            throw $this->createNotFoundException('Erreur de paramètres');
         }
         
         $payments = $entityManager->createQuery('
@@ -367,16 +414,29 @@ final class PaymentController extends AbstractController
                 sc.fees as totalFees
             FROM App\Entity\Student s
             JOIN s.classe c
+            JOIN c.school sc
             LEFT JOIN s.speciality sp
+            LEFT JOIN sp.level l
             LEFT JOIN s.registrations r
+            LEFT JOIN r.schoolYear sy
             LEFT JOIN r.payments p
             LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
-            WHERE c.id = :classId
-            GROUP BY s.id, s.studentName, s.matricule, sp.specialityCode, sc.fees
+            WHERE sp.id = :specialityId
+            AND l.id = :level
+            AND sc.id = :school
+            AND sy.id = :schoolYear
+            GROUP BY s.studentName, s.matricule, sp.specialityCode, sc.fees
             ORDER BY sp.specialityCode ASC, s.studentName ASC
         ')
-        ->setParameter('classId', $classId)
+        ->setParameter('specialityId', $specialityId)
+        ->setParameter('level', $level)
+        ->setParameter('school', $school)
+        ->setParameter('schoolYear', $schoolYear)
         ->getResult();
+
+        dump($school);
+        dump($schoolYear);
+        die();
         
         
         // Calculer les totaux
@@ -391,7 +451,7 @@ final class PaymentController extends AbstractController
             'payments' => $payments,
             'totalFees' => $totalFees,
             'totalPaid' => $totalPaid,
-            'classe' => $classId,
+            'speciality' => $specialityId,
             'balance' => $totalFees - $totalPaid,
         ]);
     }
@@ -404,7 +464,7 @@ final class PaymentController extends AbstractController
         CurrentUserService $currentUserService
         ): Response
     {
-        if (!$currentUserService->hasAccountantAccess()) {
+        if (!$currentUserService->hasAccountantAccess() && !$currentUserService->hasAdminAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -427,5 +487,53 @@ final class PaymentController extends AbstractController
             'registration' => $registration,
             'student' => $student
         ]);
+    }
+
+    #[Route('/new/{studentId}', name: 'app_payment_history', methods: ['GET', 'POST'])]
+    public function studentPaymentHistory(
+        $id,
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        CurrentUserService $currentUserService
+        ): Response
+    {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $student = $entityManager->getRepository(Student::class)->find($id);
+
+        if (!$student) {
+            throw $this->createNotFoundException('Etudiant introuvé');
+        }
+         $payments = $entityManager->createQuery('
+            SELECT 
+                s.id as studentId,
+                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                s.status as status,
+                s.matricule as matricule,
+                sp.specialityCode as specialityCode,
+                COALESCE(SUM(p.amount), 0) as totalPaid,
+                sc.fees as totalFees
+            FROM App\Entity\Student s
+            JOIN s.classe c
+            LEFT JOIN s.speciality sp
+            LEFT JOIN sp.level l
+            LEFT JOIN s.registrations r
+            LEFT JOIN r.payments p
+            LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
+            WHERE sp.id = :specialityId
+            AND l.id = :level
+            GROUP BY s.studentName, s.matricule, sp.specialityCode, sc.fees
+            ORDER BY sp.specialityCode ASC, s.studentName ASC
+        ')
+        ->setParameter('specialityId', $specialityId)
+        ->setParameter('level', $level)
+        ->getResult();
+
+        return $this->render('payment/studentPaymentHistory.html.twig', [
+            ''
+        ]);
+
     }
 }

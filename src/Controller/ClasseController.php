@@ -14,17 +14,28 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService;
 
 #[Route('/classe')]
 class ClasseController extends AbstractController
 {
 
     #[Route(name: 'app_classe_index', methods: ['GET'])]
-    public function index(ClasseRepository $classeRepository, EntityManagerInterface $entityManager, Request $request): Response
+    public function index(
+        ClasseRepository $classeRepository, 
+        EntityManagerInterface $entityManager, 
+        Request $request,
+        CurrentUserService $currentUserService
+        ): Response
     {
-        if ($this->getUser() == null) {
+        if ($this->getUser() == null) { 
             return $this->redirectToRoute('app_login');
         } 
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
@@ -55,8 +66,21 @@ class ClasseController extends AbstractController
     }
 
     #[Route('/new', name: 'app_classe_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if ($this->getUser() == null) { 
+            return $this->redirectToRoute('app_login');
+        } 
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() ) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $classe = new Classe();
         $form = $this->createForm(ClasseForm::class, $classe);
         $form->handleRequest($request);
@@ -132,8 +156,22 @@ class ClasseController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_classe_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Classe $classe, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request, 
+        Classe $classe, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if ($this->getUser() == null) { 
+            return $this->redirectToRoute('app_login');
+        } 
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
         $schoolId = $session->get('current_school_id');
@@ -163,8 +201,22 @@ class ClasseController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_classe_delete', methods: ['POST'])]
-    public function delete(Request $request, Classe $classe, EntityManagerInterface $entityManager): Response
+    public function delete(
+        Request $request, 
+        Classe $classe, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        if ($this->getUser() == null) { 
+            return $this->redirectToRoute('app_login');
+        } 
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         if ($this->isCsrfTokenValid('delete' . $classe->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($classe);
             $entityManager->flush();

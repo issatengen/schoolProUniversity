@@ -87,10 +87,10 @@
                             {% for term in terms %}
                                 <li>
                                     <a class="dropdown-item" href="#"
-                                       title="{{ trans['print'] ~ ' ' ~ term.termLabel }}"
+                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
                                        onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
                                     >
-                                        {{ term.termLabel }}
+                                        {{ term['term_label'] }}
                                     </a>
                                 </li>
                             {% endfor %}
@@ -104,10 +104,10 @@
                             {% for term in terms %}
                                 <li>
                                     <a class="dropdown-item" href="#"
-                                       title="{{ trans['print'] ~ ' ' ~ term.termLabel }}"
+                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
                                        onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
                                     >
-                                        {{ term.termLabel }}
+                                        {{ term['term_label'] }}
                                     </a>
                                 </li>
                             {% endfor %}
@@ -184,7 +184,7 @@
                                                 {% for term in terms %}
                                                     <li class="dropdown-item"> 
                                                         <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
-                                                            {{ term.termCode }}
+                                                            {{ term['term_code'] }} 
                                                             <i class="bi bi-printer-fill"></i>
                                                         </a>
                                                     </li>

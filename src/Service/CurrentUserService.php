@@ -109,7 +109,7 @@ class CurrentUserService
             return [];
         }
 
-        return $this->userRepository->getRolesForSchool($userId, $schoolId);
+        return $this->userRepository->getRolesForSchool($userId, $schoolId); 
     }
 
     public function hasRole(array|string $roles): bool
@@ -136,7 +136,7 @@ class CurrentUserService
 
     public function isTeacher(): bool
     {
-        return $this->hasRole(['TEACHER', 'ROLE_TEACHER', 'ENSEIGNANT']);
+        return $this->hasRole(['TEACHER', 'ROLE_TEACHER', 'ENSEIGNANT','ROLE_ENSEIGNANT']);
     }
 
     public function isStudent(): bool

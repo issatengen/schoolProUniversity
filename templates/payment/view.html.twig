@@ -111,7 +111,13 @@
                         {% set percentage = (payable > 0 and totalPaid|default(0) > 0) ? ((totalPaid / payable) * 100)|round : 0 %}
                         <div>
                             <h6 class="text-muted mb-1">{{ trans['financial_status']|default('Statut financier') }}</h6>
-                            <h3 class="mb-0">{{ percentage }}%</h3>
+                            <h3 class="mb-0">
+                                {% if percentage < 100 %}
+                                    {{ percentage }}%
+                                {% else %}
+                                    {{ percentage - percentage + 100 }}%
+                                {% endif %}
+                            </h3>
                         </div>
                         <div class="rounded-circle bg-success bg-opacity-10 p-3">
                             <i class="bi bi-calculator-fill text-success fs-4"></i>
@@ -144,7 +150,13 @@
                         <div class="col-6">
                             <div class="p-2 rounded" style="background: #f8f9fa;">
                                 <small class="text-muted d-block">{{ trans['remaining']|default('Reste') }}</small>
-                                <span class="fw-bold text-danger">{{ balance|default(0)|number_format(0, ',', ' ') }} FCFA</span>
+                                <span class="fw-bold text-danger">
+                                    {% if balance > 0 %}
+                                        {{ balance|default(0)|number_format(0, ',', ' ') }} FCFA
+                                    {% else %}
+                                        0 FCFA
+                                    {% endif %}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -197,7 +209,13 @@
         </tr>
         <tr>
             <td>{{ trans['remaining']|default('Reste') }}</td>
-            <td colspan="3" style="text-align:right; color: orangered">{{ balance|default(0)|number_format(0, ',', ' ') }} FCFA</td>
+            <td colspan="3" style="text-align:right; color: orangered">
+                {% if balance > 0 %}
+                    {{ balance|default(0)|number_format(0, ',', ' ') }} FCFA
+                {% else %}
+                    0 FCFA
+                {% endif %}
+            </td>
         </tr>
     </table>
     <table class="table table-hover">

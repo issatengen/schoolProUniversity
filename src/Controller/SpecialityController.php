@@ -117,7 +117,7 @@ final class SpecialityController extends AbstractController
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
         $schoolId = $session->get('current_school_id');
-        $currentSchoolYear = null;
+        $currentSchoolYear = null; 
         if ($schoolYearId) {
             $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
             $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);

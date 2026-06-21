@@ -89,6 +89,7 @@ class DashboardController extends AbstractController
             $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
             $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
             $schoolYearId = $session->get('school_year_id');
+            
             if ($schoolYearId) {
                 $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
             }
@@ -505,7 +506,7 @@ class DashboardController extends AbstractController
             $currentSchool = $entityManager->getRepository(School::class)->find($currentSchoolId);
         }
 
-        $qb = $entityManager->createQueryBuilder();
+        $qb = $entityManager->createQueryBuilder(); 
         $terms = $qb->select('DISTINCT t')
             ->from(Term::class, 't')
             ->join('t.schoolYear', 'sy')

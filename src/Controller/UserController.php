@@ -28,7 +28,7 @@ final class UserController extends AbstractController
         ): Response
     {
 
-        if (!$currentUserService->hasAdminAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -76,9 +76,14 @@ final class UserController extends AbstractController
         Request $request, 
         EntityManagerInterface $entityManager,
         #[Autowire('img/users')] string $location,
-        UserRepository $userRepository
+        UserRepository $userRepository,
+        CurrentUserService $currentUserService,
         ): Response
     {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
         $schoolId = $session->get('current_school_id');
@@ -153,8 +158,13 @@ final class UserController extends AbstractController
         User $user, 
         EntityManagerInterface $entityManager,
         #[Autowire('img/users')] string $location,
+        CurrentUserService $currentUserService,
         ): Response
     {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
 
@@ -191,8 +201,17 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]
-    public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function delete(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
     {
+        if (!$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         if ($this->isCsrfTokenValid('delete' . $user->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($user);
             $entityManager->flush();
@@ -201,9 +220,17 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
     }
     #[Route('/{id}/change-password', name: 'app_user_change_password', methods: ['GET', 'POST'])]
-    public function updatePassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function updatePassword(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
     {
-        // Récupération correcte des données POST
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $oldPassword = $request->request->get('oldPassword');
         $newPassword = $request->request->get('newPassword');
         $confirmPassword = $request->request->get('confirmPassword');
@@ -253,8 +280,18 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
     }
     #[Route('/{id}/reset-password', name: 'app_user_reset_password', methods: ['POST'])]
-    public function resetPassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
-    {        
+    public function resetPassword(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
+    {      
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+          
         $thisUser = $this->getUser();
         $thisUserPassword = $thisUser->getPassword();
         $admin_pass = $request->request->get('admin_pass');

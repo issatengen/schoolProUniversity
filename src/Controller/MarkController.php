@@ -36,7 +36,7 @@ final class MarkController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -78,7 +78,7 @@ final class MarkController extends AbstractController
         if (!$user) {
             return $this->redirectToRoute('app_login');
         }
-        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess() || !$currentUserService->hasTeacherAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -155,7 +155,7 @@ final class MarkController extends AbstractController
         if (!$user) {
             return $this->redirectToRoute('app_login');
         }
-        if (!$currentUserService->hasAdminAccess() || !$currentUserService->hasDeanAccess() || !$currentUserService->hasTeacherAccess()) {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
