@@ -98,6 +98,15 @@
                         </a>
                     </li>
                 {% endif %}
+                {% if '43' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_expense' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_expense_index') }}" title="{{ trans['registration'] }}s">
+                            <i class="bi bi-wallet2"></i>
+                            <span style="font-size:0.8rem">Dépenses</span>
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

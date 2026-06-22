@@ -77,6 +77,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'userAccount', cascade: ['persist', 'remove'])]
     private ?Student $student = null;
 
+    /**
+     * @var Collection<int, Expense>
+     */
+    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'createdBy')]
+    private Collection $expenses;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -86,6 +92,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->school = new ArrayCollection();
         $this->studentAttendances = new ArrayCollection();
         $this->userSchoolAssignments = new ArrayCollection();
+        $this->expenses = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -201,6 +208,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         $this->student = $student;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    public function getExpenses(): Collection
+    {
+        return $this->expenses;
+    }
+
+    public function addExpense(Expense $expense): static
+    {
+        if (!$this->expenses->contains($expense)) {
+            $this->expenses->add($expense);
+            $expense->setCreatedBy($this);
+        }
+
+        return $this;
+    }
+
+    public function removeExpense(Expense $expense): static
+    {
+        if ($this->expenses->removeElement($expense)) {
+            // set the owning side to null (unless already changed)
+            if ($expense->getCreatedBy() === $this) {
+                $expense->setCreatedBy(null);
+            }
+        }
 
         return $this;
     }

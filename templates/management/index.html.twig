@@ -27,23 +27,7 @@
     </div><!-- End Page Title -->
 
     <div class="row mb-2">
-        {# <div class="col-sm-6 col-md-3">
-            <div class="card shadow h-100" style="border-left: 5px solid #4c4eaf;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="card-title mb-1">All Fees</p>
-                            <h4 class="mb-0 fw-bold">{{ schoolFeesCount }}</h3>
-                        </div>
-                        <i class="bi bi-cash text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
-                    </div>
-                    <small class="text-muted">
-                        <a href="{{ path('app_speciality_classe_index') }}" class="text-decoration-none">Voir tous →</a>
-                    </small>
-                </div>
-            </div>
-        </div> #}
-        <a class="col-sm-6 col-md-4" href="{{ path('app_payment_index') }}" style="text-decoration: none;">
+        <a class="col-sm-6 col-md-3" href="{{ path('app_payment_index') }}" style="text-decoration: none;">
             <div class="card shadow" style="border-left: 5px solid #2225e9;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
@@ -55,13 +39,13 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <p class="text-muted small mb-1">Total</p>
-                            <h4 class="mb-0 text-primary-emphasis fw-bold">{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</h3>
+                            <h5 class="mb-0 text-primary-emphasis fw-bold">{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</h5>
                         </div>
                     </div>
                 </div>
             </div>
         </a>
-        <a class="col-sm-6 col-md-4" href="{{ path('app_deduction_index') }}" style="text-decoration: none;">
+        <a class="col-sm-6 col-md-3" href="{{ path('app_deduction_index') }}" style="text-decoration: none;">
             <div class="card shadow" style="border-left: 5px solid #07096d;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
@@ -73,17 +57,18 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <p class="text-muted small mb-1">Total</p>
-                            <h4 class="mb-0 text-primary-emphasis fw-bold">
+                            <h5 class="mb-0 text-primary-emphasis fw-bold">
                                 {% set totalDeduction = deductions|reduce((carry, deduction) => carry + (deduction.amount * (deduction.registration|length > 0 ? deduction.registration|length : 1)), 0) %}
                                 {{ totalDeduction|number_format(0,' ',' ') }} FCFA
                                 {# {{ totalAmount|number_format(0, ',', ' ') }} FCFA #}
-                            </h4>
+                            </h5>
                         </div>
                     </div>
                 </div>
             </div> 
         </a>
-        <div class="col-sm-6 col-md-4">
+        
+        <div class="col-sm-6 col-md-3">
             <div class="card shadow" style="border-left: 5px solid #51517e;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
@@ -95,9 +80,29 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <p class="text-muted small mb-1">{{ trans['net_to_receive'] }}</p>
-                            <h4 class="mb-0 text-primary-emphasis fw-bold">
+                            <h5 class="mb-0 text-primary-emphasis fw-bold">
                                {{ (totalGeneralFees - totalDeduction - paymentsTotal)|number_format(0, ',', ' ') }} FCFA
-                            </h4>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow" style="border-left: 5px solid #2c2c7e;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="card-title mb-1">Dépenses</p>
+                        </div>
+                        <i class="bi bi-piggy-bank text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-1">Dépense totale</p>
+                            <h5 class="mb-0 text-primary-emphasis fw-bold">
+                               {{ totalExpenses|number_format(0, ',', ' ') }} FCFA
+                            </h5>
                         </div>
                     </div>
                 </div>

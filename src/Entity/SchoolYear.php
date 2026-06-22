@@ -60,6 +60,12 @@ class SchoolYear
     #[ORM\Column(length: 10, nullable: true)]
     private ?string $status = null;
 
+    /**
+     * @var Collection<int, Expense>
+     */
+    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'schoolYear')]
+    private Collection $expenses;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
@@ -67,6 +73,7 @@ class SchoolYear
         $this->terms = new ArrayCollection();
         $this->registrations = new ArrayCollection();
         $this->schoolLevels = new ArrayCollection();
+        $this->expenses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -256,6 +263,36 @@ class SchoolYear
     public function setStatus(?string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    public function getExpenses(): Collection
+    {
+        return $this->expenses;
+    }
+
+    public function addExpense(Expense $expense): static
+    {
+        if (!$this->expenses->contains($expense)) {
+            $this->expenses->add($expense);
+            $expense->setSchoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeExpense(Expense $expense): static
+    {
+        if ($this->expenses->removeElement($expense)) {
+            // set the owning side to null (unless already changed)
+            if ($expense->getSchoolYear() === $this) {
+                $expense->setSchoolYear(null);
+            }
+        }
 
         return $this;
     }

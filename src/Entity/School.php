@@ -72,11 +72,25 @@ class School
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $type = null;
 
+    /**
+     * @var Collection<int, ExpenseCategory>
+     */
+    #[ORM\OneToMany(targetEntity: ExpenseCategory::class, mappedBy: 'school')]
+    private Collection $expenseCategories;
+
+    /**
+     * @var Collection<int, Expense>
+     */
+    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'school')]
+    private Collection $expenses;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
         $this->users = new ArrayCollection();
         $this->userSchoolAssignments = new ArrayCollection();
+        $this->expenseCategories = new ArrayCollection();
+        $this->expenses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -323,6 +337,66 @@ class School
     public function setType(?string $type): static
     {
         $this->type = $type;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ExpenseCategory>
+     */
+    public function getExpenseCategories(): Collection
+    {
+        return $this->expenseCategories;
+    }
+
+    public function addExpenseCategory(ExpenseCategory $expenseCategory): static
+    {
+        if (!$this->expenseCategories->contains($expenseCategory)) {
+            $this->expenseCategories->add($expenseCategory);
+            $expenseCategory->setSchool($this);
+        }
+
+        return $this;
+    }
+
+    public function removeExpenseCategory(ExpenseCategory $expenseCategory): static
+    {
+        if ($this->expenseCategories->removeElement($expenseCategory)) {
+            // set the owning side to null (unless already changed)
+            if ($expenseCategory->getSchool() === $this) {
+                $expenseCategory->setSchool(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    public function getExpenses(): Collection
+    {
+        return $this->expenses;
+    }
+
+    public function addExpense(Expense $expense): static
+    {
+        if (!$this->expenses->contains($expense)) {
+            $this->expenses->add($expense);
+            $expense->setSchool($this);
+        }
+
+        return $this;
+    }
+
+    public function removeExpense(Expense $expense): static
+    {
+        if ($this->expenses->removeElement($expense)) {
+            // set the owning side to null (unless already changed)
+            if ($expense->getSchool() === $this) {
+                $expense->setSchool(null);
+            }
+        }
 
         return $this;
     }

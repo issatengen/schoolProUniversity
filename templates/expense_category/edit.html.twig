@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['edit'] }} {{ expense_category.label }}{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>Ajouter une catégorie de dépenses</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    <a href="{{ path('app_expense_category_index') }}">Catégorie de Dépenses</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    <a href="{{ path('app_expense_category_new') }}">{{ trans['edit'] }} {{ expense_category.label }}</a>
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('expense_category/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_expense_category_index') }}">{{ trans['return'] }}</a>
+
+    {{ include('expense_category/_delete_form.html.twig') }}
+{% endblock %}

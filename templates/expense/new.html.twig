@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Logix | {{ trans['add'] }} dépense{% endblock %}
+
+{% block body %}
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>{{ trans['add'] }} dépense</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_expense_index') }}">Dépenses</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_expense_category_index') }}">Catégorie de Dépenses</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    {{ trans['add'] }} dépense
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    {{ include('expense/_form.html.twig') }}
+
+    <a href="{{ path('app_expense_index') }}">back to list</a>
+{% endblock %}

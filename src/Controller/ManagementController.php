@@ -8,6 +8,7 @@ use App\Repository\DeductionRepository;
 use App\Repository\InstallmentRepository;
 use App\Repository\PaymentRepository;
 use App\Repository\StudentRepository;
+use App\Repository\ExpenseRepository;
 use App\Repository\SpecialityClasseRepository;
 use App\Repository\RegistrationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,7 +30,8 @@ final class ManagementController extends AbstractController
         RegistrationRepository $registrationRepository,
         EntityManagerInterface $entityManager,
         Request $request = null,
-        CurrentUserService $currentUserService
+        CurrentUserService $currentUserService,
+        ExpenseRepository $expenseRepository
     ): Response
     {
         if ($this->getUser() == null) {
@@ -68,12 +70,13 @@ final class ManagementController extends AbstractController
                 }
             }
         }
-        
+        $expenses = $expenseRepository->getExpensesForSchoolAndYear($schoolId, $schoolYearId);
         $payments = $paymentRepository->getpaymentsForSchoolAndYear($schoolId, $schoolYearId);
         $deductions = $deductionRepository->thisSchoolThisYear($schoolId, $schoolYearId); 
         $installments = $installmentRepository->getSchoolInstallments($schoolId, $schoolYearId);
 
         // $schoolFeesTotal = array_sum(array_map(static fn($item) => $item->getFees() ?? 0, $schoolFees));
+        $totalExpenses = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $expenses));
         $paymentsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $payments));
         $deductionsTotal = array_sum(array_map(static fn($item) => $item->getAmount() ?? 0, $deductions));
         $recentPayments = $paymentRepository->getRecentpaymentsForSchoolAndYear($schoolId, $schoolYearId);
@@ -94,6 +97,7 @@ final class ManagementController extends AbstractController
             'currentSchoolYearLabel' => $currentSchoolYearLabel,
             'totalRegistrations' => $totalRegistrations,
             'current_school' => $currentSchool,
+            'totalExpenses' => $totalExpenses,
         ]);
     }
 }

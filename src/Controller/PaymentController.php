@@ -300,8 +300,8 @@ final class PaymentController extends AbstractController
             ->setParameter('regId', $registrationId)
             ->setParameter('school', $school)
             ->setParameter('schoolYear', $schoolYear)
-            ->getResult();
-
+            ->getSingleScalarResult();
+        
         $student = $registration->getStudent();
         $classe = $student->getClasse();
         $speciality = $student->getSpeciality();
