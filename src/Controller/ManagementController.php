@@ -65,11 +65,12 @@ final class ManagementController extends AbstractController
                     $totalRegistrations = $registrationRepository->countRegistrations($currentSchoolYear->getId(), $currentSchool->getId());
                     //okay
 
-                    $schoolFees = $specialityClasseRepository->getForSchoolAndSchoolYear($schoolId, $schoolYearId);
+                    // $schoolFees = $specialityClasseRepository->getForSchoolAndSchoolYear($schoolId, $schoolYearId);
                     $totalGeneralFees = $specialityClasseRepository->getTotalGeneralFeesForSchoolAndSchoolYear($schoolId, $schoolYearId); 
                 }
             }
         }
+        
         $expenses = $expenseRepository->getExpensesForSchoolAndYear($schoolId, $schoolYearId);
         $payments = $paymentRepository->getpaymentsForSchoolAndYear($schoolId, $schoolYearId);
         $deductions = $deductionRepository->thisSchoolThisYear($schoolId, $schoolYearId); 
@@ -83,7 +84,8 @@ final class ManagementController extends AbstractController
         $recentDeductions = $deductionRepository->findBy([], ['date' => 'DESC'], 5);
 
         return $this->render('management/index.html.twig', [
-            'schoolFeesCount' => count($schoolFees), 
+            'schoolFeesCount' => 0,
+            // count($schoolFees), 
             // 'schoolFeesTotal' => $schoolFeesTotal,
             'paymentsCount' => count($payments),
             'paymentsTotal' => $paymentsTotal,
