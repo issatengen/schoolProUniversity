@@ -34,7 +34,7 @@
                                     <div class="col-6 text-center">
                                         <small class="text-muted">
                                             <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
-                                                {{ term.termCode }}
+                                                {{ term['term_code'] }}
                                                 <i class="bi bi-printer-fill"></i>
                                             </a>
                                         </small>
@@ -97,7 +97,7 @@
         </div>
         <div class="col-12">
             <iframe 
-                src="{{ student.speciality.agenda }}" 
+                src="{{ asset('Doc/timesTable/' ~ student.speciality.agenda) }}"
                 style="border: 0" 
                 width="100%" 
                 height="500" 

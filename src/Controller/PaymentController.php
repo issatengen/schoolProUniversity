@@ -397,12 +397,12 @@ final class PaymentController extends AbstractController
         $context = $currentUserService->getContext();
         $school = $context['school'];
         $schoolYear = $context['schoolYear'];
-        $specialityId = $entityManager->getRepository(Speciality::class)->findOneBy(['specialityCode' => $specialityCode]);  
+        $specialityId = $entityManager->getRepository(Speciality::class)->findOneBy(['specialityCode' => $specialityCode]);
         $level = $entityManager->getRepository(Level::class)->find($levelId);
         if (!$specialityId && !$level) {
             throw $this->createNotFoundException('Erreur de paramètres');
         }
-        
+
         $payments = $entityManager->createQuery('
             SELECT 
                 s.id as studentId,
@@ -411,21 +411,21 @@ final class PaymentController extends AbstractController
                 s.matricule as matricule,
                 sp.specialityCode as specialityCode,
                 COALESCE(SUM(p.amount), 0) as totalPaid,
-                sc.fees as totalFees
+                scf.fees as totalFees
             FROM App\Entity\Student s
             JOIN s.classe c
-            JOIN c.school sc
+            JOIN c.school sch              -- ✅ sch pour School
             LEFT JOIN s.speciality sp
             LEFT JOIN sp.level l
             LEFT JOIN s.registrations r
             LEFT JOIN r.schoolYear sy
             LEFT JOIN r.payments p
-            LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
+            LEFT JOIN App\Entity\SpecialityClasse scf WITH scf.classe = c AND scf.speciality = sp
             WHERE sp.id = :specialityId
             AND l.id = :level
-            AND sc.id = :school
+            AND sch.id = :school
             AND sy.id = :schoolYear
-            GROUP BY s.studentName, s.matricule, sp.specialityCode, sc.fees
+            GROUP BY s.id, s.studentName, s.matricule, sp.specialityCode, scf.fees
             ORDER BY sp.specialityCode ASC, s.studentName ASC
         ')
         ->setParameter('specialityId', $specialityId)
@@ -434,10 +434,6 @@ final class PaymentController extends AbstractController
         ->setParameter('schoolYear', $schoolYear)
         ->getResult();
 
-        dump($school);
-        dump($schoolYear);
-        die();
-        
         
         // Calculer les totaux
         $totalFees = 0;

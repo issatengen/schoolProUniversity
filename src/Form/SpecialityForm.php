@@ -9,8 +9,10 @@ use App\Entity\Level;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\File;
 
 class SpecialityForm extends AbstractType
 {
@@ -20,7 +22,6 @@ class SpecialityForm extends AbstractType
             ->add('specialityCode')
             ->add('specialityLabel')
             ->add('courseLink')
-            ->add('agenda')
             ->add('class', EntityType::class, [
                 'class' => Classe::class,
                 'choice_label' => 'classCode',
@@ -30,21 +31,24 @@ class SpecialityForm extends AbstractType
             ->add('level', EntityType::class, [
                 'class' => Level::class,
                 'choice_label' => 'label',
-                // 'query_builder' => function (EntityRepository $er) use ($options) {
-                //     $qb = $er->createQueryBuilder('l');
-                    
-                //     if (isset($options['school_id']) && $options['school_id']) {
-                //         // Filtrer les niveaux qui appartiennent aux classes de cette école
-                //         $qb->join('l.specialities', 's')
-                //            ->join('s.class', 'c')
-                //            ->join('c.school', 'sch')
-                //            ->where('sch.id = :schoolId')
-                //            ->setParameter('schoolId', $options['school_id'])
-                //            ->distinct();
-                //     }
-                    
-                //     return $qb->orderBy('l.code', 'ASC');
-                // },
+            ])
+            ->add('agenda', FileType::class, [
+                'label' => 'Emploi du temps',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new File([
+                        'maxSize' => '3M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif',
+                            'application/pdf',
+
+                        ],
+                        'mimeTypesMessage' => 'Please upload a valid image or PDF file (JPEG, PNG, GIF, PDF)',
+                    ])
+                ],
             ]);
     }
 

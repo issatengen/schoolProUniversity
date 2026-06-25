@@ -14,6 +14,7 @@ use App\Repository\SpecialityRepository;
 use App\Repository\TermRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -47,7 +48,11 @@ final class SpecialityController extends AbstractController
     }
 
     #[Route('/new', name: 'app_speciality_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        #[Autowire('Doc/timesTable')] string $location,
+    ): Response
     {
         $speciality = new Speciality();
         
@@ -59,6 +64,13 @@ final class SpecialityController extends AbstractController
         ]);
         
         $form->handleRequest($request);
+
+        $agenda = $form->get('agenda')->getData();
+        if($agenda){
+            $newAgenda = uniqid('agen_lgx_', true) .'.'. $agenda->guessExtension();
+            $agenda->move($location, $newAgenda);
+            $speciality->setAgenda($newAgenda);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($speciality);
@@ -77,7 +89,12 @@ final class SpecialityController extends AbstractController
 
     // ✅ EDIT : doit être AVANT la route show
     #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request,
+        Speciality $speciality,
+        EntityManagerInterface $entityManager,
+        #[Autowire('Doc/timesTable')] string $location,
+    ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
@@ -85,6 +102,20 @@ final class SpecialityController extends AbstractController
         
         $form = $this->createForm(SpecialityForm::class, $speciality);
         $form->handleRequest($request);
+
+        $agenda = $form->get('agenda')->getData();
+        if($agenda){
+            $oldAgenda = $speciality->getAgenda();
+            if($oldAgenda){
+                $oldPath = $location . '/' . $oldAgenda;
+                if(file_exists($oldPath)){
+                    unlink($oldPath);
+                }
+            }
+            $newAgenda = uniqid('agen_lgx_', true) .'.'. $agenda->guessExtension();
+            $agenda->move($location, $newAgenda);
+            $speciality->setAgenda($newAgenda);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();

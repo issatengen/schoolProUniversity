@@ -227,10 +227,10 @@ final class UserController extends AbstractController
         CurrentUserService $currentUserService,
         ): Response
     {
-        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
-            $this->addFlash('error', 'Accès non autorisé.');
-            return $this->redirectToRoute('app_dashboard');
-        }
+//        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasStudentAccess()) {
+//            $this->addFlash('error', 'Accès non autorisé.');
+//            return $this->redirectToRoute('app_dashboard');
+//        }
         $oldPassword = $request->request->get('oldPassword');
         $newPassword = $request->request->get('newPassword');
         $confirmPassword = $request->request->get('confirmPassword');
@@ -238,7 +238,7 @@ final class UserController extends AbstractController
         // Vérification que les champs ne sont pas vides
         if (empty($oldPassword) || empty($newPassword) || empty($confirmPassword)) {
             $this->addFlash('error', 'All fields are required.');
-            return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()]);
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
         }
 
         // Vérification de l'ancien mot de passe

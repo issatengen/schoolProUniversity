@@ -16,6 +16,7 @@ use App\Entity\Registration;
 use App\Entity\Payment;
 use App\Entity\SpecialityClasse;
 use App\Repository\UserRepository;
+use App\Repository\TermRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,8 +30,9 @@ class DashboardController extends AbstractController
     public function index(
         EntityManagerInterface $entityManager, 
         Request $request, 
-        ?int $termId = null,
-        UserRepository $userRepository
+        ?int $termId,
+        UserRepository $userRepository,
+        TermRepository $termRepository,
     ): Response
     {
         if ($this->getUser() == null) {
@@ -67,7 +69,7 @@ class DashboardController extends AbstractController
 
         // ✅ Priorité aux étudiants
         if ($studentAccess) {
-            return $this->studentDashboard($entityManager, $request);
+            return $this->studentDashboard($entityManager, $request, $termRepository);
         } elseif ($hasAccess) {
             // Vue administrateur/directeur
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
@@ -480,6 +482,7 @@ class DashboardController extends AbstractController
     public function studentDashboard(
         EntityManagerInterface $entityManager, 
         Request $request,
+        TermRepository $termRepository,
         ): Response
     {
         // Vérifier que l'utilisateur est connecté
@@ -506,13 +509,14 @@ class DashboardController extends AbstractController
             $currentSchool = $entityManager->getRepository(School::class)->find($currentSchoolId);
         }
 
-        $qb = $entityManager->createQueryBuilder(); 
-        $terms = $qb->select('DISTINCT t')
-            ->from(Term::class, 't')
-            ->join('t.schoolYear', 'sy')
-            ->where('sy.id = :schoolYear')
-            ->setParameter('schoolYear', $currentSchoolYearId)
-            ->getQuery()->getResult();
+//        $qb = $entityManager->createQueryBuilder();
+//        $terms = $qb->select('DISTINCT t')
+//            ->from(Term::class, 't')
+//            ->join('t.schoolYear', 'sy')
+//            ->where('sy.id = :schoolYear')
+//            ->setParameter('schoolYear', $currentSchoolYearId)
+//            ->getQuery()->getResult();
+        $terms = $termRepository->getTermsForSchoolAndYear($currentSchoolId, $currentSchoolYearId);
 
 
 
@@ -522,83 +526,7 @@ class DashboardController extends AbstractController
             'schoolYear' => $currentSchoolYear
         ]);
 
-        // 1. Récupérer les notes par matière et par trimestre
-        $marksData = [];
-        $terms = $entityManager->getRepository(Term::class)->findBy(
-            ['schoolYear' => $currentSchoolYear],
-            ['id' => 'ASC']
-        );
 
-        foreach ($terms as $term) {
-            $sequences = $entityManager->getRepository(Sequence::class)->findBy(['term' => $term]);
-            
-            foreach ($registrations as $registration) {
-                $marks = $entityManager->getRepository(Mark::class)->findBy([
-                    'registration' => $registration,
-                    'sequence' => $sequences
-                ]);
-                
-                foreach ($marks as $mark) {
-                    $subjectId = $mark->getSubject()->getId();
-                    $sequenceCode = $mark->getSequence()->getSequenceCode();
-                    
-                    if (!isset($marksData[$subjectId])) {
-                        $marksData[$subjectId] = [
-                            'subject' => $mark->getSubject(),
-                            'terms' => []
-                        ];
-                    }
-                    
-                    if (!isset($marksData[$subjectId]['terms'][$term->getId()])) {
-                        $marksData[$subjectId]['terms'][$term->getId()] = [
-                            'term' => $term,
-                            'cc' => null,
-                            'sn' => null,
-                            'average' => null
-                        ];
-                    }
-                    
-                    if ($sequenceCode === 'CC') {
-                        $marksData[$subjectId]['terms'][$term->getId()]['cc'] = $mark->getValue();
-                    } elseif ($sequenceCode === 'SN') {
-                        $marksData[$subjectId]['terms'][$term->getId()]['sn'] = $mark->getValue();
-                    }
-                }
-            }
-            
-            // Calculer la moyenne par matière pour chaque trimestre
-            foreach ($marksData as &$subjectMarks) {
-                foreach ($subjectMarks['terms'] as &$termData) {
-                    if ($termData['cc'] !== null && $termData['sn'] !== null) {
-                        // Moyenne = CC (sur 20) + SN (sur 70) ramené sur 20
-                        $termData['average'] = $termData['cc'] + ($termData['sn'] / 70 * 20);
-                        $termData['average'] = round($termData['average'], 2);
-                    } elseif ($termData['cc'] !== null) {
-                        $termData['average'] = $termData['cc'];
-                    } elseif ($termData['sn'] !== null) {
-                        $termData['average'] = round($termData['sn'] / 70 * 20, 2);
-                    }
-                }
-            }
-        }
-
-        // Calculer la moyenne générale par trimestre
-        $termAverages = [];
-        foreach ($terms as $term) {
-            $termTotal = 0;
-            $termCount = 0;
-            foreach ($marksData as $subjectMarks) {
-                if (isset($subjectMarks['terms'][$term->getId()]['average'])) {
-                    $termTotal += $subjectMarks['terms'][$term->getId()]['average'];
-                    $termCount++;
-                }
-            }
-            $termAverages[$term->getId()] = [
-                'term' => $term,
-                'average' => $termCount > 0 ? round($termTotal / $termCount, 2) : 0,
-                'totalSubjects' => $termCount
-            ];
-        }
         $registrationForThisYear = $entityManager->getRepository(Registration::class)->findOneBy([
             'student' => $student,
             'schoolYear' => $currentSchoolYear
@@ -612,9 +540,9 @@ class DashboardController extends AbstractController
 
         return $this->render('dashboard/student.html.twig', [
             'student' => $student,
-            'marksData' => $marksData,
+//            'marksData' => $marksData,
             'terms' => $terms,
-            'termAverages' => $termAverages,
+//            'termAverages' => $termAverages,
             'registration' => $registrationForThisYear,
             'payments' => [],
             'totalPaid' => 0,
