@@ -1,4 +1,11 @@
 <!-- ======= Sidebar ======= -->
+  {% set currentSchoolId = app.session.get('current_school_id') %}
+  {% for school in app.user.school %}
+      {% if school.id == currentSchoolId %}
+        {% set schoolType = school.type %}
+      {% endif %}
+  {% endfor %}
+  
   <aside id="sidebar" class="sidebar">
 
     <ul class="sidebar-nav" id="sidebar-nav">
@@ -11,7 +18,7 @@
             <span>{{ trans['pedagogy'] }}</span>
           </a>
         {% endif %}
-      </li><!-- End Dashboard Nav -->
+      </li><!-- End Dashboard Nav --> 
 
       <li class="nav-item">
         {# verify if this user has access and permissions to management #}
@@ -42,7 +49,14 @@
               {% if '12' in accesses %}
                 <li>
                   <a href="{{ path('app_user_new') }}">
-                    <i class="bi bi-circle"></i><span>{{ trans['add'] }}</span>
+                    <i class="bi bi-circle"></i>
+                    <span>
+                      {# {% if schoolType == 'SECONDARY' %} #}
+                        {{ trans['class'] }}
+                      {# {% else %}
+                        {{ trans['class'][0] }}
+                      {% endif %} #}
+                    </span>
                   </a>
                 </li>
               {% endif %}

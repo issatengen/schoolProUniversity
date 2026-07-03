@@ -41,7 +41,7 @@ final class UserSchoolAssignmentController extends AbstractController
         $form->handleRequest($request);
 
         // get the user ID from URL
-        $userID = $request->get('id');
+        $userID = $request->get('id'); 
         $user = $entityManager->getRepository(User::class)->find($userID);
         $userSchoolAssignment->setUser($user);
 

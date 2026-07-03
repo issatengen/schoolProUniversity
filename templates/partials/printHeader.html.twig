@@ -1,23 +1,94 @@
 {# Document header #}
-<div class="row" id="printHeader" style="display: flex">
+<div id="printHeader">
     {% set currentSchoolId = app.session.get('current_school_id') %}
     {% for school in app.user.school %}
         {% if school.id == currentSchoolId %}
-            <div class="col-sm-8">
-                <h4 class="">{{ school.name }}</h3>
-                <p class="">{{ school.address }}</p>
-                <p class="">{{ school.email }} - {{ school.phone }}</p>
-                <p class="" id="today"></p>
-            </div> 
-            {% if school.logo %}
-                <div class="col-sm-4 mt-5" style="margin-left:20px; margin-top: 20">
-                    <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Logo" class="img-fluid rounded-circle" style="max-height: 100px;">
+            <div class="header-container">
+                <!-- Colonne gauche -->
+                <div class="header-left">
+                    <h4>{{ school.name }}</h4>
+                    <p>{{ school.address }}</p>
+                    <p>{{ school.email }} - {{ school.phone }}</p>
+                    <p id="today-left"></p>
                 </div>
-            {% endif %}
+                
+                <!-- Colonne centrale : Logo -->
+                <div class="header-center">
+                    {% if school.logo %}
+                        <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Logo" style="border: 1px solid black; padding: 2px">
+                    {% endif %}
+                </div>
+                
+                <!-- Colonne droite -->
+                <div class="header-right">
+                    <h4>{{ school.name }}</h4>
+                    <p>{{ school.address }}</p>
+                    <p>{{ school.email }} - {{ school.phone }}</p>
+                    <p id="today-right"></p>
+                </div>
+            </div>
         {% endif %}
     {% endfor %}
 </div>
+
+<style>
+    #printHeader {
+        width: 100%;
+        padding: 10px 0;
+    }
+    
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .header-left {
+        flex: 1;
+        text-align: left;
+        padding-right: 15px;
+    }
+    
+    .header-center {
+        flex: 0 0 auto;
+        text-align: center;
+        padding: 0 20px;
+    }
+    
+    .header-center img {
+        max-height: 80px;
+        width: auto;
+    }
+    
+    .header-right {
+        flex: 1;
+        text-align: right;
+        padding-left: 15px;
+    }
+    
+    .header-left h4, .header-right h4 {
+        margin: 0 0 5px 0;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    
+    .header-left p, .header-right p {
+        margin: 2px 0;
+        font-size: 12px;
+        color: #333;
+    }
+    
+    /* Pour l'impression */
+    @media print {
+        .header-center img {
+            max-height: 60px;
+        }
+    }
+</style>
+
 <script>
     var today = new Date().toLocaleDateString('fr-FR');
-    document.getElementById('today').innerHTML = today;
+    document.getElementById('today-left').innerHTML = today;
+    document.getElementById('today-right').innerHTML = today;
 </script>

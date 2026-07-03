@@ -73,14 +73,19 @@ class DashboardController extends AbstractController
         } elseif ($hasAccess) {
             // Vue administrateur/directeur
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
-            return $this->adminDashboard($entityManager, $selectedTermId, $request);
+            return $this->adminDashboard($entityManager, $selectedTermId, $request, $termRepository);
         } else {
             // Vue enseignant
             return $this->teacherDashboard($request, $entityManager);
         }
     }
 
-    private function adminDashboard(EntityManagerInterface $entityManager, ?int $termId = null, Request $request = null): Response
+    private function adminDashboard(
+        EntityManagerInterface $entityManager, 
+        ?int $termId = null, 
+        Request $request = null,
+        TermRepository $termRepository,
+        ): Response
     {
         // Get current school year from session
         $currentSchoolYearLabel = 'N/A';
@@ -137,7 +142,17 @@ class DashboardController extends AbstractController
                 ->getQuery()->getSingleScalarResult();
 
             // Users are global, no filter
-            $totalUsers = $entityManager->getRepository(User::class)->count([]);
+            $qb4 = $entityManager->createQueryBuilder();
+            $totalUsers = $qb4->select('COUNT(DISTINCT u.id)')
+                ->from(User::class, 'u')
+                ->join('u.classes', 'c')
+                ->join('c.school', 'sc')
+                ->join('c.shoolYear', 'sy')
+                ->where('c.shoolYear = :schoolYear')
+                ->andWhere('sc.id = :schoolId')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('schoolId', $schoolId)
+                ->getQuery()->getSingleScalarResult();
         } else {
             $totalStudents = $entityManager->getRepository(Student::class)->count([]);
             $totalClasses = $entityManager->getRepository(Classe::class)->count([]);
@@ -152,10 +167,7 @@ class DashboardController extends AbstractController
         }
 
         // Récupérer tous les Semestres pour le menu déroulant
-        $allTerms = $entityManager->getRepository(Term::class)->findBy([], ['id' => 'ASC']);
-        if ($currentSchoolYear) {
-            $allTerms = $entityManager->getRepository(Term::class)->findBy(['schoolYear' => $currentSchoolYear], ['id' => 'ASC']);
-        }
+        $allTerms = $termRepository->getTermsForSchoolAndYear($schoolId, $schoolYearId);
 
         // Si aucun Semestre n'est sélectionné, prendre le premier
         if (!$selectedTerm && !empty($allTerms)) {

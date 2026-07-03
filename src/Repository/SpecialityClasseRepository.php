@@ -78,21 +78,21 @@ class SpecialityClasseRepository extends ServiceEntityRepository
         return $result ? (float)$result : 0.0;
     }
 
-    // public function getForSchoolAndSchoolYear($schoolId, $schoolYearId): array
-    // {
-    //     $query = $this->getEntityManager()->createQuery('
-    //         SELECT sf
-    //         FROM App\Entity\SpecialityClasse sf
-    //         JOIN sf.classe c
-    //         JOIN c.school sc
-    //         JOIN c.shoolYear sy
-    //         WHERE sc.id = :schoolId AND sy.id = :schoolYearId
-    //     ')
-    //     ->setParameter('schoolId', $schoolId)
-    //     ->setParameter('schoolYearId', $schoolYearId);
+    public function getForSchoolAndSchoolYear($schoolId, $schoolYearId): array
+    {
+        $query = $this->getEntityManager()->createQuery('
+            SELECT sf
+            FROM App\Entity\SpecialityClasse sf
+            JOIN sf.classe c
+            JOIN c.school sc
+            JOIN c.shoolYear sy
+            WHERE sc.id = :schoolId AND sy.id = :schoolYearId
+        ')
+        ->setParameter('schoolId', $schoolId)
+        ->setParameter('schoolYearId', $schoolYearId);
 
-    //     return $query->getResult();
+        return $query->getResult();
 
-    // }
+    }
     
 }

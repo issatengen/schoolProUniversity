@@ -62,6 +62,12 @@ class Classe
     #[ORM\ManyToOne(inversedBy: 'classes')]
     private ?SchoolLevel $schoolLevel = null;
 
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'classes')]
+    private Collection $users;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -69,6 +75,7 @@ class Classe
         $this->specialities = new ArrayCollection();
         $this->evaluatedCompetences = new ArrayCollection();
         $this->specialityClasses = new ArrayCollection();
+        $this->users = new ArrayCollection();
     }
     public function __clone()
     {
@@ -284,6 +291,33 @@ class Classe
     public function setSchoolLevel(?SchoolLevel $schoolLevel): static
     {
         $this->schoolLevel = $schoolLevel;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getUsers(): Collection
+    {
+        return $this->users;
+    }
+
+    public function addUser(User $user): static
+    {
+        if (!$this->users->contains($user)) {
+            $this->users->add($user);
+            $user->addClass($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUser(User $user): static
+    {
+        if ($this->users->removeElement($user)) {
+            $user->removeClass($this);
+        }
 
         return $this;
     }

@@ -33,9 +33,9 @@
                 </a>
             </div>
             {% if '12' in accesses %}
-                <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
+                {# <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
                     <i class="bi bi-person-plus-fill"></i>
-                </a>
+                </a> #}
             {% endif %}
         </div>
     </div>
@@ -89,8 +89,8 @@
      </table>
     </div>
 
-    <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm mt-2 mb-3" title="{{ trans['add'] }}">
+    {# <a href="{{ path('app_user_school_assignment_new') }}" class="btn btn-outline-secondary btn-group-sm mt-2 mb-3" title="{{ trans['add'] }}">
         <i class="bi bi-person-plus-fill"></i>
         {{ trans['add'] }}
-    </a>
+    </a> #}
 {% endblock %}

@@ -12,7 +12,7 @@
                 <p class="text-muted small mt-1">
                     {{ currentSchoolYearLabel }}•
                     {% if selectedTerm %}
-                        {{ trans['term'] }}: <strong>{{ selectedTerm.termLabel ?: selectedTerm.termCode }}</strong>
+                        {{ trans['term'] }}: <strong>{{ selectedTerm['term_label'] ?: selectedTerm['term_code'] }}</strong>
                         {% if termSequencesCount == 0 %}
                             <span class="badge bg-warning text-dark ms-2">⚠️ {{ trans['no_data'] }}</span>
                         {% endif %}
@@ -30,7 +30,7 @@
                         <select id="termSelect" class="form-select form-select-sm" style="width: auto; min-width: 200px;">
                             {% for term in allTerms %}
                                 <option value="{{ term.id }}" {% if selectedTerm and selectedTerm.id == term.id %}selected{% endif %}>
-                                    {{ term.termLabel ?: term.termCode }}
+                                    {{ term['term_label'] ?: term['term_label'] }}
                                 </option>
                             {% endfor %}
                         </select>

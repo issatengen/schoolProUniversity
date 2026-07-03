@@ -72,7 +72,7 @@ class InstallmentRepository extends ServiceEntityRepository
             SELECT i.* 
             FROM installment i 
             JOIN installment_speciality_classe isc ON isc.installment_id = i.id 
-            JOIN schoolfees sf ON sf.id = isc.speciality_classe_id 
+            JOIN schoolFees sf ON sf.id = isc.speciality_classe_id 
             JOIN classe c ON c.id = sf.classe_id 
             JOIN school s ON s.id = c.school_id 
             JOIN school_year sy ON sy.id = c.shool_year_id
