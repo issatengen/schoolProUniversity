@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixSP | Ajouter une catégorie de dépenses{% endblock %}
+{% block title %}LogixSP | { trans['add'] }} {{ trans['category'] }} {{ trans['of'] }} {{ trans['expense'] }}{% endblock %}
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>Ajouter une catégorie de dépenses</h1>
+        <h1>{{ trans['add'] }} {{ trans['category'] }} {{ trans['of'] }} {{ trans['expense'] }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item active">

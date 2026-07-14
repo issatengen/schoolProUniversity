@@ -3,7 +3,7 @@
 {% block title %}Edit Expense{% endblock %}
 
 {% block body %}
-    <h1>Edit Expense</h1>
+    <h1>{{ trans['edit'] }} {{ trans['expense'] }}</h1>
 
     {{ include('expense/_form.html.twig', {'button_label': 'Update'}) }}
 

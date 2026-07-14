@@ -97,13 +97,13 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <p class="card-title mb-1">Dépenses</p>
+                            <p class="card-title mb-1">{{ trans['expense'] }}s</p>
                         </div>
                         <i class="bi bi-piggy-bank text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
                     </div>
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <p class="text-muted small mb-1">Dépense totale</p>
+                            <p class="text-muted small mb-1">{{ trans['total'] }} {{ trans['expense'] }}</p>
                             <h5 class="mb-0 text-primary-emphasis fw-bold">
                                {{ totalExpenses|number_format(0, ',', ' ') }} FCFA
                             </h5>
@@ -217,24 +217,15 @@
                 <th>Total </th>
                 <td>{{ totalGeneralFees|number_format(0, ',', ' ') }} FCFA</td>
             </tr>
-        </tbody>
-    </table>
-    <hr>
-    <table>
-        <tbody>
             <tr>
-                <th>Total {{ trans['students'] }}</th>
-                <td colspan="2">{{ totalStudents }} </td>
+                <th>Total {{ trans['expense'] }}</th>
+                <td>{{ totalExpenses|number_format(0, ',', ' ') }} FCFA</td>
+                <td></td>
             </tr>
             <tr>
-                <th>Total {{ trans['registered'] }} {{ trans['students'] }}</th>
-                <td>{{ totalRegistrations }}</td>
-                <td>
-                   {% if totalStudents != 0 %}
-                        <b>
-                            {{ ((totalRegistrations / totalStudents) * 100 )|number_format(2, ',', ' ') }}%
-                        </b>
-                   {% endif %}
+                <th>{{ (trans['balance'] is defined) ? trans['balance'] : 'Balance' }}</th>
+                <td colspan="2">
+                    <b>{{ (paymentsTotal - totalExpenses)|number_format(0, ',', ' ') }} FCFA</b>
                 </td>
             </tr>
         </tbody>

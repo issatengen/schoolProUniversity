@@ -151,7 +151,7 @@
                         {% endif %}
                     {% endfor %}
                     <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CONTINOUS ASSESSMENT{% else %}CONTROLE CONTINU{% endif %}</th>
-                    <th style="width: 10%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}REGULAR SESSION{% else %}SESSION NORMALE{% endif %}</th>
+                    <th style="width: 10%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}EXAM{% else %}SESSION NORMALE{% endif %}</th>
                     <th style="width: 10% " class="bg-secondary text-white" scope="col">M/100</th>
                     <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CREDITS{% else %}CREDITS{% endif %}</th>
                     <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}GRADE{% else %}COTE{% endif %}</th>
@@ -421,7 +421,7 @@
                     <td class="bg-secondary   fw-bold h3 fs-2 {% if moyenne < 10 %} text-danger {% endif %}">{{ moyenne|number_format(2) }} / 20</td>
                 </tr>
                 <tr class="fs-2">
-                    <td class="fw-bold h3">{% if hasEnglishSubject %}TOTAL NOMBER OF CREDITS{% else %}NOMBRE TOTAL DE CREDITS{% endif %}</td>
+                    <td class="fw-bold h3">{% if hasEnglishSubject %}TOTAL NUMBER OF CREDITS{% else %}NOMBRE TOTAL DE CREDITS{% endif %}</td>
                     <td class="bg-secondary   fw-bold fs-2">{{ ttCoef }}</td>
                     <td class="fw-bold h3 fs-3">{% if hasEnglishSubject %}GRADE{% else %}COTE{% endif %} </td>
                     <td class="bg-secondary   fw-bold h3 fs-2 {% if moyenne < 10 %} text-danger {% endif %}">{{ cote }}</td>

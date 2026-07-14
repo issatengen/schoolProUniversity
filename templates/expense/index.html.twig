@@ -1,21 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixSP | Dépenses{% endblock %}
+{% block title %}LogixSP | {{ trans['expense'] }}s{% endblock %}
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>Dépenses</h1>
+        <h1>{{ trans['expense'] }}s</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item active">
                     <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
                 </li>
                 <li class="breadcrumb-item active">
-                    <a href="{{ path('app_expense_index') }}">Dépenses</a>
+                    <a href="{{ path('app_expense_index') }}">{{ trans['expense'] }}s</a>
                 </li>
                 <li class="breadcrumb-item active">
-                    <a href="{{ path('app_expense_category_index') }}">Catégorie de Dépenses</a>
+                    <a href="{{ path('app_expense_category_index') }}">{{ trans['category'] }} {{ trans['of'] }} {{ trans['expense'] }}</a>
                 </li>
             </ol>
         </nav>

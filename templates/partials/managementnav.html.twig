@@ -103,7 +103,7 @@
                         <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_expense' %}active bg-light text-primary fw-bold border{% endif %}"
                             href="{{ path('app_expense_index') }}" title="{{ trans['registration'] }}s">
                             <i class="bi bi-wallet2"></i>
-                            <span style="font-size:0.8rem">Dépenses</span>
+                            <span style="font-size:0.8rem">{{ trans['expense'] }}s</span>
                         </a>
                     </li>
                 {% endif %}
