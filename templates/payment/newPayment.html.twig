@@ -20,43 +20,44 @@
 
     <div class="me-1 border p-4 bg-white rounded shadow-sm">
         {{ form_start(form) }}
-            <div class="row">
-                <div class=" col-md-7 ">
-                    <label for="date" id="date" class="form-label fw-bold">Date</label>
-                    {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                <div class="col-md-5 ">
-                    <label for="amount" class="form-label fw-bold">Amount</label>
-                    {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
-                </div>
-                    {% if form.registration is defined %}
-                        <div class="col-md-6 mt-3">
-                            <label for="registration" class="form-label fw-bold">{{ trans['student'] }}</label>
-                            <input type="hidden" id="registration" name="registration" value="{{ registration.id }}">
-                        </div>
-                    {% endif %}
-                    <div class="col-md-5 {% if app.request.get('_route') == 'app_payment_edit' %}d-none{% endif %}">
-                        <label for="paymentReason" class="form-label fw-bold">{{ trans['payment_reason'] }}</label>
-                        {{ form_widget(form.paymentReason, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                    <div class="col-md-7 ">
-                        <label for="amount" class="form-label fw-bold">{{ trans['author'] }}</label>
-                        {{ form_widget(form.author, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                <div class="mt-3">
-                    <button type="submit" class="btn btn-success shadow-sm">
-                        <i class="bi bi-save me-1"></i>
-                        {{ button_label|default(trans['save']) }} 
-                    </button>
-                </div>
+        <div class="row">
+            <div class=" col-md-7 ">
+                <label for="date" id="date" class="form-label fw-bold">Date</label>
+                {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
             </div>
+            <div class="col-md-5 ">
+                <label for="amount" class="form-label fw-bold">Amount</label>
+                {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            {% if form.registration is defined %}
+                <div class="col-md-6 mt-3">
+                    <label for="registration" class="form-label fw-bold">{{ trans['student'] }}</label>
+                    <input type="hidden" id="registration" name="registration" value="{{ registration.id }}">
+                </div>
+            {% endif %}
+            <div class="col-md-5 {% if app.request.get('_route') == 'app_payment_edit' %}d-none{% endif %}">
+                <label for="paymentReason" class="form-label fw-bold">{{ trans['payment_reason'] }}</label>
+                {{ form_widget(form.paymentReason, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-7 ">
+                <label for="amount" class="form-label fw-bold">{{ trans['author'] }}</label>
+                {{ form_widget(form.author, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <input type="hidden" name="email" value="{{ registration.student.parentEmail }}">
+            <div class="mt-3">
+                <button type="submit" class="btn btn-success shadow-sm">
+                    <i class="bi bi-save me-1"></i>
+                    {{ button_label|default(trans['save']) }}
+                </button>
+            </div>
+        </div>
         {{ form_end(form) }}
 
     </div>
 
 
     <a href="{{ path('app_payment_index') }}" class="btn btn-secondary btn-sm mt-2">
-        <i class="bi bi-arrow-left"></i> 
+        <i class="bi bi-arrow-left"></i>
         back to list
     </a>
 {% endblock %}

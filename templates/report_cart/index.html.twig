@@ -109,7 +109,7 @@
                         <tbody>
                             <tr>
                                 <td colspan="3">{% if hasEnglishSubject %}STUDENT NAME{% else %}NOM ET PRÉNOM{% endif %}: <span class=" text-primary-emphasis fw-bold" style="font-size: 2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</span> </td>
-                                <td><span class="fw-bold"> {{ student.speciality.level.code ~ ' ' ~ student.speciality.specialityLabel }} </span></td>
+                                <td><span class="fw-bold"> {{ student.speciality.specialityLabel }} </span></td>
                             </tr>
                             <tr>
                                 <td colspan="2">
@@ -155,6 +155,7 @@
                     <th style="width: 10% " class="bg-secondary text-white" scope="col">M/100</th>
                     <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CREDITS{% else %}CREDITS{% endif %}</th>
                     <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}GRADE{% else %}COTE{% endif %}</th>
+                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}COMMENT{% else %}COMMENTAIRE{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -210,6 +211,23 @@
                         {% set cote = 'C' %}
                     {% elseif avg >= 0 and avg < 49 %}
                         {% set cote = 'D' %}
+                    {% endif %}
+
+                    {# Comment section #}
+                    {% if avg >= 90 and avg <= 100 %}
+                        {% set comment = 'Excellent' %}
+                    {% elseif avg >= 80 and avg < 90 %}
+                        {% set comment = 'Very Good' %}
+                    {% elseif avg >= 70 and avg < 80 %}
+                        {% set comment = 'Good' %}
+                    {% elseif avg >= 60 and avg < 70 %}
+                        {% set comment = 'Fair' %}
+                    {% elseif avg >= 50 and avg < 60 %}
+                        {% set comment = 'Passable' %}
+                    {% elseif avg >= 0 and avg < 50 %}
+                        {% set comment = 'Insufficient' %}
+                    {% else %}
+                        {% set comment = 'Not evaluated' %}
                     {% endif %}
 
                     {# Nom de l'enseignant - prendre le premier enseignant trouvé #}
@@ -272,6 +290,7 @@
                             <td class="text-center fw-bold fs-3 {% if avg < 50 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
                             <td class="text-center fs-3">{{ coef }}</td>
                             <td class="text-center">{{ cote|default(0) }}</td>
+                            <td class="text-center">{{ comment }}</td>
                         </tr>
                     {% else %}
                         {# Avec compétences évaluées #}
@@ -303,6 +322,7 @@
                             <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ appreciation }}</td>
                             <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ range }}</td>
                             <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ cote }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ comment }}</td>
                         </tr>
 
                         {# Lignes supplémentaires pour les autres compétences #}
@@ -359,7 +379,7 @@
             {% endfor %}
             
             {# Calcul de la moyenne générale #}
-            {% set moyenne = ttCoef > 0 ? (totalAvg / ttCoef)/4 : 0 %}
+            {% set moyenne = ttCoef > 0 ? (totalAvg / ttCoef)/5 : 0 %}
             {% if moyenne >= 18 and moyenne <= 20 %}
                 {% set cote = 'A+' %}
             {% elseif moyenne >= 16 and moyenne < 18 %}

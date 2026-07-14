@@ -157,7 +157,7 @@ final class StudentController extends AbstractController
             $user->setUserName($student->getStudentName());
             $user->setUserLastName($student->getStudentLastName());
             $user->setEmail($student->getMatricule());
-            $user->setPassword(password_hash($student->getMatricule(), PASSWORD_DEFAULT));
+            $user->setPassword(password_hash($student->$matricule, PASSWORD_DEFAULT));
             $user->setStatus('A');
             $user->setLanguage($student->getLanguage());
             $user->addSchool($currentSchool);

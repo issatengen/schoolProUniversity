@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
 {% block title %} LogixSP | {{ trans['classes'] }}{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
 
 {% block body %}
     <div class="pagetitle">

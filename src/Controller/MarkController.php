@@ -49,7 +49,7 @@ final class MarkController extends AbstractController
             ->leftJoin('m.registration', 'r')
             ->leftJoin('r.student', 's')
             ->leftJoin('s.classe', 'c')
-            ->join('c.schoolYear', 'sy')
+            ->join('r.schoolYear', 'sy')
             ->join('c.school', 'sc')
             ->where('sc.id = :schoolId')
             ->andWhere('sy.id = :schoolYearId')

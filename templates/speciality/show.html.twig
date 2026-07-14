@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Speciality{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}

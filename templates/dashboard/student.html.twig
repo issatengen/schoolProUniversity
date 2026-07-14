@@ -10,7 +10,7 @@
             <div class="col-md-6">
                 <h1 class="h3 mb-0" style="font-weight: 700;">{{ trans['dashboard'] }}</h1>
                 <p class="text-muted small mt-1">
-                    {{ student.studentName }} {{ student.studentName }} / {{ currentSchoolYear.schoolYearLabel }}•
+                    {{ student.studentName }} {{ student.studentLastName }} / {{ currentSchoolYear.schoolYearLabel }}•
                 </p>
             </div>
         </div>
@@ -29,18 +29,20 @@
                             <i class="bi bi-people-fill text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <div class="row">
-                            {% if terms is not empty %}
-                                {% for term in terms %}
-                                    <div class="col-6 text-center">
-                                        <small class="text-muted">
-                                            <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
+                            <div class="col-12">
+                                {% if terms is not empty %}
+                                    <select id="studentTermSelect" class="form-select form-select-sm">
+                                        <option value="">Select term</option>
+                                        {% for term in terms %}
+                                            <option value="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
                                                 {{ term['term_code'] }}
-                                                <i class="bi bi-printer-fill"></i>
-                                            </a>
-                                        </small>
-                                    </div>
-                                {% endfor %}
-                            {% endif %}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                {% else %}
+                                    <p class="text-muted small mb-0">{{ trans['no_terms'] ?: 'No terms available' }}</p>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -96,14 +98,16 @@
             </div>
         </div>
         <div class="col-12">
-            <iframe 
-                src="{{ asset('Doc/timesTable/' ~ student.speciality.agenda) }}"
-                style="border: 0" 
-                width="100%" 
-                height="500" 
-                frameborder="0" 
-                scrolling="no">
-            </iframe>
+            {% if student.speciality.agenda is not empty %}
+                <iframe 
+                    src="{{ asset('Doc/timesTable/' ~ student.speciality.agenda) }}"
+                    style="border: 0" 
+                    width="100%" 
+                    height="500" 
+                    frameborder="0" 
+                    scrolling="no">
+                </iframe>
+            {% endif %}
         </div>
         {# {% endif %} #}
 {#        <div class="row mb-4">#}
@@ -203,6 +207,19 @@
 
     <!-- Chart.js Script -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const termSelect = document.getElementById('studentTermSelect');
+            if (termSelect) {
+                termSelect.addEventListener('change', function() {
+                    const url = this.value;
+                    if (url) {
+                        window.location.href = url;
+                    }
+                });
+            }
+        });
+    </script>
 
     <style>
         .card {

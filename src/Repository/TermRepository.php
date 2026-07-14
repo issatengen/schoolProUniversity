@@ -44,15 +44,16 @@ class TermRepository extends ServiceEntityRepository
     public function getTermsForSchoolAndYear($schoolId, $schoolYearId): array
     {
         $conn = $this->getEntityManager()->getConnection();
-        
+
         $sql = '
-            SELECT * 
-            FROM term t 
-            INNER JOIN school_year sy ON sy.id=t.school_year_id 
-            LEFT JOIN classe c ON c.id=c.shool_year_id 
-            LEFT JOIN school sc ON sc.id=c.school_id 
-            WHERE school_id = :schoolId
-            AND school_year_id = :schoolYearId
+            SELECT DISTINCT t.*
+            FROM term t
+            INNER JOIN school_year sy ON sy.id = t.school_year_id
+            INNER JOIN classe c ON c.shool_year_id = sy.id
+            INNER JOIN school sc ON sc.id = c.school_id
+            WHERE sc.id = :schoolId
+            AND sy.id = :schoolYearId
+            ORDER BY t.id ASC
         ';
         
         $stmt = $conn->prepare($sql);

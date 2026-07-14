@@ -215,7 +215,7 @@ class DashboardController extends AbstractController
             }
 
             $classTotalMarks = 0;
-            $classMarkCount = 0;
+            $classTotalCredits = 0;
             $classPassCount = 0; // Nombre d'élèves qui réussissent (moyenne >= 10)
             $classFailCount = 0; // Nombre d'élèves qui échouent (moyenne < 10)
 
@@ -224,7 +224,7 @@ class DashboardController extends AbstractController
                 $registrations = $student->getRegistrations();
 
                 $studentTotalMarks = 0;
-                $studentMarkCount = 0;
+                $studentTotalCredits = 0;
 
                 foreach ($registrations as $registration) {
                     // Récupérer les notes pour chaque registration
@@ -242,22 +242,26 @@ class DashboardController extends AbstractController
 
                     foreach ($marks as $mark) {
                         $studentTotalMarks += $mark->getValue();
-                        $studentMarkCount++;
+                        
+                        $credit = $mark->getSubject()?->getCoefficient();
+                        $creditValue = $credit !== null ? (int) $credit : 1;
+                        $studentTotalCredits += max(1, $creditValue);
+                        
                         $classTotalMarks += $mark->getValue();
-                        $classMarkCount++;
+                        $classTotalCredits += max(1, $creditValue);
                     }
                 }
 
-                // Calculer la moyenne générale de l'élève
-                $studentAverage = $studentMarkCount > 0 ? $studentTotalMarks / $studentMarkCount : 0;
+                // Calculer la moyenne générale de l'élève (weighted by credits)
+                $studentAverage = $studentTotalCredits > 0 ? $studentTotalMarks / $studentTotalCredits : 0;
 
                 // Ajouter la moyenne de cet élève pour le calcul global
-                if ($studentMarkCount > 0) {
+                if ($studentTotalCredits > 0) {
                     $allStudentAverages[] = $studentAverage;
                 }
 
                 // Compter l'élève comme réussi ou échoué basé sur sa moyenne générale
-                if ($studentMarkCount > 0) {
+                if ($studentTotalCredits > 0) {
                     if ($studentAverage >= 10) {
                         $classPassCount++;
                         $overallPassCount++;
@@ -268,7 +272,7 @@ class DashboardController extends AbstractController
                 }
             }
 
-            $classAverage = $classMarkCount > 0 ? $classTotalMarks / $classMarkCount : 0;
+            $classAverage = $classTotalCredits > 0 ? $classTotalMarks / $classTotalCredits : 0;
             $passRate = count($students) > 0 ? ($classPassCount / count($students)) * 100 : 0;
 
             $classMetrics[] = [
@@ -277,7 +281,7 @@ class DashboardController extends AbstractController
                 'passRate' => $passRate,
                 'passCount' => $classPassCount,
                 'failCount' => $classFailCount,
-                'totalMarks' => $classMarkCount,
+                'totalMarks' => $classTotalCredits,
                 'totalStudents' => count($students)
             ];
 
@@ -286,7 +290,7 @@ class DashboardController extends AbstractController
             $classPassRates[] = round($passRate, 2);
 
             $overallTotalMarks += $classTotalMarks;
-            $overallTotalCount += $classMarkCount;
+            $overallTotalCount += $classTotalCredits;
         }
 
         // 3. Calcul des moyennes globales
@@ -324,10 +328,17 @@ class DashboardController extends AbstractController
 
                 if (count($marks) > 0) {
                     $total = 0;
+                    $totalCredits = 0;
+
                     foreach ($marks as $mark) {
                         $total += $mark->getValue();
+
+                        $credit = $mark->getSubject()?->getCoefficient();
+                        $creditValue = $credit !== null ? (int) $credit : 1;
+                        $totalCredits += max(1, $creditValue);
                     }
-                    $average = $total / count($marks);
+
+                    $average = $totalCredits > 0 ? $total / $totalCredits : 0;
 
                     $studentAverages[] = [
                         'student' => $student,
@@ -342,7 +353,8 @@ class DashboardController extends AbstractController
             return $b['avg'] <=> $a['avg'];
         });
 
-        $topStudents = array_slice($studentAverages, 0, 5);
+        $topStudents = array_slice($studentAverages, 0, 3);
+        $weakestStudents = array_slice($studentAverages, -3);
 
         // 5. Étudiants récemment enregistrés (les 5 derniers)
         $qb = $entityManager->createQueryBuilder();
@@ -422,6 +434,7 @@ class DashboardController extends AbstractController
             'classAverages' => $classAverages,
             'classPassRates' => $classPassRates,
             'topStudents' => $topStudents,
+            'weakestStudents' => $weakestStudents,
             'recentStudents' => $recentStudents,
             'subjectRanks' => $subjectRanks,
             'allTerms' => $allTerms,
