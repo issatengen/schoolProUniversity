@@ -212,6 +212,7 @@ final class MarkController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $postedMarks = $request->request->all()['marks'] ?? [];
+            $postedComments = $request->request->all()['comments'] ?? [];
 
             $sequence = $form->get('sequence')->getData();
             $subject = $form->get('subject')->getData(); 
@@ -227,6 +228,7 @@ final class MarkController extends AbstractController
 
                 $studentId = $student->getId();
                 $value = $postedMarks[$studentId] ?? null;
+                $comment = $postedComments[$studentId] ?? null;
 
                 if ($value === null || $value === '') {
                     continue; // Pas de note pour cet étudiant
@@ -234,8 +236,8 @@ final class MarkController extends AbstractController
 
                 // Validation de la note
                 $value = (float)$value;
-                if ($value < 0 || $value > 20) {
-                    $errors[] = sprintf('Mark for %s %s is out of range (0-20).',
+                if ($value < 0 || $value > 70) {
+                    $errors[] = sprintf('Mark for %s %s is out of range (0-70).',
                         $student->getStudentName(),
                         $student->getStudentLastName()
                     );
@@ -261,6 +263,7 @@ final class MarkController extends AbstractController
                 if ($existingMark) {
                     // Mettre à jour la note existante
                     $existingMark->setValue($value);
+                    $existingMark->setComment($comment !== null ? trim((string) $comment) : null);
                     $existingMark->setDate($markDate);
                     $existingMark->setUser($user);
                     $created++;
@@ -268,6 +271,7 @@ final class MarkController extends AbstractController
                     // Créer une nouvelle note
                     $mark = new Mark();
                     $mark->setValue($value);
+                    $mark->setComment($comment !== null ? trim((string) $comment) : null);
                     $mark->setDate($markDate);
                     $mark->setSubject($subject);
                     $mark->setSequence($sequence);
@@ -419,6 +423,7 @@ final class MarkController extends AbstractController
                             'studentId' => $student->getId(),
                             'studentName' => $student->getStudentName() . ' ' . $student->getStudentLastName(),
                             'value' => $mark->getValue(),
+                            'comment' => $mark->getComment(),
                             'date' => $mark->getDate() ? $mark->getDate()->format('Y-m-d H:i:s') : null
                         ];
                     }
@@ -452,6 +457,7 @@ final class MarkController extends AbstractController
 
         $studentId = $data['studentId'];
         $value = $data['value'];
+        $comment = $data['comment'] ?? null;
         $sequenceId = $data['sequenceId'];
         $subjectId = $data['subjectId'];
 
@@ -503,12 +509,14 @@ final class MarkController extends AbstractController
             if ($existingMark) {
                 // Mettre à jour la note existante
                 $existingMark->setValue($value);
+                $existingMark->setComment($comment);
                 $existingMark->setDate(new \DateTime());
                 $existingMark->setUser($this->getUser());
             } else {
                 // Créer une nouvelle note
                 $mark = new Mark();
                 $mark->setValue($value);
+                $mark->setComment($comment !== null ? trim((string) $comment) : null);
                 $mark->setDate(new \DateTime());
                 $mark->setSubject($subject);
                 $mark->setSequence($sequence);

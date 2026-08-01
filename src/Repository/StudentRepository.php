@@ -62,4 +62,28 @@ class StudentRepository extends ServiceEntityRepository
         
         return $result ? (int) $result->fetchOne() : 0;
     }
+
+    // all students of this classe, speciality and level for the current school year and school using the query builder
+    public function findStudentsByClasseSpecialityLevel($classeId, $specialityId, $levelId, $schoolYearId, $schoolId)
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->innerJoin('s.classe', 'c')
+            ->innerJoin('s.speciality', 'sp')
+            ->innerJoin('sp.level', 'l')
+            ->innerJoin('c.shoolYear', 'sy')
+            ->innerJoin('c.school', 'sc')
+            ->where('c.id = :classeId')
+            ->andWhere('sp.id = :specialityId')
+            ->andWhere('l.id = :levelId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->andWhere('sc.id = :schoolId')
+            ->setParameter('classeId', $classeId)
+            ->setParameter('specialityId', $specialityId)
+            ->setParameter('levelId', $levelId)
+            ->setParameter('schoolYearId', $schoolYearId)
+            ->setParameter('schoolId', $schoolId)
+            ->orderBy('s.studentLastName', 'ASC')
+            ->addOrderBy('s.studentName', 'ASC');
+        return $qb->getQuery()->getResult();
+    }
 }

@@ -62,9 +62,10 @@
                                 <table class="table table-hover table-bordered">
                                     <thead class="table-light">
                                     <tr>
-                                        <th style="width: 15%;">#</th>
+                                        <th style="width: 10%;">#</th>
                                         <th style="width: 35%;">{{ trans['name'] }}</th>
-                                        <th style="width: 35%;">{{ trans['scores'] }} (0-20)</th>
+                                        <th style="width: 20%;">{{ trans['scores'] }} (0-20)</th>
+                                        <th style="width: 35%;">Comment</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -77,7 +78,7 @@
                                         {% set specId = spec ? spec.id : 'none' %}
                                         {% if specId != prevSpecialityId %}
                                             <tr class="table-primary">
-                                                <td colspan="3"><strong>{{ trans['speciality'] }}: {{ spec ? speciality.specialityLabel : 'N/A' }}</strong></td>
+                                                <td colspan="4"><strong>{{ trans['speciality'] }}: {{ spec ? speciality.specialityLabel : 'N/A' }}</strong></td>
                                             </tr>
                                             {% set prevSpecialityId = specId %}
                                         {% endif %}
@@ -93,14 +94,18 @@
                                                 </span>
                                                 {% endif %}
                                             </td>
-                                            <td style="width: 150px;">
+                                            <td style="width: 100px;">
                                                 <input type="number"
                                                        name="marks[{{ student.id }}]"
                                                        class="form-control form-control-sm mark-input"
-                                                       min="0"
-                                                       max="20"
                                                        step="0.25"
-                                                       placeholder="0-20"
+                                                       {% if not registration %}disabled{% endif %}>
+                                            </td>
+                                            <td style="width: 220px;">
+                                                <input type="text"
+                                                       name="comments[{{ student.id }}]"
+                                                       class="form-control form-control-sm comment-input"
+                                                       placeholder="Comment here"
                                                        {% if not registration %}disabled{% endif %}>
                                             </td>
                                             
@@ -115,7 +120,7 @@
 
                                         {% if loop.last or nextSpecId != specId %}
                                             <tr class="table-secondary">
-                                                <td colspan="3" class="text-end">
+                                                <td colspan="4" class="text-end">
                                                     <button type="submit" name="save_speciality" value="{{ specId }}" class="btn btn-success btn-sm">
                                                         <i class="bi bi-save"></i> {{ trans['save'] }} {{ spec ? spec.specialityLabel : '' }}
                                                     </button>
@@ -152,7 +157,7 @@
                 }
 
                 // Fonction d'auto-save
-                function autoSaveMark(input, studentId, value) {
+                function autoSaveMark(input, studentId, value, comment) {
                     const sequence = document.querySelector('[name="bulk_marks_form[sequence]"]').value;
                     const subject = document.querySelector('[name="bulk_marks_form[subject]"]').value;
 
@@ -174,6 +179,7 @@
                         body: JSON.stringify({
                             studentId: studentId,
                             value: value,
+                            comment: comment,
                             sequenceId: sequence,
                             subjectId: subject
                         })
@@ -193,7 +199,7 @@
                         }
                     })
                     .catch(error => {
-                        input.classList.remove('auto-saving');
+                        input.classList.remove('auto-saving'); 
                         input.classList.add('is-invalid');
                         input.classList.remove('is-valid');
                         showToast('Erreur de connexion', 'error');
@@ -284,31 +290,35 @@
                                     infoDiv.classList.remove('alert-secondary', 'alert-info');
                                     infoDiv.classList.add('alert-warning');
                                     contentDiv.innerHTML = `
-                    <strong>${data.studentsWithMarks} étudiants sur ${data.totalStudents}</strong> ont déjà des notes pour cette séquence et matière.
-                    <br><small class="text-muted">Les notes existantes seront mises à jour automatiquement lors de la saisie.</small>
-                    <div class="mt-2">
-                        <button class="btn btn-sm btn-outline-primary" type="button" onclick="toggleExistingMarksDetails()">
-                            <i class="bi bi-eye"></i> Voir les détails
-                        </button>
-                    </div>
-                    <div id="existing-marks-details" class="mt-2 d-none">
-                        <small>
-                            ${data.existingMarks.map(mark =>
-                                        `<div>• ${mark.studentName}: <strong>${mark.value}/20</strong> (${mark.date ? new Date(mark.date).toLocaleDateString() : 'N/A'})</div>`
-                                    ).join('')}
-                        </small>
-                    </div>
-                `;
+                                        <strong>${data.studentsWithMarks} étudiants sur ${data.totalStudents}</strong> ont déjà des notes pour cette séquence et matière.
+                                        <br><small class="text-muted">Les notes existantes seront mises à jour automatiquement lors de la saisie.</small>
+                                        <div class="mt-2">
+                                            <button class="btn btn-sm btn-outline-primary" type="button" onclick="toggleExistingMarksDetails()">
+                                                <i class="bi bi-eye"></i> Voir les détails
+                                            </button>
+                                        </div>
+                                        <div id="existing-marks-details" class="mt-2 d-none">
+                                            <small>
+                                                ${data.existingMarks.map(mark =>
+                                                            `<div>• ${mark.studentName}: <strong>${mark.value}/20</strong> (${mark.date ? new Date(mark.date).toLocaleDateString() : 'N/A'})</div>`
+                                                        ).join('')}
+                                            </small>
+                                        </div>
+                                    `;
 
                                     // Fill the inputs with existing marks
                                     if (data.existingMarks && Array.isArray(data.existingMarks)) {
                                         data.existingMarks.forEach(mark => {
                                             const input = document.querySelector(`input[name="marks[${mark.studentId}]"]`);
+                                            const commentInput = document.querySelector(`input[name="comments[${mark.studentId}]"`);
                                             if (input && input.type === 'number') {
                                                 input.value = mark.value;
                                                 input.classList.add('existing-mark');
                                                 input.classList.remove('is-invalid');
                                                 input.classList.add('is-valid');
+                                            }
+                                            if (commentInput) {
+                                                commentInput.value = mark.comment || '';
                                             }
                                         });
                                     }
@@ -316,9 +326,9 @@
                                     infoDiv.classList.remove('alert-secondary', 'alert-warning');
                                     infoDiv.classList.add('alert-success');
                                     contentDiv.innerHTML = `
-                    <strong>Aucune note trouvée</strong> pour cette séquence et matière.
-                    <br><small class="text-muted">Vous pouvez commencer à saisir les notes.</small>
-                `;
+                                        <strong>Aucune note trouvée</strong> pour cette séquence et matière.
+                                        <br><small class="text-muted">Vous pouvez commencer à saisir les notes.</small>
+                                    `;
                                 }
                             } else {
                                 infoDiv.classList.remove('alert-secondary', 'alert-info', 'alert-success');
@@ -357,9 +367,10 @@
 
                         const value = parseFloat(this.value);
                         const studentId = this.name.match(/marks\[(\d+)\]/)?.[1];
+                        const comment = document.querySelector(`input[name="comments[${studentId}]"`)?.value ?? '';
 
                         // Validation visuelle
-                        if (isNaN(value) || value < 0 || value > 70) {
+                        if (isNaN(value) || value < 0 || value > 70 && comment !== null) {
                             this.classList.add('is-invalid');
                             this.classList.remove('is-valid');
                         } else {
@@ -368,8 +379,9 @@
 
                             // Auto-save après 1 seconde d'inactivité
                             timeoutId = setTimeout(() => {
-                                if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70) {
-                                    autoSaveMark(this, studentId, value);
+                                if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70 && comment !== null) {
+                                    const comment = document.querySelector(`input[name="comments[${studentId}]"`)?.value ?? '';
+                                    autoSaveMark(this, studentId, value, comment);
                                 }
                             }, 1000);
                         }
@@ -380,9 +392,10 @@
                         clearTimeout(timeoutId);
                         const value = parseFloat(this.value);
                         const studentId = this.name.match(/marks\[(\d+)\]/)?.[1];
+                        const comment = document.querySelector(`input[name="comments[${studentId}]"`)?.value ?? '';
 
-                        if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70) {
-                            autoSaveMark(this, studentId, value);
+                        if (this.value.trim() && !isNaN(value) && value >= 0 && value <= 70 && comment !== null) {
+                            autoSaveMark(this, studentId, value, comment);
                         }
                     });
                 });
@@ -397,7 +410,8 @@
                                 input.value = '30.00';
                                 input.classList.add('is-valid');
                                 const studentId = input.name.match(/marks\[(\d+)\]/)?.[1];
-                                setTimeout(() => autoSaveMark(input, studentId, 30.00), 100);
+                                const comment = document.querySelector(`input[name="comments[${studentId}]"`)?.value ?? '';
+                                setTimeout(() => autoSaveMark(input, studentId, 30.00, comment), 100);
                             }
                         });
                         showToast('Champs vides remplis avec la valeur par défaut 30.00', 'info');

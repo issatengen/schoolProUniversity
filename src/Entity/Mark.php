@@ -44,6 +44,9 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?Registration $registration = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $comment = null;
+
     // #[ORM\Column(type: Types::TEXT, nullable: true)]
     // private ?string $competence = null;
 
@@ -157,6 +160,18 @@ class Mark
     public function setRegistration(?Registration $registration): static
     {
         $this->registration = $registration;
+
+        return $this;
+    }
+
+    public function getComment(): ?string
+    {
+        return $this->comment;
+    }
+
+    public function setComment(?string $comment): static
+    {
+        $this->comment = $comment;
 
         return $this;
     }

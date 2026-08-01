@@ -150,12 +150,12 @@
                             {% set hasAnyCompetences = true %}
                         {% endif %}
                     {% endfor %}
-                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CONTINOUS ASSESSMENT{% else %}CONTROLE CONTINU{% endif %}</th>
-                    <th style="width: 10%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}EXAM{% else %}SESSION NORMALE{% endif %}</th>
-                    <th style="width: 10% " class="bg-secondary text-white" scope="col">M/100</th>
-                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CREDITS{% else %}CREDITS{% endif %}</th>
-                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}GRADE{% else %}COTE{% endif %}</th>
-                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}COMMENT{% else %}COMMENTAIRE{% endif %}</th>
+                    <th style="width: 9%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CONTINOUS ASSESSMENT{% else %}CONTROLE CONTINU{% endif %}</th>
+                    <th style="width: 9%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}EXAM{% else %}SESSION NORMALE{% endif %}</th>
+                    <th style="width: 9% " class="bg-secondary text-white" scope="col">M/100</th>
+                    <th style="width: 9%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}CREDITS{% else %}CREDITS{% endif %}</th>
+                    <th style="width: 9%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}GRADE{% else %}COTE{% endif %}</th>
+                    <th style="width: 15%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}COMMENT{% else %}COMMENTAIRE{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -177,7 +177,14 @@
                     {% set coef = mark.credit is defined and mark.credit ? mark.credit : (
                         (mark.subject.coefficients is defined and mark.subject.coefficients|length > 0) ? (mark.subject.coefficients|first.value) : (mark.subject.coefficient|default(0))
                     ) %}
-                    
+
+                    {% set comment = '' %}
+                    {% for seqCode, seqMark in marksBySequence %}
+                        {% if seqMark and seqMark.comment is defined and seqMark.comment and comment == '' %}
+                            {% set comment = seqMark.comment %}
+                        {% endif %}
+                    {% endfor %}
+
                     {# Accumuler le total des coefficients #}
                     {% set ttCoef = ttCoef + coef %}
                     
@@ -214,7 +221,7 @@
                     {% endif %}
 
                     {# Comment section #}
-                    {% if avg >= 90 and avg <= 100 %}
+                    {# {% if avg >= 90 and avg <= 100 %}
                         {% set comment = 'Excellent' %}
                     {% elseif avg >= 80 and avg < 90 %}
                         {% set comment = 'Very Good' %}
@@ -228,7 +235,7 @@
                         {% set comment = 'Insufficient' %}
                     {% else %}
                         {% set comment = 'Not evaluated' %}
-                    {% endif %}
+                    {% endif %} #}
 
                     {# Nom de l'enseignant - prendre le premier enseignant trouvé #}
                     {% set teacherName = '' %}
@@ -248,7 +255,7 @@
                     {% if competenceCount == 0 %}
                         <tr class="subject-row">
                             <td>
-                                <span class="fs-1">{{ mark.subject.subjectLabel }}</span>
+                                <span class="fs-2">{{ mark.subject.subjectLabel }}</span>
                             </td>
                             <td class="text-center fs-3">
                                 {# Récupérer toutes les notes #}
@@ -297,7 +304,7 @@
                         {% set rowspan = competenceCount %}
                         <tr class="subject-row">
                             <td rowspan="{{ rowspan }}">
-                                <span class="fs-1">{{ mark.subject.subjectLabel }}</span>
+                                <span class="fs-2">{{ mark.subject.subjectLabel }}</span>
                             </td>
                             <td class="competency-cell">
                                 {{ mark.evaluatedCompetences[0].description|default('') }}

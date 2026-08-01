@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificat de présence</title>
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="icon">
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="apple-touch-icon">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <style>
+        /* Reset & base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* A4 certificate card */
+        .certificate {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 12mm;
+            background: white;
+            border: 2px solid #000;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 24pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h5 {
+            font-size: 16pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: 20pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 8px 0;
+        }
+
+        .subtitle {
+            font-size: 12pt;
+            font-style: italic;
+            color: #555;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
+            margin: 12px 0;
+            font-size: 12pt;
+        }
+
+        .info-grid strong {
+            font-weight: 600;
+        }
+
+        .text-justify {
+            text-align: justify;
+        }
+
+        .signature-line {
+            border-top: 2px solid #000;
+            padding-top: 6px;
+            display: inline-block;
+            min-width: 180px;
+            font-weight: bold;
+        }
+
+        .footer {
+            font-size: 9pt;
+            color: #666;
+            border-top: 1px solid #ccc;
+            padding-top: 8px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* Print optimisation */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                display: block;
+            }
+
+            .certificate {
+                width: 100%;
+                min-height: 100vh; /* fills the page */
+                border: none;
+                box-shadow: none;
+                padding: 15mm 12mm;
+                page-break-after: always; /* each certificate on its own page */
+            }
+
+            .certificate:last-child {
+                page-break-after: auto;
+            }
+
+            /* Ensure content does not overflow */
+            .certificate {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* For screen preview: center and add some spacing */
+        @media screen {
+            body {
+                padding: 20px;
+            }
+            .certificate {
+                margin: 0 auto 30px auto;
+            }
+            .certificate:last-child {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="certificate">
+    <!-- Header -->
+    <div>
+        <div class="row" style="font-weight: bold; margin-bottom: 1.3rem">
+            <div class="col-4 text-center">
+                RÉPUBLIQUE DU CAMEROUN <br>
+                <i>Paix – Travail – Patrie</i><br>
+                ******************* <br>
+                {{ student.classe.school.ministry }} <br>
+                ******************** <br>
+                {{ student.classe.school.name }}
+            </div>
+            <div class="col-4 text-center mt-3 ">
+                <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" class="w-50 m-0 shadow-sm">
+{#                <div class="fw-bold h6">{{ student.classe.school.autorizationNumber }}</div>#}
+            </div>
+            <div class="col-4 text-center" >
+                REPUBLIC OF CAMEROON  <br>
+                <i>Peace-Work-Fatherland</i> <br>
+                ******************** <br>
+                {{ student.classe.school.ministry }} <br>
+                ******************** <br>
+                {{ student.classe.school.name }}
+            </div>
+        </div>
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px;">
+            <h1>Certificat de scolarité</h1>
+            <div class="subtitle">School Attendance Certificate</div>
+        </div>
+
+        <!-- School name -->
+        <div style="text-align: center; margin-bottom: 12px;">
+            <h5>{{ student.classe.school.name }}</h5>
+        </div>
+
+        <!-- Body -->
+        <div class="text-justify" style="margin-bottom: 8px;">
+            <p class="fs-4">Nous Soussigné,<span class="ms-5 fw-bold">{{ app.user.userName ~ ' '~ app.user.userLastName }}</span></p>
+            <p class="subtitle">I the undersigned</p>
+        </div>
+
+        <div class="text-justify" style="margin-bottom: 8px;">
+            <p class="fs-4">Le Coordonateur général</p>
+            <p class="subtitle">The Dean</p>
+        </div>
+
+        <div class="text-justify" style="margin-bottom: 8px;">
+            <p class="fs-4">De: <strong class="ms-5">{{ student.classe.school.name }}</strong></p>
+        </div>
+
+        <div class="text-justify" style="margin-bottom: 8px;">
+            <p class="fs-4">Attestons que M./Mme/Mlle <strong class="ms-5">{{ student.studentName }} {{ student.studentLastName }}</strong></p>
+            <p class="subtitle">Certify that</p>
+        </div>
+
+        <div class="text-justify" style="margin-bottom: 8px; display: flex; margin-right: 20px">
+            <p class="fs-4">Né(e) le
+                <strong class="ms-5 me-5">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '—' }}</strong>
+            </p>
+{#            <p class="subtitle">Born on</p>#}
+            <p class="fs-4">À
+                <strong class="ms-5">{{ student.placeOfBirth ?: '—' }}</strong>
+            </p>
+            <p class="subtitle">At</p>
+        </div>
+
+        <p class="text-justify fs-4" style="margin-top: 10px;">
+            Est régulièrement inscrit(e) comme étudiant(e) dans notre établissement, filière
+        </p>
+        <p class="subtitle">Is registered in our institut, speciality</p>
+
+        <div class="text-justify" style="margin-bottom: 8px; display: flex">
+            <p class="fs-4"><strong class="ms-5">{{ student.speciality.specialityLabel }}</strong></p>
+            <p class="fs-4">Niveau:
+                <strong class="ms-5">{{ student.speciality.level.label }}</strong>
+            </p>
+
+        </div>
+
+        <div class="text-justify" style="margin-bottom: 8px; display: flex">
+            <p class="fs-4 me-5">Année académique:
+{#                <p class="subtitle">Academic year: </p>#}
+                <strong class="ms-5 me-5">{{ student.classe.shoolYear.schoolYearLabel }}</strong>
+            </p>
+            <p class="fs-4">Sous le matricule N<sup>0</sup>:
+{#                <p class="subtitle">Matricule N<sup>0</sup></p>#}
+                <strong class="ms-3">{{ student.matricule }}</strong>
+            </p>
+        </div>
+
+        <p class="text-justify fs-4" style="margin-top: 10px;">
+            En foi de quoi ce certificat lui est délivré pour servir et valoir ce que de droit.
+{#            <p class="subtitle">In witness whereoff the present certificate is given with all the privileges pertaining thereto</p>#}
+        </p>
+
+        <p class="text-end fs-4 mt-5 pt-5 fw-semibold" style="margin-top: 10px;">
+            Fait à Douala, le {{ "now"|date('d/m/Y') }}
+        </p>
+
+        <p class="text-end fs-4 mt-5 fw-semibold " style="margin-top: 10px;">
+            Le Coordonateur général
+        </p>
+    </div>
+
+    <!-- Footer with date and signature -->
+    <div>
+        <div class="footer">
+            copyright @LogixSP - logixsoftware.net
+        </div>
+    </div>
+</div>
+</body>
+</html>

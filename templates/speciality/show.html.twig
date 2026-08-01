@@ -117,6 +117,31 @@
                             {% endfor %}
                         </ul>
                       </div>
+                      <div class="dropdown f-flex">
+                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More Options">
+                            <i class="bi bi-three-dots h3"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {# school attendance certificate generation #}
+                            <li>
+                                <a class="dropdown-item" href="#"
+                                   title="{{ trans['print'] ~ ' ' ~ trans['attendance_certificate'] }}"
+                                   onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
+                                >
+                                    {{ trans['attendance_certificate'] }}
+                                </a>
+                            </li>
+                            {# attestation generation #}
+                            <li>
+                                <a class="dropdown-item" href="#"
+                                   title="{{ trans['print'] ~ ' ' ~ trans['attestation_certificate'] }}"
+                                   onclick="printPage('{{ path('app_attestation_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
+                                >
+                                    {{ trans['attestation_certificate'] }}
+                                </a>
+                            </li>
+                        </ul>
+                      </div>
                     </div>
                 {% endif %}
             </div>

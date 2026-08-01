@@ -205,10 +205,14 @@ class DashboardController extends AbstractController
                 $students = $qb->select('s')
                     ->from(Student::class, 's')
                     ->join('s.registrations', 'r')
+                    ->join('s.classe', 'c')
+                    ->join('c.school', 'sc')
                     ->where('s.classe = :classe')
                     ->andWhere('r.schoolYear = :schoolYear')
+                    ->andWhere('sc.id = :schoolId')
                     ->setParameter('classe', $classe)
                     ->setParameter('schoolYear', $currentSchoolYear)
+                    ->setParameter('schoolId', $schoolId)
                     ->getQuery()->getResult();
             } else {
                 $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
@@ -303,8 +307,12 @@ class DashboardController extends AbstractController
         $qb->select('s')
            ->from(Student::class, 's')
            ->join('s.registrations', 'r')
+           ->join('s.classe', 'c')
+           ->join('c.school', 'sc')
            ->where('r.schoolYear = :schoolYear')
-           ->setParameter('schoolYear', $currentSchoolYear);
+           ->andWhere('sc.id = :schoolId')
+           ->setParameter('schoolYear', $currentSchoolYear)
+           ->setParameter('schoolId', $schoolId);
 
         $allStudents = $qb->getQuery()->getResult();
         $studentAverages = [];
@@ -361,8 +369,12 @@ class DashboardController extends AbstractController
         $qb->select('s')
            ->from(Student::class, 's')
            ->join('s.registrations', 'r')
+           ->join('s.classe', 'c')
+           ->join('c.school', 'sc')
            ->where('r.schoolYear = :schoolYear')
+           ->andWhere('sc.id = :schoolId')
            ->setParameter('schoolYear', $currentSchoolYear)
+           ->setParameter('schoolId', $schoolId)
            ->orderBy('s.id', 'DESC')
            ->setMaxResults(5);
 
@@ -374,8 +386,11 @@ class DashboardController extends AbstractController
                 ->select('DISTINCT sub')
                 ->from(Subject::class, 'sub')
                 ->join('sub.classe', 'c')
+                ->join('c.school', 'sc')
                 ->where('c.shoolYear = :schoolYear')
+                ->andWhere('sc.id = :schoolId')
                 ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('schoolId', $schoolId)
                 ->getQuery()->getResult();
         } else {
             $subjects = $entityManager->getRepository(Subject::class)->findAll();
