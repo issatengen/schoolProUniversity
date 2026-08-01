@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certificat de présence</title>
+    <title>Certificat de scolarié</title>
     <link href="{{ asset('img/LogixLogo.png') }}" rel="icon">
     <link href="{{ asset('img/LogixLogo.png') }}" rel="apple-touch-icon">
     <link href="https://fonts.gstatic.com" rel="preconnect">
@@ -69,10 +69,13 @@
             margin: 8px 0;
         }
 
-        .subtitle {
-            font-size: 12pt;
+        .translation {
+            font-size: 0.75em;   /* plus petite que le texte principal */
+            color: #666;
             font-style: italic;
-            color: #555;
+            margin-top: -4px;     /* pour coller sous le texte français */
+            margin-bottom: 8px;
+            padding-left: 2px;
         }
 
         .info-grid {
@@ -179,80 +182,81 @@
         <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px;">
             <h1>Certificat de scolarité</h1>
             <div class="subtitle">School Attendance Certificate</div>
-        </div>
-
-        <!-- School name -->
-        <div style="text-align: center; margin-bottom: 12px;">
-            <h5>{{ student.classe.school.name }}</h5>
+            <!-- School name -->
+            <div style="text-align: center; margin-bottom: 12px;">
+                <h5>{{ student.classe.school.name }}</h5>
+            </div>
         </div>
 
         <!-- Body -->
-        <div class="text-justify" style="margin-bottom: 8px;">
-            <p class="fs-4">Nous Soussigné,<span class="ms-5 fw-bold">{{ app.user.userName ~ ' '~ app.user.userLastName }}</span></p>
-            <p class="subtitle">I the undersigned</p>
+        <!-- Ajoutez cette classe dans votre CSS existant -->
+
+        <!-- Body -->
+        <div class="text-justify" style="margin-bottom: 4px;">
+            <p class="fs-4">Nous Soussigné, <span class="ms-5 fw-bold">{{ app.user.userName ~ ' '~ app.user.userLastName }}</span></p>
+            <p class="translation">I, the undersigned</p>
         </div>
 
-        <div class="text-justify" style="margin-bottom: 8px;">
+        <div class="text-justify" style="margin-bottom: 4px;">
             <p class="fs-4">Le Coordonateur général</p>
-            <p class="subtitle">The Dean</p>
+            <p class="translation">The Dean</p>
         </div>
 
-        <div class="text-justify" style="margin-bottom: 8px;">
-            <p class="fs-4">De: <strong class="ms-5">{{ student.classe.school.name }}</strong></p>
+        <div class="text-justify" style="margin-bottom: 4px;">
+            <p class="fs-4">De : <strong class="ms-5">{{ student.classe.school.name }}</strong></p>
+            <p class="translation">From :</p>
         </div>
 
-        <div class="text-justify" style="margin-bottom: 8px;">
+        <div class="text-justify" style="margin-bottom: 4px;">
             <p class="fs-4">Attestons que M./Mme/Mlle <strong class="ms-5">{{ student.studentName }} {{ student.studentLastName }}</strong></p>
-            <p class="subtitle">Certify that</p>
+            <p class="translation">Certify that Ms./Mr.</p>
         </div>
 
-        <div class="text-justify" style="margin-bottom: 8px; display: flex; margin-right: 20px">
-            <p class="fs-4">Né(e) le
-                <strong class="ms-5 me-5">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '—' }}</strong>
-            </p>
-{#            <p class="subtitle">Born on</p>#}
-            <p class="fs-4">À
-                <strong class="ms-5">{{ student.placeOfBirth ?: '—' }}</strong>
-            </p>
-            <p class="subtitle">At</p>
+        <div class="text-justify" style="margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <p class="fs-4">Né(e) le <strong class="ms-3">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '—' }}</strong></p>
+                <p class="translation">Born on</p>
+            </div>
+            <div>
+                <p class="fs-4">À <strong class="ms-3">{{ student.placeOfBirth ?: '—' }}</strong></p>
+                <p class="translation">At</p>
+            </div>
         </div>
 
-        <p class="text-justify fs-4" style="margin-top: 10px;">
-            Est régulièrement inscrit(e) comme étudiant(e) dans notre établissement, filière
-        </p>
-        <p class="subtitle">Is registered in our institut, speciality</p>
-
-        <div class="text-justify" style="margin-bottom: 8px; display: flex">
-            <p class="fs-4"><strong class="ms-5">{{ student.speciality.specialityLabel }}</strong></p>
-            <p class="fs-4">Niveau:
-                <strong class="ms-5">{{ student.speciality.level.label }}</strong>
-            </p>
-
+        <div class="text-justify" style="margin-bottom: 4px;">
+            <p class="fs-4">Est régulièrement inscrit(e) comme étudiant(e) dans notre établissement, filière</p>
+            <p class="translation">Is regularly enrolled as a student in our institution, speciality</p>
         </div>
 
-        <div class="text-justify" style="margin-bottom: 8px; display: flex">
-            <p class="fs-4 me-5">Année académique:
-{#                <p class="subtitle">Academic year: </p>#}
-                <strong class="ms-5 me-5">{{ student.classe.shoolYear.schoolYearLabel }}</strong>
-            </p>
-            <p class="fs-4">Sous le matricule N<sup>0</sup>:
-{#                <p class="subtitle">Matricule N<sup>0</sup></p>#}
-                <strong class="ms-3">{{ student.matricule }}</strong>
-            </p>
+        <div class="text-justify" style="margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 30px;">
+            <div>
+                <p class="fs-4"><strong class="ms-3">{{ student.speciality.specialityLabel }}</strong></p>
+                <p class="translation">Speciality</p>
+            </div>
+            <div>
+                <p class="fs-4">Niveau : <strong class="ms-3">{{ student.speciality.level.label }}</strong></p>
+                <p class="translation">Level</p>
+            </div>
         </div>
 
-        <p class="text-justify fs-4" style="margin-top: 10px;">
-            En foi de quoi ce certificat lui est délivré pour servir et valoir ce que de droit.
-{#            <p class="subtitle">In witness whereoff the present certificate is given with all the privileges pertaining thereto</p>#}
-        </p>
+        <div class="text-justify" style="margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 30px;">
+            <div>
+                <p class="fs-4">Année académique : <strong class="ms-3">{{ student.classe.shoolYear.schoolYearLabel }}</strong></p>
+                <p class="translation">Academic year</p>
+            </div>
+            <div>
+                <p class="fs-4">Sous le matricule N<sup>0</sup> : <strong class="ms-3">{{ student.matricule }}</strong></p>
+                <p class="translation">Matriculation number</p>
+            </div>
+        </div>
 
-        <p class="text-end fs-4 mt-5 pt-5 fw-semibold" style="margin-top: 10px;">
-            Fait à Douala, le {{ "now"|date('d/m/Y') }}
-        </p>
+        <div class="text-justify" style="margin-bottom: 4px;">
+            <p class="fs-4">En foi de quoi ce certificat lui est délivré pour servir et valoir ce que de droit.</p>
+            <p class="translation">In witness whereof, this certificate is issued to serve and avail as necessary.</p>
+        </div>
 
-        <p class="text-end fs-4 mt-5 fw-semibold " style="margin-top: 10px;">
-            Le Coordonateur général
-        </p>
+        <p class="text-end fs-4 mt-5 pt-5 fw-semibold">Fait à Douala, le {{ "now"|date('d/m/Y') }}</p>
+        <p class="text-end fs-4 fw-semibold">Le Coordonateur général</p>
     </div>
 
     <!-- Footer with date and signature -->

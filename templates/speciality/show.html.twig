@@ -29,21 +29,6 @@
             </ol>
         </nav>
     </div><!-- End Page Title -->
-    <div class="row">
-        <div class="col-md-3" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}" id="printButton">
-                    <i class="bi bi-printer"></i>
-                </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
-                    <i class="bi bi-file-excel"></i>
-                </a>
-            </div>
-            <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-            </a>
-        </div>
-    </div>
     <hr>
     <div class="row">
         <div class="col-md-8">
@@ -56,92 +41,104 @@
                 {% endif %}
             </datalist>
         </div>
-        <div class="col-md-4" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+        <div class="col-md-4">
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+                {# Ajouter un élève #}
                 {% if '37' in accesses or '10' in accesses %}
-                    <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
-                        <i class="bi bi-person-plus-fill h3"></i>
-                    </a>
-                    <a href="{{ path('app_school_id', {'id': speciality.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="School ID card / Carte d'identité scolaire">
-                        <i class="bi bi-person-vcard h3"></i>
+                    <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}"
+                       class="btn btn-sm shadow-sm"
+                       title="Ajouter un élève">
+                        <i class="bi bi-person-plus h4"></i>
                     </a>
                 {% endif %}
+
+                {# Carte d'identité scolaire #}
+                {% if '37' in accesses or '10' in accesses %}
+                    <a href="{{ path('app_school_id', {'id': speciality.id}) }}"
+                       class="btn btn-sm shadow-sm"
+                       title="Carte d'identité scolaire">
+                        <i class="bi bi-person-vcard h4"></i>
+                    </a>
+                {% endif %}
+
+                {# Présences #}
                 {% if '36' in accesses or '10' in accesses %}
-                    <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}" class="btn shadow-sm border border-bottom-1 btn-group-lg" title="{{ trans['attendance'] }}">
-                        <i class="bi bi-calendar2-check h3"></i>
+                    <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}"
+                       class="btn btn-sm shadow-sm"
+                       title="{{ trans['attendance'] }}">
+                        <i class="bi bi-calendar2-check h4"></i>
                     </a>
                 {% endif %}
+
+                {# Ajouter des notes (classe entière) #}
                 {% if '1' in accesses or '10' in accesses %}
-                    <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
-                        <i class="bi bi-bookmark-plus h3"></i>
+                    <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}"
+                       class="btn btn-sm shadow-sm"
+                       title="Ajouter des notes à toute la classe">
+                        <i class="bi bi-bookmark-plus h4"></i>
                     </a>
                 {% endif %}
+
+                {# Dropdown unifié avec ouverture à droite (dropend) #}
                 {% if '38' in accesses or '10' in accesses %}
-
-                    {# <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classId}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
-                        <i class="bi bi-file-earmark-text h3"></i>
-                    </a> #}
-
-                    <div class="d-flex">
-                      <div class="dropdown f-flex">
-                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Class Report">
-                            <i class="bi bi-printer-fill h3"></i>
+                    <div class="dropdown dropend">  {# 👈 classe dropend ajoutée #}
+                        <button class="btn btn-sm shadow-sm dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="Rapports et impressions">
+                            <i class="bi bi-printer h4"></i>
                         </button>
-                        <ul class="dropdown-menu">
-                            {% for term in terms %}
-                                <li>
-                                    <a class="dropdown-item" href="#"
-                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
-                                       onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
-                                    >
-                                        {{ term['term_label'] }}
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                      </div>
-                      <div class="dropdown f-flex">
-                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Results Sheet">
-                            <i class="bi bi-share h3"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            {% for term in terms %}
-                                <li>
-                                    <a class="dropdown-item" href="#"
-                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
-                                       onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
-                                    >
-                                        {{ term['term_label'] }}
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                      </div>
-                      <div class="dropdown f-flex">
-                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More Options">
-                            <i class="bi bi-three-dots h3"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            {# school attendance certificate generation #}
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                   title="{{ trans['print'] ~ ' ' ~ trans['attendance_certificate'] }}"
-                                   onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
-                                >
-                                    {{ trans['attendance_certificate'] }}
-                                </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 240px;">
+                            <!-- Section : Bulletins -->
+                            <li class="dropdown-header">
+                                <i class="bi bi-file-text me-2"></i> Bulletins de classe
                             </li>
-                            {# attestation generation #}
+                            {% for term in terms %}
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center"
+                                       href="#"
+                                       onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                        <span><i class="bi bi-printer me-2"></i>{{ term.term_label }}</span>
+                                        <span class="badge bg-primary rounded-pill">{{ term.term_code }}</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li><span class="dropdown-item disabled">Aucun trimestre</span></li>
+                            {% endfor %}
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <!-- Section : Feuilles de résultats -->
+                            <li class="dropdown-header">
+                                <i class="bi bi-table me-2"></i> Feuilles de résultats
+                            </li>
+                            {% for term in terms %}
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center"
+                                       href="#"
+                                       onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                        <span><i class="bi bi-printer me-2"></i>{{ term.term_label }}</span>
+                                        <span class="badge bg-success rounded-pill">Résultats</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li><span class="dropdown-item disabled">Aucun trimestre</span></li>
+                            {% endfor %}
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <!-- Section : Certificats -->
+                            <li class="dropdown-header">
+                                <i class="bi bi-award me-2"></i> Certificats
+                            </li>
                             <li>
                                 <a class="dropdown-item" href="#"
-                                   title="{{ trans['print'] ~ ' ' ~ trans['attestation_certificate'] }}"
-                                   onclick="printPage('{{ path('app_attestation_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
-                                >
-                                    {{ trans['attestation_certificate'] }}
+                                   onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                    <i class="bi bi-person-check me-2"></i> Certificat de présence
                                 </a>
                             </li>
                         </ul>
-                      </div>
                     </div>
                 {% endif %}
             </div>
@@ -153,7 +150,7 @@
         <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
             <tr>
-                <th style="width: 13%" scope="col">#</th>
+                <th class="d-none d-md-table-row">#</th>
                 <th style="width: 35%" scope="col">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
                 {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th> #}
                 <th style="width: 12%" scope="col">{{ trans['speciality'] }}</th>
@@ -166,7 +163,7 @@
             {% if students is not empty %}
                 {% for student in students %}
                     <tr title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
-                        <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                        <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}" class="d-none d-md-table-row">
                             {# {{ student.matricule }} #}
                             {# Determine if student has an active registration (use registrations collection) #}
                             {% set hasActiveRegistration = false %}
@@ -190,42 +187,74 @@
                         <td>{{ student.sex }}</td>
                         {# <td class="d-none d-lg-block">{{ student.address }}</td> #}
                         <td>
-                            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                                <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="Add grade(Marks)">
-                                    <i class="bi bi-bookmark-plus h5" title="{{ trans['new_score'] }}"></i>
+                            <div class="d-flex align-items-center gap-1">
+                                {# Bouton "Ajouter note" #}
+{#                                <a href="{{ path('app_mark_new', {'student': student.id}) }}"#}
+{#                                   class="btn btn-sm shadow-sm"#}
+{#                                   title="Ajouter une note">#}
+{#                                    <i class="bi bi-bookmark-plus h5"></i>#}
+{#                                </a>#}
+
+                                {# Bouton "Voir" #}
+                                <a href="{{ path('app_student_show', {'id': student.id}) }}"
+                                   class="btn btn-sm shadow-sm"
+                                   title="Voir le dossier">
+                                    <i class="bi bi-eye h5"></i>
                                 </a>
-                                {# {% if has_public_access %} #}
-                                    <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="View / Afficher">
-                                        <i class="bi bi-eye h5"></i>
-                                    </a>
-                                    <a href="{{ path('app_student_edit', {'id': student.id, 'class': speciality.id }) }}" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" title="Edit / Modifier">
-                                        <i class="bi bi-pencil h5"></i>
-                                    </a>
-                                    {# <a href="#" onclick="printPage('{{ path('app_annual_report', {'studentId': student.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" target="_blank" title="Annual Report / Bulletin Annuel">
-                                        <i class="bi bi-file-earmark-text h5"></i>
-                                    </a> #}
-                                    <div class="dropdown btn-group-sm">
-                                        <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bi bi-printer-fill h5"></i>
-                                        </button>
-                                        <ul class="dropdown-menu">
-                                            {% if terms is not empty %}
-                                                {% for term in terms %}
-                                                    <li class="dropdown-item"> 
-                                                        <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
-                                                            {{ term['term_code'] }} 
-                                                            <i class="bi bi-printer-fill"></i>
-                                                        </a>
-                                                    </li>
-                                                {% endfor %}
-                                            {% else %}
+
+                                {# Bouton "Modifier" #}
+                                <a href="{{ path('app_student_edit', {'id': student.id, 'class': speciality.id}) }}"
+                                   class="btn btn-sm shadow-sm"
+                                   title="Modifier">
+                                    <i class="bi bi-pencil h5"></i>
+                                </a>
+
+                                {# Dropdown unifié #}
+                                <div class="dropdown">
+                                    <button class="btn btn-sm shadow-sm dropdown-toggle"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            title="Plus d'actions">
+                                        <i class="bi bi-three-dots-vertical h5"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 220px;">
+                                        <!-- Section : Bulletins par trimestre -->
+                                        <li class="dropdown-header"><i class="bi bi-printer me-2"></i>{{ trans['print'] }} bulletin</li>
+                                        {% if terms is not empty %}
+                                            {% for term in terms %}
                                                 <li>
-                                                    <span class="dropdown-item disabled">{{ trans['no_data'] }}</span>
+                                                    <a class="dropdown-item d-flex justify-content-between align-items-center"
+                                                       href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
+                                                        <span>{{ term.term_code }}</span>
+                                                        <i class="bi bi-printer"></i>
+                                                    </a>
                                                 </li>
-                                            {% endif %}
-                                        </ul>
-                                    </div>
-                                {# {% endif %} #}
+                                            {% endfor %}
+                                        {% else %}
+                                            <li><span class="dropdown-item disabled">{{ trans['no_data'] }}</span></li>
+                                        {% endif %}
+
+                                        <li><hr class="dropdown-divider"></li>
+
+                                        <!-- Certificats -->
+                                        <li class="dropdown-header"><i class="bi bi-file-earmark-text me-2"></i>Certificats</li>
+                                        <li>
+                                            <a class="dropdown-item" href="#"
+                                               title="{{ trans['print'] ~ ' ' ~ trans['attendance_certificate'] }}"
+                                               onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                                <i class="bi bi-person-check me-2"></i> {{ trans['attendance_certificate'] }}
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="#"
+                                               title="{{ trans['print'] ~ ' ' ~ trans['attestation_certificate'] }}"
+                                               onclick="printPage('{{ path('app_attestation_certificate', {'studentId': student.id, 'specialityId': speciality.id, 'levelId': speciality.level.id}) }}'); return false;">
+                                                <i class="bi bi-file-check me-2"></i> {{ trans['attestation_certificate'] }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </td>
                     </tr>

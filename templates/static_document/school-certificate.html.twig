@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificat de présence</title>
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="icon">
+    <link href="{{ asset('img/LogixLogo.png') }}" rel="apple-touch-icon">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+
+    {# CSS minimal pour l'impression A4 et la classe .translation #}
+    <style>
+        /* A4 page sizing */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 12mm;
+            background: white;
+            border: 2px solid #000;
+        }
+        /* Pour l'écran : centrage */
+        @media screen {
+            body {
+                background: #f2f2f2;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                padding: 20px;
+            }
+            .a4-page {
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);
+                margin: 0 auto 30px auto;
+            }
+        }
+        /* Pour l'impression : pleine page, pas de bordure ni ombre */
+        @media print {
+            body { background: white; padding: 0; margin: 0; display: block; }
+            .a4-page {
+                width: 100%;
+                min-height: 100vh;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 15mm 12mm;
+                page-break-after: always;
+            }
+            .a4-page:last-child { page-break-after: auto; }
+        }
+
+        /* Traduction en petit italique */
+        .translation {
+            font-size: 0.75em;
+            color: #666;
+            font-style: italic;
+            margin-top: -4px;
+            margin-bottom: 8px;
+            padding-left: 2px;
+        }
+    </style>
+</head>
+<body>
+<div class="a4-page d-flex flex-column justify-content-between">
+
+    <!-- ===== EN-TÊTE ===== -->
+    <div>
+        <div class="row fw-bold text-center align-items-center">
+            <div class="col-5 small">
+                RÉPUBLIQUE DU CAMEROUN <br>
+                <i>Paix – Travail – Patrie</i><br>
+                ******************* <br>
+                {{ student.classe.school.ministry }} <br>
+                ******************** <br>
+                {{ student.classe.school.name }}
+            </div>
+            <div class="col-2">
+                <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" class="img-fluid w-100" alt="Logo">
+                {# <div class="fw-bold h6">{{ student.classe.school.autorizationNumber }}</div> #}
+            </div>
+            <div class="col-5 small">
+                REPUBLIC OF CAMEROON <br>
+                <i>Peace – Work – Fatherland</i><br>
+                ******************** <br>
+                {{ student.classe.school.ministry }} <br>
+                ******************** <br>
+                {{ student.classe.school.name }}
+            </div>
+        </div>
+        <hr class="border-2 border-dark my-3">
+
+        <!-- ===== DESTINATAIRE ===== -->
+        <div class="text-end mb-4">
+            <p class="mb-0">{{ student.classe.school.city }}, le {{ "now"|date('d/m/Y') }}</p>
+            <p class="mb-0 fw-bold fs-5">Le Coordonateur général</p>
+            <p class="mb-0 fw-bold text-uppercase">À</p>
+            <p class="mb-0 fw-bold text-uppercase">MONSIEUR LE DIRECTEUR GÉNÉRAL</p>
+        </div>
+
+        <!-- ===== OBJET ===== -->
+        <p class="fw-bold text-decoration-underline">Objet : Demande de stage académique</p>
+
+        <!-- ===== CORPS ===== -->
+        <div class="text-justify" style="text-align: justify;">
+            <p class="mb-2">Monsieur le Directeur général,</p>
+
+            <p>
+                Nous soussigné, <strong>{{ student.classe.school.name }}</strong>, avons l'honneur de solliciter auprès de votre haute bienveillance, l'accueil en stage de l'étudiant
+                <strong>{{ student.studentName }} {{ student.studentLastName }}</strong>,
+                né(e) le {{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '—' }} à {{ student.placeOfBirth ?: '—' }},
+                inscrit(e) dans notre établissement en <strong>{{ student.speciality.specialityLabel }}</strong>
+                (Niveau {{ student.speciality.level.label }}), pour l'année académique {{ student.classe.shoolYear.schoolYearLabel }}.
+            </p>
+
+            <p>
+                Dans le cadre de sa formation, ce stage est obligatoire et doit lui permettre de mettre en pratique les connaissances acquises, tout en découvrant le milieu professionnel. Nous sommes convaincus que votre entreprise, reconnue pour son excellence, saura lui offrir un encadrement de qualité et des conditions favorables à son épanouissement.
+            </p>
+
+            <p>
+                Nous vous serions infiniment reconnaissants de bien vouloir réserver un accueil favorable à notre requête et, le cas échéant, de nous faire parvenir la convention de stage dûment remplie.
+            </p>
+
+            <p>
+                Dans l'attente de votre réponse, nous vous prions d'agréer, Monsieur le Directeur général, l'expression de notre haute considération.
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== SIGNATURE ===== -->
+    <div class="text-end">
+        <div class="border-top border-dark d-inline-block ">
+            Le Coordonateur général
+        </div>
+    </div>
+</div>
+</body>
+</html>

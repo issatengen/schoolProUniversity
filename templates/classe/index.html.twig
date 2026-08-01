@@ -40,7 +40,7 @@
     <hr>
 
     {% for classe in classes %}
-        <div class="shadow rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow" title="{{ classe.classLabel }}">
+        <div class="shadow rounded bg-white ps-2 mb-1 pb-1 bx-flashing-hover" title="{{ classe.classLabel }}">
             <div class="row pt-2">
                 <div class="col-sm-9">
                     <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">

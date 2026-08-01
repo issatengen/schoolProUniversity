@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Classe;
 use App\Entity\Level;
 use App\Entity\Speciality;
+use App\Entity\Student;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,6 +26,9 @@ final class StaticDocumentController extends AbstractController
         StudentRepository $studentRepository
     ): Response
     {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
         $schoolId = $session->get('current_school_id');
@@ -57,56 +61,61 @@ final class StaticDocumentController extends AbstractController
         // Wrap all certificates in a container with print-friendly page breaks
         $fullHtml = sprintf(
             '<!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Certificats de présence</title>
-            <style>
-                /* Print: each certificate starts on a new page */
-                @media print {
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Certificats de scolarité</title>
+                <style>
+                    /* Print: each certificate starts on a new page */
+                    @media print {
+                        .certificate-wrapper {
+                            page-break-after: always;
+                        }
+                        .certificate-wrapper:last-child {
+                            page-break-after: auto;
+                        }
+                    }
+                    /* Optional: add a small margin for screen preview */
                     .certificate-wrapper {
-                        page-break-after: always;
+                        margin-bottom: 2rem;
+                        padding: 1rem;
+                        border-bottom: 1px dashed #ccc;
                     }
                     .certificate-wrapper:last-child {
-                        page-break-after: auto;
+                        border-bottom: none;
                     }
-                }
-                /* Optional: add a small margin for screen preview */
-                .certificate-wrapper {
-                    margin-bottom: 2rem;
-                    padding: 1rem;
-                    border-bottom: 1px dashed #ccc;
-                }
-                .certificate-wrapper:last-child {
-                    border-bottom: none;
-                }
-            </style>
-        </head>
-        <body>
-            %s
-        </body>
-        </html>',
+                </style>
+            </head>
+            <body>
+                %s
+            </body>
+            </html>',
             $allCertificatesHtml
         );
 
         return new Response($fullHtml);
     }
 
-    #[Route('/{classeId}/{specialityId}/{levelId}/attestation-certificate', name: 'app_attestation_certificate', methods: ['GET'])]
-    public function attestationCertificate($classeId, $specialityId, $levelId, EntityManagerInterface $entityManager, StudentRepository $studentRepository): Response
+    #[Route('/{studentId}/{specialityId}/{levelId}/attestation-certificate', name: 'app_attestation_certificate', methods: ['GET'])]
+    public function schoolCertificate(Request $request,int $studentId, int $specialityId,int $levelId, EntityManagerInterface $entityManager, StudentRepository $studentRepository): Response
     {
-        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
+
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        $student = $entityManager->getRepository(Student::class)->find($studentId);
         $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
         $level = $entityManager->getRepository(Level::class)->find($levelId);
-        $students = $studentRepository->findStudentsByClasseSpecialityLevel($classeId, $specialityId, $levelId);
 
-        return $this->render('static_document/attestation-certificate.html.twig', [
-            'controller_name' => 'StaticDocumentController',
-            'classe' => $classe,
-            'speciality' => $speciality,
-            'level' => $level,
-            'students' => $students,
-        ]);
+        return $this->render('static_document/school-certificate.html.twig',[
+                'student' => $student
+            ]
+        );
+
     }
 }
