@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Entity\Language;
 use App\Entity\School;
 use App\Entity\AccessLevel;
+use App\Entity\Classe;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -80,6 +81,12 @@ class UserForm extends AbstractType
                         'mimeTypesMessage' => 'Please upload a valid image file (JPEG, PNG, GIF)',
                     ])
                 ],
+            ])
+            ->add('classes', EntityType::class,[
+                'class'=>Classe::class,
+                'choice_label' => 'classLabel',
+                'expanded' => true,
+                'multiple' => true,
             ])
             ->add('school', EntityType::class, [
                 'class' => School::class,

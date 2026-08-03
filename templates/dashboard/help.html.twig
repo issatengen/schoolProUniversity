@@ -1,106 +1,257 @@
 {% extends 'base.html.twig' %}
-{% block title %}LogixSP | {{ trans['help'] }} {% endblock %}
+{% block title %}LogixSP | {{ trans['help'] }}{% endblock %}
 
 {% block body %}
-
+    {# Vérification des droits #}
     {% set has_access = false %}
     {% for role in app.user.roll %}
         {% if role.roleCode in public_user %}
             {% set has_access = true %}
         {% endif %}
     {% endfor %}
+
+    {# En-tête #}
     <div class="pagetitle">
-        <h1>{{ trans['help'] }}</h1>
+        <h1><i class="bi bi-question-circle me-2"></i>{{ trans['help'] }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
                 <li class="breadcrumb-item active">{{ trans['help'] }}</li>
             </ol>
         </nav>
-    </div><!-- End Page Title -->
+    </div>
     <hr>
 
-    <section class="section dashboard">
-        <div class="row">
+    {# Barre de recherche #}
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" id="helpSearch" class="form-control" placeholder="Rechercher dans l'aide...">
+                <button class="btn btn-outline-secondary" type="button" id="clearSearch"><i class="bi bi-x-circle"></i></button>
+            </div>
+            <small class="text-muted" id="resultCount">Affichage de toutes les aides</small>
+        </div>
+    </div>
 
-            <!-- Help Card -->
-            <div class="col-lg-12">
-                <div class="card">
+    {# Grille des cartes #}
+    <section class="section dashboard">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="helpGrid">
+
+            {# --- CARTE 1 : Ajout de notes (enseignants) --- #}
+            <div class="col help-card" data-role="teacher" data-title="{{ trans['add_mark_title'] }}" data-content="{{ trans['add_mark_content']|striptags }}">
+                <div class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_mark_title'] }} ({{ trans['teachers'] }})</h5>
-                        <hr>
-                        <p class="card-text">
-                            {{ trans['add_mark_content']|raw }}
-                        </p>
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0 me-3">
+                                <i class="bi bi-pencil-square text-primary" style="font-size: 2rem;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-1">{{ trans['add_mark_title'] }}</h5>
+                                <span class="badge bg-info text-dark mb-2">Enseignant</span>
+                                <hr>
+                                <p class="card-text small">{{ trans['add_mark_content']|raw }}</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div><!-- End Help Card -->
+            </div>
+
+            {% if has_access %}
+                {# --- CARTE 2 : Ajout d'utilisateur (Admin) --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['add_user_title'] }}" data-content="{{ trans['add_user_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-person-plus text-success" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['add_user_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['add_user_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 3 : Compétences évaluées --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['add_evaluated_competence_title'] }}" data-content="{{ trans['add_evaluated_competence_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-clipboard-check text-warning" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['add_evaluated_competence_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['add_evaluated_competence_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 4 : Ajout de matières --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['add_subject_title'] }}" data-content="{{ trans['add_subject_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-book text-info" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['add_subject_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['add_subject_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 5 : Coefficients --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['add_coefficient_title'] }}" data-content="{{ trans['add_coefficient_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-sliders text-secondary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['add_coefficient_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['add_coefficient_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 6 : Rôles utilisateurs --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['add_user_role_title'] }}" data-content="{{ trans['add_user_role_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-person-badge text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['add_user_role_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['add_user_role_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 7 : Permissions --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['configure_permissions_title'] }}" data-content="{{ trans['configure_permissions_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-shield-lock text-dark" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['configure_permissions_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['configure_permissions_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CARTE 8 : Configuration de l'école --- #}
+                <div class="col help-card" data-role="admin" data-title="{{ trans['school_configuration_title'] }}" data-content="{{ trans['school_configuration_content']|striptags }}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class="bi bi-gear text-success" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-1">{{ trans['school_configuration_title'] }}</h5>
+                                    <span class="badge bg-danger text-white mb-2">Administrateur</span>
+                                    <hr>
+                                    <p class="card-text small">{{ trans['school_configuration_content']|raw }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>{# fin row #}
+
+        {# Message si aucun résultat #}
+        <div id="noResult" class="text-center text-muted mt-5 d-none">
+            <i class="bi bi-search" style="font-size: 3rem;"></i>
+            <p class="h4 mt-3">Aucune aide ne correspond à votre recherche</p>
         </div>
 
-        {% if has_access %}
-            <div class="row mt-4">
-
-                <!-- Help Card for Admins -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_user_title'] }}</h5>
-                            <hr>
-                            <p class="card-text">
-                                {{ trans['add_user_content']|raw }}
-                            </p>
-                        </div>
-                    </div>
-                </div><!-- End Help Card for Admins -->
-            </div>
-
-            <div class="row mt-4">
-
-                <!-- Help Card for Admins -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_evaluated_competence_title'] }}</h5>
-                            <hr>
-                            <p class="card-text">
-                                {{ trans['add_evaluated_competence_content']|raw }}
-                            </p>
-                        </div>
-                    </div>
-                </div><!-- End Help Card for Admins -->
-            </div>
-
-            <div class="row mt-4">
-
-                <!-- Help Card for Admins -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_subject_title'] }}</h5>
-                            <hr>
-                            <p class="card-text">
-                                {{ trans['add_subject_content']|raw }}
-                            </p>
-                        </div>
-                    </div>
-                </div><!-- End Help Card for Admins -->
-            </div>
-
-            <div class="row mt-4">
-
-                <!-- Help Card for Admins -->
-                <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title bg-primary-subtle ps-2">{{ trans['add_coefficient_title'] }}</h5>
-                            <hr>
-                            <p class="card-text">
-                                {{ trans['add_coefficient_content']|raw }}
-                            </p>
-                        </div>
-                    </div>
-                </div><!-- End Help Card for Admins -->
-            </div>
-        {% endif %}
     </section>
+
+    {# JavaScript de recherche #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('helpSearch');
+            const cards = document.querySelectorAll('.help-card');
+            const resultCount = document.getElementById('resultCount');
+            const noResult = document.getElementById('noResult');
+            const clearBtn = document.getElementById('clearSearch');
+
+            function filterCards() {
+                const query = searchInput.value.toLowerCase().trim();
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const title = card.dataset.title.toLowerCase();
+                    const content = card.dataset.content.toLowerCase();
+                    const match = title.includes(query) || content.includes(query);
+                    if (match) {
+                        card.style.display = '';
+                        visible++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Mise à jour du compteur
+                const total = cards.length;
+                if (query === '') {
+                    resultCount.textContent = `Affichage de toutes les aides (${total})`;
+                } else {
+                    resultCount.textContent = `${visible} résultat${visible > 1 ? 's' : ''} trouvé${visible > 1 ? 's' : ''} sur ${total}`;
+                }
+
+                // Afficher/masquer le message "aucun résultat"
+                if (visible === 0) {
+                    noResult.classList.remove('d-none');
+                } else {
+                    noResult.classList.add('d-none');
+                }
+            }
+
+            // Événement sur la saisie
+            searchInput.addEventListener('keyup', filterCards);
+
+            // Bouton effacer
+            clearBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                filterCards();
+                searchInput.focus();
+            });
+        });
+    </script>
 {% endblock %}

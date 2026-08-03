@@ -144,6 +144,7 @@
                 'sunday': 'Dimanche',
                 'sureToDelete':'êtes-vous sûr de vouloir supprimer cet élément?',
                 'teacher': 'Enseignant',
+                'teachers': 'Enseignants',
                 'term': 'Semestre',
                 'time': 'Heure',
                 'thursday': 'Jeudi',
@@ -163,9 +164,16 @@
                 'yes':'Oui',
                 
                 'add_mark_title':'Ajouter des notes',
-                'add_mark_content':'Pour ajouter des notes, naviguez via le bouton <span class="fw-bold text-primary" title="F1, F2, F3, 6eme, 5eme ...">Classe</span> et sélectionnez une classe dans la liste. Cliquez ensuite sur le seul bouton situé en haut à droite de la classe. Vous serez redirigé vers une page où vous pourrez ajouter des notes pour chaque étudiant de cette filière.
-                            Remplissez les détails requis tels que la <span class="fw-bold text-primary" title="Sequence 1, Sequence 2, Sequence 3, ...">CC/SN</span>, la <span class="fw-bold text-primary" title="Maths, English, Français, ...">Matière</span>, et les notes obtenues. En remplissant le champ des notes, le système enregistrera automatiquement 
-                            les données après que vous passiez au champ ou à l\'étudiant suivant. Il n\'est donc pas nécessaire de chercher un bouton d\'enregistrement.',
+                'add_mark_content':'Pour ajouter des notes, naviguez via le bouton <span class="fw-bold text-primary" title="Filiere">Filière</span> et sélectionnez une spécialité. Cliquez ensuite sur <span class="fw-bold text-primary" title="Ajouter des notes">l\'icône située à droite</span> pour ajouter des notes. Sur la page suivante, sélectionnez le <span class="fw-bold text-primary" title="Session normale / Contrôle continu">Semestre</span> (contrôle continu ou session normale), sélectionnez la <span class="fw-bold text-primary" title="Matière">Matière</span>, puis commencez à saisir les notes de chaque étudiant. En remplissant le champ des notes, le système enregistrera automatiquement les données après que vous passiez au champ ou à l\'étudiant suivant. Il n\'est donc pas nécessaire de chercher un bouton d\'enregistrement.',
+
+                'add_user_role_title':'Attribuer un rôle et une école',
+                'add_user_role_content':'Lors de la création d\'un nouvel utilisateur, vous devez d\'abord lui attribuer un <span class="fw-bold text-primary" title="Rôle">Rôle</span> avant d\'enregistrer — un utilisateur ne peut pas être créé sans rôle. Une fois l\'utilisateur créé, rendez-vous dans le tableau <span class="fw-bold text-primary" title="Utilisateurs">Utilisateurs</span> et cliquez sur <span class="fw-bold text-primary" title="Assigner une école">l\'icône bouclier</span> à côté de sa ligne pour lui assigner une ou plusieurs écoles.',
+
+                'configure_permissions_title':'Configurer les permissions',
+                'configure_permissions_content':'Pour configurer les permissions d\'un utilisateur, ouvrez son profil et sélectionnez l\'onglet <span class="fw-bold text-primary" title="Paramètres">Paramètres</span>. Vous pourrez y modifier les permissions existantes. Remarque : les permissions peuvent uniquement être modifiées, et non ajoutées ou supprimées, depuis cette page.',
+
+                'school_configuration_title':'Configuration de l\'établissement',
+                'school_configuration_content':'Pour modifier les informations de votre établissement, cliquez sur <span class="fw-bold text-primary" title="Etablissement">Etablissement</span> dans le menu vertical de gauche, puis cliquez sur <span class="fw-bold text-primary" title="Modifier">l\'icône de modification</span> pour mettre à jour les informations actuelles.',
                 'add_user_title':'Ajouter des utilisateurs',
                 'add_user_content':'Pour ajouter des utilisateurs(enseignants), naviguez via le bouton <span class="fw-bold text-primary" title="Utilisateurs">Utilisateurs</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter un utilisateur">Ajouter un utilisateur</span>. Vous serez redirigé vers une page où vous pourrez ajouter un nouvel utilisateur. Remplissez les détails requis tels que 
                             le <span class="fw-bold text-primary" title="Nom, Email, Mot de passe, Téléphone, Rôle">Nom, Email, Mot de passe, Téléphone, Rôle</span>. Sélectionnez ensuite "actif" si le compte utilisateur doit être activé immédiatement après la création, Sélectionnez la matière qu\'il/elle enseignera. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer le nouvel utilisateur.',
@@ -179,7 +187,6 @@
                 'add_coefficient_title':'Ajouter des coefficients',
                 'add_coefficient_content':'Pour ajouter des coefficients, naviguez via le bouton <span class="fw-bold text-primary" title="Coefficients">Coef</span> et cliquez sur le bouton <span class="fw-bold text-primary" title="Ajouter un coefficient">Ajouter un coefficient</span>. Vous serez redirigé vers une page où vous pourrez ajouter un nouveau coefficient. Remplissez les détails requis tels que 
                             le <span class="fw-bold text-primary" title="Libellé, valeur">Code, Valeur, matière, Spécialité</span>. Enfin, cliquez sur le bouton <span class="fw-bold text-primary" title="Enregistrer">Enregistrer</span> pour créer le nouveau coefficient.',
-                'teachers': 'Enseignants',
             } %}
         {% else %}
             {% set trans = {
@@ -342,9 +349,16 @@
                 'yes':'Yes',
 
                 'add_mark_title':'Add Marks',
-                'add_mark_content':'To add marks, navigate through the <span class="fw-bold text-primary" title="F1, F2, F3, 6eme, 5eme ...">Class</span> button and select a class in the list. Then click on the only button found on the top right of the class. You will be redirected to a page where you can add marks for each student in that class.
-                            Fill in the required details such as <span class="fw-bold text-primary" title="Sequence 1, Sequence 2, Sequence 3, ...">Sequence</span>, <span class="fw-bold text-primary" title="Maths, English, Français, ...">Subject</span>, and marks obtained. While filling the marks field, the system will automatically save 
-                            the data after you move to the next field or student. So there is no need to look for a save button.',
+                'add_mark_content':'To add marks, navigate through the <span class="fw-bold text-primary" title="Department/Filiere">Department/Filière</span> button and select a speciality. Then click on the <span class="fw-bold text-primary" title="Add Marks">icon on the right</span> to add marks. On the following page, select the <span class="fw-bold text-primary" title="Continuous Assessment / Regular Session">Semester</span> (continuous assessment or regular session), select the <span class="fw-bold text-primary" title="Subject">Subject</span>, and start adding marks for each student. While filling the marks field, the system will automatically save the data after you move to the next field or student. So there is no need to look for a save button.',
+
+                'add_user_role_title':'Assign Role & School',
+                'add_user_role_content':'When creating a new user, you must first assign a <span class="fw-bold text-primary" title="Role">Role</span> before saving — a user cannot be created without one. Once the user has been created, go to the <span class="fw-bold text-primary" title="Users">Users</span> table and click the <span class="fw-bold text-primary" title="Assign School">shield icon</span> next to their row to assign them to one or more schools.',
+
+                'configure_permissions_title':'Configure Permissions',
+                'configure_permissions_content':'To configure a user\'s permissions, open their profile and select the <span class="fw-bold text-primary" title="Settings">Settings</span> tab. From there you can edit existing permissions. Note: permissions can only be edited, not added or removed, from this page.',
+
+                'school_configuration_title':'School Configuration',
+                'school_configuration_content':'To edit your school\'s information, click on <span class="fw-bold text-primary" title="School">School</span> in the left vertical menu, then click the <span class="fw-bold text-primary" title="Edit">edit icon</span> to update the current information.',
                 'add_user_title':'Add Users',
                 'add_user_title':'Add Users',
                 'add_user_content':'To add users(teachers), navigate through the <span class="fw-bold text-primary" title="Users">Users</span> button and click on the <span class="fw-bold text-primary" title="Add User">Add User</span> button. You will be redirected to a page where you can add a new user. Fill in the required details such as 
@@ -362,7 +376,7 @@
                 'teachers': 'Teachers',
             } %}
         {% endif %}
-        {% set public_user = ['ADMIN', 'SUPERADMIN'] %}
+        {% set public_user = ['ADMIN', 'SUPERADMIN','DEAN','CORDO','COORDO','CORDONNATEUR','PROMO','PROMOTEUR','SECRETARY','SECRETAIRE','ACCOUNTANT', 'ROLE_ACOUNTANT', 'COMPTABLE', 'BURSAR', 'INTENDANT'] %}
         {# set accesses according to permisions related to the user roles knowing that a role can have multiple permissions and a user can
         have multiple roles #}
         {% set accesses = [] %}

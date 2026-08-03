@@ -118,4 +118,29 @@ final class StaticDocumentController extends AbstractController
         );
 
     }
+
+    // individual attendance certificate
+    #[Route('/{studentId}/{specialityId}/{levelId}/attestation-certificate', name: 'app_individual_attendandance_certificate', methods: ['GET'])]
+    public function individualAttendanceCertificate(Request $request,int $studentId, int $specialityId,int $levelId, EntityManagerInterface $entityManager, StudentRepository $studentRepository): Response
+    {
+
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        $student = $entityManager->getRepository(Student::class)->find($studentId);
+        $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
+        $level = $entityManager->getRepository(Level::class)->find($levelId);
+
+        return $this->render('static_document/attendance-certificate.html.twig',[
+                'student' => $student
+            ]
+        );
+
+    }
+
+
 }

@@ -46,7 +46,7 @@
                 {# Ajouter un élève #}
                 {% if '37' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}"
-                       class="btn btn-sm shadow-sm"
+                       class="btn btn-sm shadow-sm border"
                        title="Ajouter un élève">
                         <i class="bi bi-person-plus h4"></i>
                     </a>
@@ -55,7 +55,7 @@
                 {# Carte d'identité scolaire #}
                 {% if '37' in accesses or '10' in accesses %}
                     <a href="{{ path('app_school_id', {'id': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm"
+                       class="btn btn-sm shadow-sm border"
                        title="Carte d'identité scolaire">
                         <i class="bi bi-person-vcard h4"></i>
                     </a>
@@ -64,7 +64,7 @@
                 {# Présences #}
                 {% if '36' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm"
+                       class="btn btn-sm shadow-sm border"
                        title="{{ trans['attendance'] }}">
                         <i class="bi bi-calendar2-check h4"></i>
                     </a>
@@ -73,7 +73,7 @@
                 {# Ajouter des notes (classe entière) #}
                 {% if '1' in accesses or '10' in accesses %}
                     <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm"
+                       class="btn btn-sm shadow-sm border"
                        title="Ajouter des notes à toute la classe">
                         <i class="bi bi-bookmark-plus h4"></i>
                     </a>
@@ -81,8 +81,8 @@
 
                 {# Dropdown unifié avec ouverture à droite (dropend) #}
                 {% if '38' in accesses or '10' in accesses %}
-                    <div class="dropdown dropend">  {# 👈 classe dropend ajoutée #}
-                        <button class="btn btn-sm shadow-sm dropdown-toggle"
+                    <div class="dropdown dropend ">
+                        <button class="btn btn-sm shadow-sm dropdown-toggle border"
                                 type="button"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
@@ -242,7 +242,7 @@
                                         <li>
                                             <a class="dropdown-item" href="#"
                                                title="{{ trans['print'] ~ ' ' ~ trans['attendance_certificate'] }}"
-                                               onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                               onclick="printPage('{{ path('app_individual_attendandance_certificate', {'studentId': student.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
                                                 <i class="bi bi-person-check me-2"></i> {{ trans['attendance_certificate'] }}
                                             </a>
                                         </li>
