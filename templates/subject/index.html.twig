@@ -23,9 +23,12 @@
                 <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
-                    <i class="bi bi-file-excel"></i>
+                <a href="{{ path('app_subject_export') }}" class="btn btn-outline-secondary btn-group-sm" title="Export to Excel / Exporter vers Excel">
+                    <i class="bi bi-download"></i>
                 </a>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#importSubjectsModal" title="Importer">
+                    <i class="bi bi-upload"></i>
+                </button>
             </div>
             <a href="{{ path('app_subject_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
                 <i class="bi bi-person-plus-fill"></i>
@@ -85,4 +88,30 @@
         <i class="bi bi-plus-circle"></i>
         Add new
     </a>
+    <!-- ========================================== -->
+    <!-- MODAL : IMPORT SUBJECTS        -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="importSubjectsModal" tabindex="-1" aria-labelledby="importSubjectsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold" id="importSubjectsModalLabel">Importer les Sujets</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form action="{{ path('app_subject_import') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="csv_file_subjects" class="form-label text-muted small fw-bold">Sélectionnez votre fichier (.xlsx ou .xls)</label>
+                            <input type="file" name="csv_file" id="csv_file_subjects" class="form-control text-muted" accept=".xlsx,.xls" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light py-2">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-sm btn-danger">Lancer l'importation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 {% endblock %}

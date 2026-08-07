@@ -17,22 +17,32 @@
         <div class="col-md-7 shadow-sm" title="{{ trans['search'] }}">
             <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
         </div>
-        <div class="col-md-5">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
-                    <i class="bi bi-printer"></i>
-                </a>
-                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
-                    <i class="bi bi-file-earmark-excel"></i>
-                </a>
-            </div>
-        </div>
     </div>
 
-    <div class="row" style="font-size: 12px;">
-        <div class="col-sm-6 bg-white rounded shadow-sm">
-            <h3 class="bg-primary-subtle text-primary-emphasis">Permissions</h3>
-            <table class="table table-hover table-bordered " id="table">
+    <div class="row g-4" style="font-size: 12px;">
+    
+    <!-- ========================================== -->
+    <!-- SECTION : PERMISSIONS                      -->
+    <!-- ========================================== -->
+    <div class="col-sm-6">
+        <div class="bg-white rounded shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="card-title h5 mb-0">Permissions</h3>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Gestion des permissions">
+                    <a href="{{ path('app_permission_new') }}" class="btn btn-outline-primary" title="Nouvelle permission">
+                        <i class="bi bi-plus-circle"></i>
+                    </a>
+                    <a href="{{ path('export_permissions') }}" class="btn btn-outline-success" title="Exporter en CSV">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    <!-- Bouton déclencheur du modal d'import des permissions -->
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#importPermissionsModal" title="Importer des permissions">
+                        <i class="bi bi-upload"></i>
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-hover table-bordered" id="table_permissions">
                 <thead>
                     <tr>
                         <th style="width: 10%;">{{ trans['level'] }}</th>
@@ -44,50 +54,70 @@
                 </thead>
                 <tbody>
                 {% for permission in permissions %}
-                {% set rowCount = permission.role|length %}
+                    {% set rowCount = permission.role|length %}
                     {% for role in permission.role %}
-                            <tr>
-                                {% if loop.first %}
-                                    <td rowSpan="{{ rowCount }}">{{ permission.level }}</td>
-                                    <td rowspan="{{ rowCount }}">{{ permission.code }}</td>
-                                    <td rowSpan="{{ rowCount }}"> {{ permission.actions }}</td>
-                                {% endif %}
-                                    <td>{{ role.roleLabel }}</td>
-                                    {% if loop.first %}
-                                    <td rowSpan="{{ rowCount }}">
-                                        <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info">
-                                            <i class="bi bi-eye-fill"></i>
-                                        </a>
-                                        <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                    </td>
-                                    {% endif %}
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td>{{ permission.level }}</td>
-                                <td>{{ permission.code }}</td>
-                                <td>{{ permission.actions }}</td>
-                                <td></td>
-                                <td>
-                                    <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info">
+                        <tr>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowCount }}">{{ permission.level }}</td>
+                                <td rowspan="{{ rowCount }}">{{ permission.code }}</td>
+                                <td rowspan="{{ rowCount }}">{{ permission.actions }}</td>
+                            {% endif %}
+                            <td>{{ role.roleLabel }}</td>
+                            {% if loop.first %}
+                                <td rowspan="{{ rowCount }}">
+                                    <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info" title="Voir">
                                         <i class="bi bi-eye-fill"></i>
                                     </a>
-                                    <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary">
+                                    <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary" title="Modifier">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
                                 </td>
-                            </tr>
-                        {% endfor %}
-
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td>{{ permission.level }}</td>
+                            <td>{{ permission.code }}</td>
+                            <td>{{ permission.actions }}</td>
+                            <td><span class="text-muted small">Aucun rôle</span></td>
+                            <td>
+                                <a href="{{ path('app_permission_show', {'id': permission.id}) }}" class="btn btn-sm btn-info" title="Voir">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                <a href="{{ path('app_permission_edit', {'id': permission.id}) }}" class="btn btn-sm btn-primary" title="Modifier">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        </tr>
                     {% endfor %}
+                {% endfor %}
                 </tbody>
             </table>
         </div>
-        <div class="col-sm-6 bg-white rounded shadow-sm">
-        <h3 class="bg-primary-subtle text-primary-emphasis">{{ trans['role'] }}</h3>
-            <table class="table table-hover table-bordered" id="table">
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECTION : RÔLES                            -->
+    <!-- ========================================== -->
+    <div class="col-sm-6">
+        <div class="bg-white rounded shadow-sm p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="card-title h5 mb-0">{{ trans['role'] }}s</h3>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Gestion des rôles">
+                    <a href="{{ path('app_role_new') }}" class="btn btn-outline-primary" title="Nouveau rôle">
+                        <i class="bi bi-plus-circle"></i>
+                    </a>
+                    <a href="{{ path('export_roles') }}" class="btn btn-outline-success" title="Exporter en CSV">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    <!-- Bouton déclencheur du modal d'import des rôles -->
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#importRolesModal" title="Importer des rôles">
+                        <i class="bi bi-upload"></i>
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-hover table-bordered" id="table_roles">
                 <thead>
                     <tr>
                         <th>{{ trans['code'] }}</th>
@@ -103,23 +133,74 @@
                         <td>{{ role.roleLabel }}</td>
                         <td>{{ role.roleDescription }}</td>
                         <td>
-                            <a href="{{ path('app_role_show', {'id': role.id}) }}" class="btn btn-sm btn-info" title="Show role to edit or delete">
+                            <a href="{{ path('app_role_show', {'id': role.id}) }}" class="btn btn-sm btn-info" title="Voir le rôle">
                                 <i class="bi bi-eye-fill"></i>
                             </a>
-                            <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn btn-sm btn-primary" title="Edit term informations">
+                            <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn btn-sm btn-primary" title="Modifier le rôle">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                         </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="5">no records found</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL : IMPORTATION DES PERMISSIONS        -->
+<!-- ========================================== -->
+<div class="modal fade" id="importPermissionsModal" tabindex="-1" aria-labelledby="importPermissionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-dark">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="importPermissionsModalLabel">Importer les Permissions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form action="{{ path('import_permissions') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="csv_file_permissions" class="form-label text-muted small fw-bold">Sélectionnez votre fichier (.csv)</label>
+                        <input type="file" name="csv_file" id="csv_file_permissions" class="form-control text-muted" accept=".csv" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-sm btn-danger">Lancer l'importation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL : IMPORTATION DES RÔLES              -->
+<!-- ========================================== -->
+<div class="modal fade" id="importRolesModal" tabindex="-1" aria-labelledby="importRolesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-dark">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="importRolesModalLabel">Importer les Rôles</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form action="{{ path('import_roles') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="csv_file_roles" class="form-label text-muted small fw-bold">Sélectionnez votre fichier (.csv)</label>
+                        <input type="file" name="csv_file" id="csv_file_roles" class="form-control text-muted" accept=".csv" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-sm btn-danger">Lancer l'importation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 
     <a href="{{ path('app_permission_new') }}" class="btn btn-primary w-25">New permission</a>
     <a href="{{ path('app_role_new') }}" class="btn btn-primary w-25">New role</a>

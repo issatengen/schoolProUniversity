@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixSP | {{ trans['expense'] }}s{% endblock %}
+{% block title %}LogixSPsp | {{ trans['expense'] }}s{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
@@ -15,11 +19,59 @@
                     <a href="{{ path('app_expense_index') }}">{{ trans['expense'] }}s</a>
                 </li>
                 <li class="breadcrumb-item active">
-                    <a href="{{ path('app_expense_category_index') }}">{{ trans['category'] }} {{ trans['of'] }} {{ trans['expense'] }}</a>
+                    <a href="{{ path('app_expense_category_index') }}">{{ trans['expense_category'] }}</a>
                 </li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
+
+    <div class="row">
+        <div class="col-md-4 border" title="{{ trans['search'] }} {{ trans['a'] }} {{ trans['student'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control mt-2" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-6 border" title="Search in an interval">
+            <form action="{{ path('app_expense_index') }}" method="get">
+                <div class="row mt-2">
+                    <div class="col-md-4">
+                        <input class="form-control" type="date" name="start_date"
+                               value="{{ start_date|default('') }}"
+                               placeholder="{{ trans['start'] }}">
+                    </div>
+                    <div class="col-md-4">
+                        <input class="form-control" type="date" name="end_date"
+                               value="{{ end_date|default('') }}"
+                               placeholder="{{ trans['end'] }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn" title="{{ trans['filter'] }}">
+                            <i class="bi bi-funnel h3"></i>
+                        </button>
+                        {# Bouton pour réinitialiser le filtre #}
+                        {% if start_date or end_date %}
+                            <a href="{{ path('app_expense_index') }}" class="btn" title="{{ trans['show'] }} {{ trans['all'] }}">
+                                <i class="bi bi-x-circle h3"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-2 border">
+            <div class="btn-group mt-2" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="{{ path('app_expense_export') }}" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+                <a href="{{ path('app_expense_new') }}" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['add'] }} {{ trans['expense'] }}">
+                    <i class="bi bi-database-add"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+    <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
         <table class="table table-bordered" id="table">
@@ -51,9 +103,66 @@
                         <td class="text-center" colspan="8">{{ trans['no_data'] }}</td>
                     </tr>
                 {% endfor %}
+                <tr>
+                    {% set totalAmount = 0 %}
+                    {% if expenses is not empty %}
+                        {% for expense in expenses %}
+                            {% set totalAmount = totalAmount + expense.amount %}
+                        {% endfor %}
+                    {% endif %}
+                    <th class="fw-semibold">Total</th>
+                    <th colspan="5" class="text-center fw-semibold">{{ totalAmount|number_format(0, ',', ' ') }} FCFA</th>
+                </tr>
             </tbody>
         </table>
     </div>
+
+    {# print area #}
+    <div id="printArea" class="d-none">
+        {% include 'partials/printHeader.html.twig' %}
+        {% if start_date or end_date %}
+            <h3>{{ trans['expense'] }}s {{ trans['of'] }} {{ start_date|date('d/m/Y') }} {{ trans['to'] }} {{ end_date|date('d/m/Y') }}</h3>
+        {% else %}
+            <h3>{{ trans['expense'] }}s</h3>
+        {% endif %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>{{ trans['label'] }}</th>
+                    <th>Description</th>
+                    <th>{{ trans['amount'] }}</th>
+                    <th>Date</th>
+                    <th>{{ trans['school_year'] }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.label }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>{{ expense.amount|number_format(0, ',', ' ') }} FCFA</td>
+                        <td>{{ expense.date ? expense.date|date('Y-m-d') : '' }}</td>
+                        <td>{{ expense.schoolYear.schoolYearLabel }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td class="text-center" colspan="5">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    {% set totalAmount = 0 %}
+                    {% if expenses is not empty %}
+                        {% for expense in expenses %}
+                            {% set totalAmount = totalAmount + expense.amount %}
+                        {% endfor %}
+                    {% endif %}
+                    <th class="fw-semibold">Total</th>
+                    <th colspan="5" style="text-align: center; font-weight: bold;">{{ totalAmount|number_format(0, ',', ' ') }} FCFA</th>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/printScript.html.twig' %}
 
     <a href="{{ path('app_expense_new') }}" class="mt-2 btn btn-sm btn-primary">
         <i class="bi bi-database-add"></i> {{ trans['add'] }}
