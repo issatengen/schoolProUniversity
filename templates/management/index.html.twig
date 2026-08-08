@@ -1,14 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSP | {{ trans['management'] }}{% endblock %}
-{% block javascripts %}
-    {{ parent() }}
-    <meta name="turbo-visit-control" content="reload">
-{% endblock %}
+{% block title %} LogixSPsc | {{ trans['management'] }}{% endblock %}
 
 {% block body %}
 {% include 'partials/managementnav.html.twig' %}
 <div class="container py-4">
+    {% set totalDeduction = deductions|default([])|reduce((carry, deduction) => carry + (deduction.amount * (deduction.registration|length > 0 ? deduction.registration|length : 1)), 0) %}
+    {% set effectiveFees = (totalGeneralFees|default(0)) - totalDeduction %}
+    {% set remainingToReceive = effectiveFees - (paymentsTotal|default(0)) %}
+    {% set profit = (paymentsTotal|default(0)) - (totalExpenses|default(0)) %}
+
     <div class="pagetitle">
         <h1>{{ trans['dashboard'] }}</h1>
         <nav>
@@ -30,111 +31,147 @@
         </nav>
     </div><!-- End Page Title -->
 
-    <div class="row mb-2">
-        <a class="col-sm-6 col-md-3" href="{{ path('app_payment_index') }}" style="text-decoration: none;">
-            <div class="card shadow" style="border-left: 5px solid #2225e9;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                         <div>
-                            <p class="card-title">{{ trans['payment'] }}s</p>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">Board overview</span>
+                                <span class="text-muted small">{{ trans['school_year'] }} : {{ currentSchoolYearLabel }}</span>
+                            </div>
+                            <h3 class="fw-bold mb-1">Financial performance summary</h3>
+                            <p class="text-muted mb-0"></p>
                         </div>
-                        <i class="bi bi-credit-card-fill text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="text-muted small mb-1">Total</p>
-                            <h5 class="mb-0 text-primary-emphasis fw-bold">{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</h5>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </a>
-        <a class="col-sm-6 col-md-3" href="{{ path('app_deduction_index') }}" style="text-decoration: none;">
-            <div class="card shadow" style="border-left: 5px solid #07096d;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="card-title mb-1">{{ trans['reduction'] }}s</p>
-                        </div>
-                        <i class="bi bi-plus-slash-minus text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="text-muted small mb-1">Total</p>
-                            <h5 class="mb-0 text-primary-emphasis fw-bold">
-                                {% set totalDeduction = deductions|reduce((carry, deduction) => carry + (deduction.amount * (deduction.registration|length > 0 ? deduction.registration|length : 1)), 0) %}
-                                {{ totalDeduction|number_format(0,' ',' ') }} FCFA
-                                {# {{ totalAmount|number_format(0, ',', ' ') }} FCFA #}
-                            </h5>
-                        </div>
-                    </div>
-                </div>
-            </div> 
-        </a>
-        
-        <div class="col-sm-6 col-md-3">
-            <div class="card shadow" style="border-left: 5px solid #51517e;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="card-title mb-1">{{ trans['school_fees'] }}</p>
-                        </div>
-                        <i class="bi bi-piggy-bank text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="text-muted small mb-1">{{ trans['net_to_receive'] }}</p>
-                            <h5 class="mb-0 text-primary-emphasis fw-bold">
-                               {{ (totalGeneralFees - totalDeduction - paymentsTotal)|number_format(0, ',', ' ') }} FCFA
-                            </h5>
+                        <div class="text-lg-end">
+                            <div class="text-muted small text-uppercase">Net cash position</div>
+                            <div class="fs-3 fw-bold {{ profit >= 0 ? 'text-success' : 'text-danger' }}">{{ profit|number_format(0, ',', ' ') }} FCFA</div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-3">
-            <div class="card shadow" style="border-left: 5px solid #2c2c7e;">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="card-title mb-1">{{ trans['expense'] }}s</p>
+
+        <div class="col-xl-4 col-lg-6">
+            <a class="text-decoration-none" href="{{ path('app_payment_index') }}">
+                <div class="card border-0 shadow-sm rounded-4 h-100" style="border-left: 4px solid #2225e9;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="text-uppercase small text-muted mb-1">{{ trans['payment'] }}s</p>
+                                <h4 class="mb-0 fw-bold text-primary-emphasis">{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</h4>
+                            </div>
+                            <i class="bi bi-credit-card-fill text-primary" style="font-size: 1.5rem; opacity: 0.7;"></i>
                         </div>
-                        <i class="bi bi-piggy-bank text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
+                        <p class="text-muted mb-0">Total cash collected</p>
                     </div>
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <p class="text-muted small mb-1">{{ trans['total'] }} {{ trans['expense'] }}</p>
-                            <h5 class="mb-0 text-primary-emphasis fw-bold">
-                               {{ totalExpenses|number_format(0, ',', ' ') }} FCFA
-                            </h5>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-4 col-lg-6">
+            <a class="text-decoration-none" href="{{ path('app_deduction_index') }}">
+                <div class="card border-0 shadow-sm rounded-4 h-100" style="border-left: 4px solid #07096d;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="text-uppercase small text-muted mb-1">{{ trans['reduction'] }}s</p>
+                                <h4 class="mb-0 fw-bold text-primary-emphasis">{{ totalDeduction|number_format(0,' ',' ') }} FCFA</h4>
+                            </div>
+                            <i class="bi bi-plus-slash-minus text-primary" style="font-size: 1.5rem; opacity: 0.7;"></i>
                         </div>
+                        <p class="text-muted mb-0">Total deductions granted</p>
                     </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-4 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="border-left: 4px solid #51517e;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <p class="text-uppercase small text-muted mb-1">{{ trans['net_to_receive'] }}</p>
+                            <h4 class="mb-0 fw-bold text-primary-emphasis">{{ remainingToReceive|number_format(0, ',', ' ') }} FCFA</h4>
+                        </div>
+                        <i class="bi bi-piggy-bank text-primary" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    </div>
+                    <p class="text-muted mb-0">Outstanding amount expected</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-8">
-            <div class="card shadow" style="border-left: 5px solid #517e51;">
-                <div class="card-body">
-                    <div class="row ">
-                        <div class="col-md-5  shadow mt-2" style="border-left: 3px solid #eb0e0e;">
-                            <p class="card-title mb-1">Total {{ trans['students'] }}</p>
-                            <h4 class="mb-0 text-primary-emphasis fw-bold">{{ totalStudents }}</h3>
+        <div class="col-xl-4 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="border-left: 4px solid #2c2c7e;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <p class="text-uppercase small text-muted mb-1">{{ trans['expense'] }}s</p>
+                            <h4 class="mb-0 fw-bold text-primary-emphasis">{{ totalExpenses|number_format(0, ',', ' ') }} FCFA</h4>
                         </div>
-                        <div class="col-md-6 shadow ms-1 mt-2" style="border-left: 3px solid #09a709e0;">
-                            <p class="card-title mb-1">Total {{ trans['registered'] }} {{ trans['students'] }}</p>
-                            <h3 class="mb-0 text-primary-emphasis fw-bold">{{ totalRegistrations }}</h3>
+                        <i class="bi bi-wallet2 text-primary" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    </div>
+                    <p class="text-muted mb-0">Total operating expenses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100" style="border-left: 4px solid #2ca36b;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <p class="text-uppercase small text-muted mb-1">Profit</p>
+                            <h4 class="mb-0 fw-bold {{ profit >= 0 ? 'text-success' : 'text-danger' }}">{{ profit|number_format(0, ',', ' ') }} FCFA</h4>
+                        </div>
+                        <i class="bi bi-graph-up-arrow text-success" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                    </div>
+                    <p class="text-muted mb-0">Net result after expenses</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="card-title mb-1">Enrollment snapshot</h5>
+                            <p class="text-muted mb-0">Students and registrations for the active academic year.</p>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                                <p class="text-uppercase small text-muted mb-2">Total {{ trans['students'] }}</p>
+                                <h3 class="mb-0 fw-bold text-primary-emphasis">{{ totalStudents }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                                <p class="text-uppercase small text-muted mb-2">Total {{ trans['registered'] }} {{ trans['students'] }}</p>
+                                <h3 class="mb-0 fw-bold text-primary-emphasis">{{ totalRegistrations }}</h3>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-12">
-                <div class="card shadow">
-                    <div class="card-body">
-                        <h5 class="card-title mb-3">{{ trans['recent_payments'] }}</h5>
-                        {% if recentPayments is empty %}
-                            <p class="text-muted">{{ trans['no_data'] }}</p>
-                        {% else %}
-                            <table class="table table-sm table-hover mb-0">
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">{{ trans['recent_payments'] }}</h5>
+                    {% if recentPayments is empty %}
+                        <p class="text-muted">{{ trans['no_data'] }}</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 align-middle">
+                                <thead>
+                                    <tr class="text-muted">
+                                        <th scope="col">Student</th>
+                                        <th scope="col">Class</th>
+                                        <th scope="col">Amount</th>
+                                        <th scope="col">Date</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {% for payment in recentPayments %}
                                         <tr>
@@ -153,88 +190,106 @@
                                                 {% endif %}
                                             </td>
                                             <td>{{ payment.amount|number_format(0, ',', ' ') }} FCFA</td>
-                                            <td>
-                                                {{ payment.date|date('d M Y') }}
-                                            </td>
+                                            <td>{{ payment.date|date('d M Y') }}</td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
-                        {% endif %}
-                    </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card shadow">
-                <div class="card-body">
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
                     <h5 class="card-title mb-3">{{ trans['payment'] }}s</h5>
-                    <canvas id="totalPaymentsChart" style="height: 200px;"></canvas>
+                    <canvas id="totalPaymentsChart" style="height: 220px;"></canvas>
                 </div>
             </div>
         </div>
     </div>
 </div>
 {# Report to print #}
-<div id="printArea" class="d-none">
+<div id="printArea" class="d-none" style="font-family: Arial, sans-serif; color: #111827; padding: 24px;">
     {% include 'partials/printHeader.html.twig' %}
-    <h3>{{ trans['report'] }} {{ trans['of'] }} {{ trans['management'] }} {{ currentSchoolYearLabel }}</h3>
-    <table class="table table-bordered">
+
+    <div style="border-bottom: 2px solid #1f2937; padding-bottom: 8px; margin-bottom: 16px;">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 700;">{{ trans['report'] }} {{ trans['of'] }} {{ trans['management'] }}</h3>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #4b5563;">{{ currentSchoolYearLabel }}</p>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+        <thead>
+            <tr style="background-color: #f3f4f6;">
+                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: left;">Item</th>
+                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">Amount</th>
+                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">Percentage</th>
+            </tr>
+        </thead>
         <tbody>
             <tr>
-                <th>Total {{ trans['paid'] }}</th>
-                <td >{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</td>
-                <td>
-                   {% if totalGeneralFees - totalDeduction != 0 %}
-                        <b>
-                            {{ (paymentsTotal/(totalGeneralFees - totalDeduction) * 100)|number_format(2, ',', ' ') }}%
-                        </b>
-                   {% endif %}
-                    
-                </td>
-            </tr>
-            <tr>
-                <th>{{ trans['net_to_receive'] }}</th>
-                <td>{{ (totalGeneralFees - totalDeduction - paymentsTotal)|number_format(0, ',', ' ') }} FCFA</td>
-                <td >
-                    {% if totalGeneralFees - totalDeduction != 0 %}
-                        <b>
-                            {{ ((totalGeneralFees - totalDeduction - paymentsTotal)/(totalGeneralFees - totalDeduction) * 100) |number_format(2, ',', ' ') }}%
-                        </b>
+                <td style="border: 1px solid #d1d5db; padding: 8px;">Total {{ trans['paid'] }}</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ paymentsTotal|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">
+                    {% if effectiveFees != 0 %}
+                        <b>{{ (paymentsTotal/effectiveFees * 100)|number_format(2, ',', ' ') }}%</b>
                     {% endif %}
                 </td>
             </tr>
             <tr>
-                <th>Total {{ trans['reduction'] }}</th>
-                <td>{{ totalDeduction|number_format(0,' ',' ') }} FCFA</td>
-                <td rowspan="2">
-                    <b>
-                        {{ (totalGeneralFees - totalDeduction )|number_format(0, ',', ' ') }} FCFA
-                    </b>
+                <td style="border: 1px solid #d1d5db; padding: 8px;">{{ trans['net_to_receive'] }}</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ remainingToReceive|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">
+                    {% if effectiveFees != 0 %}
+                        <b>{{ (remainingToReceive/effectiveFees * 100) |number_format(2, ',', ' ') }}%</b>
+                    {% endif %}
                 </td>
             </tr>
             <tr>
-                <th>Total </th>
-                <td>{{ totalGeneralFees|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px;">Total {{ trans['reduction'] }}</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ totalDeduction|number_format(0,' ',' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;"><b>{{ effectiveFees|number_format(0, ',', ' ') }} FCFA</b></td>
             </tr>
             <tr>
-                <th>Total {{ trans['expense'] }}</th>
-                <td>{{ totalExpenses|number_format(0, ',', ' ') }} FCFA</td>
-                <td></td>
+                <td style="border: 1px solid #d1d5db; padding: 8px;">Total {{ trans['expense'] }}s</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ totalExpenses|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;"></td>
+            </tr>
+            <tr style="background-color: #f9fafb; font-weight: 700;">
+                <td style="border: 1px solid #d1d5db; padding: 8px;">Profit</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ profit|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;"></td>
             </tr>
             <tr>
-                <th>{{ (trans['balance'] is defined) ? trans['balance'] : 'Balance' }}</th>
-                <td colspan="2">
-                    <b>{{ (paymentsTotal - totalExpenses)|number_format(0, ',', ' ') }} FCFA</b>
-                </td>
+                <td style="border: 1px solid #d1d5db; padding: 8px;">Total</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;">{{ totalGeneralFees|number_format(0, ',', ' ') }} FCFA</td>
+                <td style="border: 1px solid #d1d5db; padding: 8px; text-align: right;"></td>
             </tr>
         </tbody>
     </table>
+
+    <div style="border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 8px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <tbody>
+                <tr>
+                    <td style="padding: 6px 0; font-weight: 700;">Total {{ trans['students'] }}</td>
+                    <td style="padding: 6px 0; text-align: right;">{{ totalStudents }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 6px 0; font-weight: 700;">Total {{ trans['registered'] }} {{ trans['students'] }}</td>
+                    <td style="padding: 6px 0; text-align: right;">{{ totalRegistrations }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const totalPayments = {{ paymentsTotal }};
-    const expectedIncomeAfterDeductions = {{ totalGeneralFees - totalDeduction }};
+    const totalExpenses = {{ totalExpenses }};
+    const expectedIncomeAfterDeductions = {{ effectiveFees }};
     const remainingIncome = expectedIncomeAfterDeductions - totalPayments;
     const formatPercent = value => value.toFixed(2) + '%';
     const formatNumber = value => value.toLocaleString();
@@ -243,10 +298,10 @@
     const totalPaymentsChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Payments received', 'Remaining expected'],
+            labels: ['Payments received', 'Expenses', 'Remaining expected'],
             datasets: [{
-                data: [totalPayments, remainingIncome],
-                backgroundColor: ['#4c4eaf', '#ff6384'],
+                data: [totalPayments, totalExpenses, remainingIncome],
+                backgroundColor: ['#4c4eaf', '#ff6384', '#36a2eb'],
                 borderColor: '#fff',
                 borderWidth: 1
             }]
@@ -270,7 +325,7 @@
                 },
                 title: {
                     display: true,
-                    text: 'Portion of payments received vs expected income'
+                    text: 'Payments, expenses and remaining expected income'
                 }
             }
         }

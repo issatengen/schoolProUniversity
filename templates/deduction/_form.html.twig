@@ -1,29 +1,60 @@
-
 <div class="me-1 border p-4 bg-white rounded shadow-sm">
     {{ form_start(form) }}
-        <div class="row mb-3">
-            <div class="col-md-5">
-                <label for="code" class="form-label fw-bold">date</label>
-                {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
-            </div>
-            <div class="col-md-7">
-                <label for="label" class="form-label fw-bold">Amount</label>
-                {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
-            </div>
-            <div class="col-md-7">
-                <label for="amount" class="form-label fw-bold">Description</label>
-                {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
-            </div> 
-            <div class="col-md-5">
-                <label for="startDate" class="form-label fw-bold">{{ trans['students'] }}</label>
-                {% for child in form.registration %}
-                    <div class="form-check">
-                        {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
-                        {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
-                    </div>
-                {% endfor %}
-            </div>
+    <div class="row mb-3">
+        <div class="col-md-5">
+            <label for="code" class="form-label fw-bold">date</label>
+            {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-7">
+            <label for="label" class="form-label fw-bold">Amount</label>
+            {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-7">
+            <label for="amount" class="form-label fw-bold">Description</label>
+            {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-12">
+            <label for="startDate" class="form-label fw-bold">{{ trans['students'] }}</label>
+            <input type="search" id="searchStudents" class="form-control mb-2" placeholder="{{ trans['search'] }}">
+
+            {# Boucle sur les cases à cocher #}
+            {% for child in form.registration %}
+                <div class="form-check student-item">
+                    {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
+                    {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="col-12 mt-3">
             <button class="btn btn-success" type="submit">{{ trans['save'] }}</button>
         </div>
-    {{ form_end(form) }}
     </div>
+    {{ form_end(form) }}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchStudents');
+        const studentItems = document.querySelectorAll('.student-item');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+
+                studentItems.forEach(function(item) {
+                    // Récupère le texte du label (nom de l'étudiant)
+                    const label = item.querySelector('label');
+                    if (label) {
+                        const text = label.textContent.toLowerCase().trim();
+                        // Si la recherche est vide ou que le texte contient la recherche, on affiche
+                        if (query === '' || text.includes(query)) {
+                            item.style.display = '';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        }
+    });
+</script>

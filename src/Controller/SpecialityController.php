@@ -161,7 +161,7 @@ final class SpecialityController extends AbstractController
             $this->addFlash('error', 'The class you are trying to access does not exist.');
             return $this->redirectToRoute('app_classe_index', [], Response::HTTP_SEE_OTHER);
         }
-        $students = $entityManager->getRepository(Student::class)->findBy(['speciality' => $specialityId]);
+        $students = $entityManager->getRepository(Student::class)->findBy(['speciality' => $specialityId], ['studentName' => 'ASC']);
         if (count($students) === 0) {
             $this->addFlash('info', 'No students are enrolled in this class yet.');
         }

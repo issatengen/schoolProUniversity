@@ -1,75 +1,103 @@
 {% extends 'base.html.twig' %}
 
 {% block title %} LogixSP | {{ trans['classes'] }}{% endblock %}
-{% block javascripts %}
-    {{ parent() }}
-    <meta name="turbo-visit-control" content="reload">
-{% endblock %}
-
+    {% block javascripts %}
+        {{ parent() }}
+        <meta name="turbo-visit-control" content="reload">
+    {% endblock %}
 {% block body %}
-    <div class="pagetitle">
-        {# {% if has_public_access %} #}
+    <div data-turbo="false">
+        <div class="pagetitle">
             {% include 'partials/pedagogynav.html.twig' %}
-        {# {% endif %} #}
-        <h1>{{ trans['classes'] }}</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-                <li class="breadcrumb-item active">{{ trans['classes'] }}</li>
-            </ol>
-        </nav>
-    </div><!-- End Page Title -->
-    <div class="row">
-        {# {% if has_public_access %} #}
+            <h1>{{ trans['classes'] }}</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                    <li class="breadcrumb-item active">{{ trans['classes'] }}</li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <div class="row">
+            <div class="col-md-9">
+                <input type="search" id="search" class="form-control" placeholder="{{ trans['search'] }}">
+            </div>
             <div class="col-md-3" title="Exporter">
-                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group">
                     <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
                         <i class="bi bi-printer"></i>
                     </a>
                     <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
                         <i class="bi bi-file-excel"></i>
                     </a>
-                </div>
-                <a href="{{ path('app_classe_new') }}" class="btn btn-danger btn-group-sm" title="Add class / Ajouter une classe">
-                    <i class="bi bi-person-plus-fill"></i>{{ school.code }}
-                </a>
-            </div>
-        {# {% endif %} #}
-
-    </div>
-    <hr>
-
-    {% for classe in classes %}
-        <div class="shadow rounded bg-white ps-2 mb-1 pb-1 bx-flashing-hover" title="{{ classe.classLabel }}">
-            <div class="row pt-2">
-                <div class="col-sm-9">
-                    <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
-                        <b>{{ classe.classLabel }}</b>
-                        <span class="badge bg-secondary">
-                            {{ classe.classCode }}
-                        </span>
+                    <a href="{{ path('app_classe_new') }}" class="btn btn-danger btn-group-sm" title="Add class / Ajouter une classe">
+                        <i class="bi bi-person-plus-fill"></i> {{ school.code }}
                     </a>
                 </div>
-                {# {% if has_public_access %} #}
-                    <div class="col-sm-3 text-end">
-                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
-                            <i class="bi bi-eye-fill"></i>
-                        </a>
-                        <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class informations">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-                    </div>
-                {# {% endif %} #}
             </div>
         </div>
-    {% else %}
-        <li>{{ trans['no_data'] }}</li>
-    {% endfor %}
+        <hr>
 
-    {# {% if has_public_access %} #}
+        <!-- Liste des classes -->
+        <div id="class-list">
+            {% for classe in classes %}
+                <div class="shadow rounded bg-white ps-2 mb-1 pb-1 class-item bx-flashing-hover" title="{{ classe.classLabel }}">
+                    <div class="row pt-2">
+                        <div class="col-sm-9">
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
+                                <b>{{ classe.classLabel }}</b>
+                                <span class="badge bg-secondary">
+                                {{ classe.classCode }}
+                            </span>
+                                <span class="badge bg-info">
+                                {{ classe.students|length }} {{ trans['students'] }}
+                            </span>
+                            </a>
+                        </div>
+                        <div class="col-sm-3 text-end">
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                            <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    {{ trans['no_data'] }}
+                </div>
+            {% endfor %}
+        </div>
+
         <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
             <i class="bi bi-database-add"></i>
             {{ trans['add'] ~ ' ' ~ trans['class'] }}
         </a>
-    {# {% endif %} #}
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const searchInput = document.getElementById('search');
+                const classItems = document.querySelectorAll('.class-item');
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        const filter = this.value.toLowerCase().trim();
+
+                        classItems.forEach(function(item) {
+                            // Récupérer tout le texte de l'élément (y compris les liens)
+                            const text = item.textContent.toLowerCase();
+
+                            if (text.includes(filter)) {
+                                item.style.display = 'block';
+                            } else {
+                                item.style.display = 'none';
+                            }
+                        });
+                    });
+                }
+            });
+        </script>
+    </div>
 {% endblock %}

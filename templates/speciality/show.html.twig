@@ -46,8 +46,8 @@
                 {# Ajouter un élève #}
                 {% if '37' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}"
-                       class="btn btn-sm shadow-sm border"
-                       title="Ajouter un élève">
+                    class="btn btn-sm shadow-sm border"
+                    title="Ajouter un élève">
                         <i class="bi bi-person-plus h4"></i>
                     </a>
                 {% endif %}
@@ -55,8 +55,8 @@
                 {# Carte d'identité scolaire #}
                 {% if '37' in accesses or '10' in accesses %}
                     <a href="{{ path('app_school_id', {'id': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm border"
-                       title="Carte d'identité scolaire">
+                    class="btn btn-sm shadow-sm border"
+                    title="Carte d'identité scolaire">
                         <i class="bi bi-person-vcard h4"></i>
                     </a>
                 {% endif %}
@@ -64,8 +64,8 @@
                 {# Présences #}
                 {% if '36' in accesses or '10' in accesses %}
                     <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm border"
-                       title="{{ trans['attendance'] }}">
+                    class="btn btn-sm shadow-sm border"
+                    title="{{ trans['attendance'] }}">
                         <i class="bi bi-calendar2-check h4"></i>
                     </a>
                 {% endif %}
@@ -73,8 +73,8 @@
                 {# Ajouter des notes (classe entière) #}
                 {% if '1' in accesses or '10' in accesses %}
                     <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}"
-                       class="btn btn-sm shadow-sm border"
-                       title="Ajouter des notes à toute la classe">
+                    class="btn btn-sm shadow-sm border"
+                    title="Ajouter des notes à toute la classe">
                         <i class="bi bi-bookmark-plus h4"></i>
                     </a>
                 {% endif %}
@@ -97,8 +97,8 @@
                             {% for term in terms %}
                                 <li>
                                     <a class="dropdown-item d-flex justify-content-between align-items-center"
-                                       href="#"
-                                       onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                    href="#"
+                                    onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
                                         <span><i class="bi bi-printer me-2"></i>{{ term.term_label }}</span>
                                         <span class="badge bg-primary rounded-pill">{{ term.term_code }}</span>
                                     </a>
@@ -116,8 +116,8 @@
                             {% for term in terms %}
                                 <li>
                                     <a class="dropdown-item d-flex justify-content-between align-items-center"
-                                       href="#"
-                                       onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                    href="#"
+                                    onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
                                         <span><i class="bi bi-printer me-2"></i>{{ term.term_label }}</span>
                                         <span class="badge bg-success rounded-pill">Résultats</span>
                                     </a>
@@ -134,10 +134,52 @@
                             </li>
                             <li>
                                 <a class="dropdown-item" href="#"
-                                   onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
+                                onclick="printPage('{{ path('app_attendance_certificate', {'classeId': classId, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
                                     <i class="bi bi-person-check me-2"></i> Certificat de présence
                                 </a>
                             </li>
+                        </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm shadow-sm dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="Plus d'actions">
+                            <i class="bi bi-three-dots-vertical h5"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 220px;">
+                            <!-- Section : Export/Import -->
+                            <li class="dropdown-header"><i class="bi bi-printer me-2"></i>Export/Import</li>
+                            <li>
+                                {# 🔥 Bouton qui ouvre le modal d'import #}
+                                <button class="dropdown-item d-flex justify-content-between align-items-center"
+                                        type="button"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#importModal">
+                                    <span>Import</span>
+                                    <i class="bi bi-download"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center"
+                                    href="{{ path('app_export_students', {'classeId': classId, 'specialityId': speciality.id}) }}">
+                                    <span>Export</span>
+                                    <i class="bi bi-upload"></i>
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <!-- Certificats -->
+                            <li class="dropdown-header"><i class="bi bi-file-earmark-text me-2"></i>{{ trans['print'] }}</li>
+                            {# print button #}
+                            <i class="">
+                                <a class="dropdown-item d-flex justify-content-between align-items-center" href="" id="printButton">
+                                    <span>List/Liste</span>
+                                    <i class="bi bi-list"></i>
+                                </a>
+                            </i>
                         </ul>
                     </div>
                 {% endif %}
@@ -150,10 +192,9 @@
         <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
             <tr>
-                <th class="d-none d-md-table-row">#</th>
+                <th style="width: 5%" class="d-none d-md-table-row">#</th>
                 <th style="width: 35%" scope="col">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
                 {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th> #}
-                <th style="width: 12%" scope="col">{{ trans['speciality'] }}</th>
                 <th style="width: 10%" scope="col">{{ trans['sex'] }}</th>
                 {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['address'] }}</th> #}
                 <th style="width: 15%" scope="col">actions</th>
@@ -175,15 +216,22 @@
                                 {% endfor %}
                             {% endif %}
 
-                            {% if hasActiveRegistration %}
-                                <span class="badge bg-success h1" title="Active Student">•</span>
+                            {% if hasActiveRegistration and student.stdentPicture %}
+                                <figure class="figure m-1" title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                                    <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" alt="Student Picture" class="rounded-circle border border-primary border-3" width="55" height="55" style="object-fit: cover;">
+                                    <sup style="margin-left: -10px;"><span class="badge bg-primary h6" title="Active Student">•</span></sup>
+                                </figure>
+                            {% elseif hasActiveRegistration %}
+                                <span class="badge bg-primary h1" title="Active Student">•</span>
+                            {% elseif student.stdentPicture %}
+                                <span class="badge bg-danger h6" title="Inactive Student">•</span>
+                                <img src="{{ asset('uploads/student_pictures/' ~ student.stdentPicture) }}" alt="Student Picture" class="rounded-circle" width="30" height="30">
                             {% else %}
                                 <span class="badge bg-danger h1" title="Inactive Student">•</span>
                             {% endif %}
                         </td>
                         <td class="">{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
                         {# <td class="d-none d-lg-block">{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td> #}
-                        <td>{{ student.speciality.specialityCode }}</td>
                         <td>{{ student.sex }}</td>
                         {# <td class="d-none d-lg-block">{{ student.address }}</td> #}
                         <td>
@@ -245,7 +293,7 @@
                                                onclick="printPage('{{ path('app_individual_attendandance_certificate', {'studentId': student.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;">
                                                 <i class="bi bi-person-check me-2"></i> {{ trans['attendance_certificate'] }}
                                             </a>
-                                        </li>
+                                        </li> 
                                         <li>
                                             <a class="dropdown-item" href="#"
                                                title="{{ trans['print'] ~ ' ' ~ trans['attestation_certificate'] }}"
@@ -267,7 +315,7 @@
     </div>
     <div id="printArea" class="d-none">
         {% include 'partials/printHeader.html.twig' %}
-        <h3>Fiche d'évaluation {{ speciality.specialityLabel }}</h3>
+        <h3>Fiche d'évaluation {{ speciality.specialityLabel }} {{ speciality.level.code }}</h3>
         <table class="border border-2 border-black">
             <thead>
                 <tr>
@@ -277,7 +325,7 @@
                 </tr>
                 <tr>
                     <th colspan="2">Période:</th>
-                    <th colspan="9">{{ trans['teacher'] }}: </th>
+                    <th colspan="9"> </th>
                 </tr>
                 <tr>
                     <th style="width: 5%">N<sup>o</sup></th>
@@ -315,6 +363,60 @@
             {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MODAL D'IMPORT (à placer en dehors de la row) -->
+    <!-- ============================================ -->
+    <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importModalLabel">
+                        <i class="bi bi-file-excel me-2 text-success"></i> Importer des étudiants
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ path('app_import_students', {'classeId': classId, 'specialityId': speciality.id}) }}"
+                    method="POST"
+                    enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="csv_file" class="form-label fw-bold">Sélectionnez un fichier Excel</label>
+                            <input type="file"
+                                class="form-control"
+                                id="csv_file"
+                                name="csv_file"
+                                accept=".xlsx,.xls"
+                                required>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Formats acceptés : <strong>.xlsx</strong> ou <strong>.xls</strong>
+                            </div>
+                        </div>
+                        <div class="alert alert-info small">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            Le fichier doit contenir les colonnes suivantes :
+                            <ul class="mb-0 mt-1">
+                                <li><strong>Colonne A</strong> : Code de l'étudiant</li>
+                                <li><strong>Colonne B</strong> : Nom</li>
+                                <li><strong>Colonne C</strong> : Prénom</li>
+                                <li><strong>Colonne D</strong> : Date de naissance (format JJ/MM/AAAA)</li>
+                                <li><strong>Colonne E</strong> : Lieu de naissance</li>
+                                <li><strong>Colonne F</strong> : Matricule</li>
+                                <li><em>... (adaptez selon votre template Excel)</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-upload me-1"></i> Importer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
     {% include 'partials/printScript.html.twig' %}
 
