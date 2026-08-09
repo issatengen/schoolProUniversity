@@ -394,9 +394,6 @@ final class PaymentController extends AbstractController
         $form = $this->createForm(PaymentForm::class, $payment);
         $form->handleRequest($request);
 
-        // dd($_ENV['MAILER_DSN'], $_ENV['MAILER_FROM_EMAIL'], $_ENV['MAILER_FROM_NAME'],);
-        
-
         if ($form->isSubmitted() && $form->isValid()) {
             $recipient = $request->request->get('email');
             $payment->addRegistration($registration);

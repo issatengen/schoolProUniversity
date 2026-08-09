@@ -27,6 +27,18 @@ class SpecialityForm extends AbstractType
                 'choice_label' => 'classCode',
                 'multiple' => true,
                 'expanded' => true,
+                'query_builder' => function (EntityRepository $er) use ($options) {
+                    $qb = $er->createQueryBuilder('c')
+                        ->join('c.school', 'sc')
+                        ->join('c.shoolYear', 'sy');
+
+                    if (isset($options['school_id']) && $options['school_id']) {
+                        $qb->where('sc.id = :schoolId')
+                            ->setParameter('schoolId', $options['school_id']);
+                    }
+
+                    return $qb->orderBy('c.classCode', 'ASC');
+                },
             ])
             ->add('level', EntityType::class, [
                 'class' => Level::class,
@@ -38,7 +50,7 @@ class SpecialityForm extends AbstractType
                 'required' => false,
                 'constraints' => [
                     new File([
-                        'maxSize' => '3M',
+                        'maxSize' => '2M',
                         'mimeTypes' => [
                             'image/jpeg',
                             'image/png',

@@ -11,11 +11,25 @@
             </div>
             <div class="mb-3 col-md-4">
                 <label for="subject" class="form-label fw-bold">{{ trans['subject'] }}</label>
-                {{ form_widget(form.subject, {'attr': {'class': 'form-control', 'placeholder': trans['select'], 'title': trans['select']}}) }}
+                <input list="subjects" name="subject" id="subject" class="form-control" required>
+                <datalist id="subjects">
+                    {% if subjects is not empty %}
+                        {% for subject in subjects %}
+                            <option value="{{ subject.subjectLabel }}">
+                        {% endfor %}
+                    {% endif %}
+                </datalist>
             </div>
             <div class="mb-3 col-md-6">
                 <label for="speciality" class="form-label fw-bold">{{ trans['speciality'] }}</label>
-                {{ form_widget(form.speciality, {'attr': {'class': 'form-control', 'placeholder': trans['select'], 'title': trans['select']}}) }}
+                <input list="specialities" name="speciality" id="speciality" class="form-control" required>
+                <datalist id="specialities">
+                    {% if specialities is not empty %}
+                        {% for speciality in specialities %}
+                            <option value="{{ speciality.specialityLabel }}">
+                        {% endfor %}
+                    {% endif %}
+                </datalist>
             </div>
         </div>
         <button type="submit" class="btn btn-success btn-sm">{{ button_label|default('Save') }}</button>

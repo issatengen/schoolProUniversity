@@ -1,10 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Coefficient{% endblock %}
+{% block title %}LogixSP | {{ trans['edit'] }} {{ trans['coefficient'] }}{% endblock %}
 
 {% block body %}
 {{ include('partials/pedagogynav.html.twig') }}
-    <h1>Edit Coefficient</h1>
+    <div class="pagetitle">
+        <h1>{{ trans['coefficient'] }}s</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_coefficient_index') }}">{{ trans['coefficient'] }}s</a>
+                </li>
+                <li class="breadcrumb-item">{{ trans['edit'] }} {{ trans['coefficient'] }} {{ coefficient.subject.subjectLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     {{ include('coefficient/_form.html.twig', {'button_label': 'Update'}) }}
 

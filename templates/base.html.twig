@@ -4,7 +4,7 @@
 
         {% if app.user.language.code == 'FR' %}
             {% set trans = {
-                'a': 'un',
+                'a': 'un(e)',
                 'absent': 'Absent',
                 'active': 'Actif',
                 'add': 'Ajouter',
@@ -134,8 +134,8 @@
                 'stamp':'Cachet',
                 'start': 'Début',
                 'start_date': 'Date de début',
-                'student': 'Elève',
-                'students': 'Elèves',
+                'student': 'Etudiant',
+                'students': 'Etudiants',
                 'student_attendance':'Présence des étudiants',
                 'status':'Statut',
                 'subject': 'Matière',
@@ -191,7 +191,7 @@
             } %}
         {% else %}
             {% set trans = {
-                'a': 'a',
+                'a': 'a/an',
                 'absent': 'Absent',
                 'active': 'Active',
                 'add': 'Add',

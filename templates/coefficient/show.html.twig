@@ -4,7 +4,18 @@
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
-    <h1>Crédit</h1>
+    <div class="pagetitle">
+        <h1>{{ trans['coefficient'] }}s</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_coefficient_index') }}">{{ trans['coefficient'] }}s</a>
+                </li>
+                <li class="breadcrumb-item">{{ trans['coefficient'] }} {{ coefficient.subject.subjectLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     <table class="table">
         <tbody>

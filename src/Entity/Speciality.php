@@ -19,7 +19,7 @@ class Speciality
     #[ORM\Column(length: 10)]
     private ?string $specialityCode = null;
 
-    #[ORM\Column(length: 30)]
+    #[ORM\Column(length: 70)]
     private ?string $specialityLabel = null;
 
     /**

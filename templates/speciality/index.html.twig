@@ -17,19 +17,19 @@
         <div class="col-md-6 shadow-sm" title="Search in table">
             <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
-        <div class="col-md-3"></div>
-        <div class="col-md-3" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+        <div class="col-md-4"></div>
+        <div class="col-md-2 border">
+            <div class="btn-group mt-2" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="{{ path('app_export_specialities') }}" class="btn btn-outline-secondary btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
+                <a href="{{ path('app_speciality_new') }}" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['add'] }} {{ trans['expense'] }}">
+                    <i class="bi bi-database-add"></i>
+                </a>
             </div>
-            <a href="{{ path('app_speciality_new') }}" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-            </a>
         </div>
     </div>
     <hr>

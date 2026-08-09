@@ -61,10 +61,13 @@
                 <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}" id="printButton">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="{{ path('app_expense_export') }}" class="btn btn-outline-secondary btn-group-sm" title="Excel">
-                    <i class="bi bi-file-excel"></i>
+                <a href="{{ path('app_expense_export') }}" class="btn btn-outline-secondary btn-group-sm" title="Export">
+                    <i class="bi bi-download"></i>
                 </a>
-                <a href="{{ path('app_expense_new') }}" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['add'] }} {{ trans['expense'] }}">
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#importSpecialitiesModal" title="Importer">
+                    <i class="bi bi-upload"></i>
+                </button>
+                <a href="{{ path('app_expense_new') }}" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['add'] }} {{ trans['a'] }} {{ trans['speciality'] }}">
                     <i class="bi bi-database-add"></i>
                 </a>
             </div>
@@ -167,4 +170,31 @@
     <a href="{{ path('app_expense_new') }}" class="mt-2 btn btn-sm btn-primary">
         <i class="bi bi-database-add"></i> {{ trans['add'] }}
     </a>
+
+    <!-- ========================================== -->
+    <!-- MODAL : IMPORT SUBJECTS        -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="importSpecialitiesModal" tabindex="-1" aria-labelledby="importSubjectsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold" id="importSubjectsModalLabel">Importer les Sujets</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form action="{{ path('app_speciality_import') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="csv_file_subjects" class="form-label text-muted small fw-bold">Sélectionnez votre fichier (.xlsx ou .xls)</label>
+                            <input type="file" name="csv_file" id="csv_file_subjects" class="form-control text-muted" accept=".xlsx,.xls" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light py-2">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-sm btn-danger">Lancer l'importation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 {% endblock %}

@@ -17,23 +17,7 @@ class CoefficientForm extends AbstractType
     {
         $builder
             ->add('code')
-            ->add('value')
-            ->add('subject', EntityType::class, [
-                'class' => Subject::class,
-                'choice_label' => 'subjectLabel',
-                'query_builder' => function (EntityRepository $er) {
-                    return $er->createQueryBuilder('s')
-                        ->orderBy('s.subjectLabel', 'ASC');
-                },
-            ])
-            ->add('speciality', EntityType::class, [
-                'class' => Speciality::class,
-                'choice_label' => 'specialityCode',
-                'query_builder' => function (EntityRepository $er) {
-                    return $er->createQueryBuilder('sp')
-                        ->orderBy('sp.specialityCode', 'ASC');
-                },
-            ]);
+            ->add('value');
     }
 
     public function configureOptions(OptionsResolver $resolver): void
