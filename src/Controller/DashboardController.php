@@ -73,7 +73,7 @@ class DashboardController extends AbstractController
         } elseif ($hasAccess) {
             // Vue administrateur/directeur
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
-            return $this->adminDashboard($entityManager, $selectedTermId, $request, $termRepository);
+            return $this->adminDashboard($entityManager, $request, $termRepository, $selectedTermId);
         } else {
             // Vue enseignant
             return $this->teacherDashboard($request, $entityManager);
@@ -81,10 +81,10 @@ class DashboardController extends AbstractController
     }
 
     private function adminDashboard(
-        EntityManagerInterface $entityManager, 
-        ?int $termId = null, 
+        EntityManagerInterface $entityManager,
         Request $request = null,
         TermRepository $termRepository,
+        ?int $termId = null,
         ): Response
     {
         // Get current school year from session

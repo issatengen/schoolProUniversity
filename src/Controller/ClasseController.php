@@ -37,15 +37,12 @@ class ClasseController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
-        $session = $request->getSession();
-        $schoolYearId = $session->get('school_year_id');
-        $schoolId = $session->get('current_school_id');
-        $currentSchoolYear = null;
-        if ($schoolYearId && $schoolId) {
-            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
-            $school = $entityManager->getRepository(School::class)->find($schoolId);
+        $context = $currentUserService->getContext();
+        $school = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+        $schoolId = $context['schoolId'];
+        $schoolYearId = $context['schoolYearId'];
 
-        }
 
         if ($currentSchoolYear && $schoolId) {
             $classes = $entityManager->getRepository(Classe::class)->findBy([
@@ -81,21 +78,19 @@ class ClasseController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
+        $context = $currentUserService->getContext();
+        $school = $context['school'];
+        $schoolYear = $context['schoolYear'];
+        $schoolId = $context['schoolId'];
+        $schoolYearId = $context['schoolYearId'];
+
         $classe = new Classe();
         $form = $this->createForm(ClasseForm::class, $classe);
         $form->handleRequest($request);
 
-        $session = $request->getSession();
-        $schoolYearId = $session->get('school_year_id');
-        $schoolId = $session->get('current_school_id');
-        $currentSchoolYear = null;
-        if ($schoolYearId) {
-            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
-            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
-        }
-        if ($currentSchoolYear && $currentSchool) {
-            $classe->setShoolYear($currentSchoolYear);
-            $classe->setSchool($currentSchool); 
+        if ($schoolYear && $school) {
+            $classe->setShoolYear($schoolYear);
+            $classe->setSchool($school);
         } else {
             // Fallback to last school year if none in session
             $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
@@ -119,7 +114,7 @@ class ClasseController extends AbstractController
         return $this->render('classe/new.html.twig', [
             'classe' => $classe,
             'form' => $form,
-            'schoolInfo' => $currentSchool,
+            'schoolInfo' => $school,
         ]);
     }
 
